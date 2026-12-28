@@ -1,0 +1,6 @@
+// Settings of the detector being shown. start() in app.js fills them in; ATLAS/js/config.js is a complete example.
+//   id, groups, cut, bounds, views      name, component groups, first section cut, slider ranges, view buttons
+//   labels, dims, outer, extent, phiZ   labels and dimension lines
+//   walk                                floor, walkways and obstacles for eye-level mode
+//   frame(camera, walking)              optional, shows or hides parts before each frame
+export const site = {};

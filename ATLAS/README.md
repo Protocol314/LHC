@@ -16,13 +16,13 @@ This is an independent project. It is not affiliated with or endorsed by CERN or
 
 Open the [live version](https://protocol314.github.io/LHC/ATLAS/), or run it locally.
 
-The page uses JavaScript modules, which browsers block when `index.html` is opened directly from disk. Serve the folder over HTTP instead:
+The page uses JavaScript modules, which browsers block when `index.html` is opened directly from disk. It also uses files from the `shared` folder next to `ATLAS`. Serve the top folder of the repository (`LHC`) over HTTP:
 
 ```sh
 python -m http.server 8000
 ```
 
-Then open <http://localhost:8000>. Any static file server or static host works, and there is no build step.
+Then open <http://localhost:8000/ATLAS/>. Any static file server or static host works, and there is no build step.
 
 You need a browser with WebGL 2 and an internet connection, because Three.js 0.170.0 is loaded from the jsDelivr CDN.
 
@@ -81,30 +81,39 @@ The walkway heights and the floor level are model values, not official ones.
 ## Project structure
 
 ```text
-index.html              Page markup and import map
-assets/og-image.jpg     Link preview image
-css/style.css           Styles
-js/
-  main.js               Entry point
-  boot.js               Start-up error messages
-  util.js               Constants and helpers
-  solid.js              Closed-solid geometry builder and placement
-  patterns.js           GLSL patterns for internal structure
-  material.js           PBR material and filled section caps
-  scene.js              Renderer, camera, controls, lights
-  systems.js            Subsystem registry
-  state.js              Section cut, visibility, opacity
-  camera.js             Animated camera moves
-  picking.js            Pointer input
-  walk.js               Eye-level walk mode
-  ui.js                 Panels and view presets
-  labels.js             Labels and dimension lines
-  postfx.js             Ambient occlusion and tone mapping
-  render.js             Resolution control and render loop
-  detector/             One file per detector group
+ATLAS/
+  index.html            Title, link preview and import map
+  assets/og-image.jpg   Link preview image
+  js/
+    main.js             Entry point
+    config.js           Views, cuts, labels, walkways and obstacles
+    dims.js             Dimensions used by several files
+    patterns.js         GLSL patterns for the internal structure of ATLAS parts
+    detector/           One file per detector group
+shared/                 Used by every detector page
+  css/style.css         Styles
+  js/
+    app.js              Start-up
+    site.js             Holds the settings of the detector being shown
+    page.js             Panels and controls markup
+    boot.js             Start-up error messages
+    util.js             Constants and helpers
+    solid.js            Closed-solid geometry builder and placement
+    patterns.js         GLSL helpers and common patterns
+    material.js         PBR material and filled section caps
+    scene.js            Renderer, camera, controls, lights
+    systems.js          Subsystem registry
+    state.js            Section cut, visibility, opacity
+    camera.js           Animated camera moves
+    picking.js          Pointer input
+    walk.js             Eye-level walk mode
+    ui.js               Panels and view buttons
+    labels.js           Labels and dimension lines
+    postfx.js           Ambient occlusion and tone mapping
+    render.js           Resolution control and render loop
 ```
 
-To change a dimension, edit the matching file in `js/detector/`. The tile, LAr, EMEC and HEC patterns in `js/patterns.js` contain real dimensions too and must be changed with them. Label positions are in `js/labels.js`.
+To change a dimension, edit the matching file in `js/detector/`. The tile, LAr, EMEC and HEC patterns in `js/patterns.js` contain real dimensions too and must be changed with them. Label positions, views and walking obstacles are in `js/config.js`.
 
 ## Accuracy
 

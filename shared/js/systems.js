@@ -3,7 +3,6 @@ import * as THREE from 'three';
 import { Solid } from './solid.js';
 import { scene } from './scene.js';
 
-export const GROUPS = [['id','Inner detector'],['mag','Magnets'],['cal','Calorimeters'],['mu','Muon spectrometer'],['inf','Beam line and structure']];
 export const SYS = {};
 export function system(id, grp, name, sw, size, view, text, spec) {
   const g = new THREE.Group(); g.name = id; scene.add(g);

@@ -1,9 +1,9 @@
 // Central solenoid, barrel toroid, end-cap toroids
 import * as THREE from 'three';
-import { PI, TAU, D2R, OCT, sin, cos, tan, min, max } from '../util.js';
-import { S, circle, rect, place, around, both } from '../solid.js';
-import { makeMat } from '../material.js';
-import { system, put, build } from '../systems.js';
+import { PI, TAU, D2R, OCT, sin, cos, tan, min, max } from '../../../shared/js/util.js';
+import { S, circle, rect, place, around, both } from '../../../shared/js/solid.js';
+import { makeMat } from '../../../shared/js/material.js';
+import { system, put, build } from '../../../shared/js/systems.js';
 
 build('Central solenoid', () => {
   const s = system('sol','mag','Central solenoid',0xc77a4a,'2 T',[5.4,3.2,5.6, 0,0,0],

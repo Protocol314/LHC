@@ -1,8 +1,8 @@
 // Beam pipe
-import { TAU, sin, cos } from '../util.js';
-import { S, place } from '../solid.js';
-import { makeMat } from '../material.js';
-import { system, put, CU, build } from '../systems.js';
+import { TAU, sin, cos } from '../../../shared/js/util.js';
+import { S, place } from '../../../shared/js/solid.js';
+import { makeMat } from '../../../shared/js/material.js';
+import { system, put, CU, build } from '../../../shared/js/systems.js';
 
 build('Beam pipe', () => {
   const s = system('beam','inf','Beam pipe',0xc9ccd0,'46 m',[1.6,.5,1.8, 0,0,.6],

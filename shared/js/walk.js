@@ -1,29 +1,37 @@
 // Eye-level mode: walk on the cavern floor and the access walkways
 import * as THREE from 'three';
-import { $, PI, D2R, FLOOR, DECKS, sin, cos, tan, abs, min, max, hypot } from './util.js';
+import { $, PI, D2R, sin, cos, tan, abs, min, max, hypot } from './util.js';
 import { canvas, camera, controls } from './scene.js';
+import { site } from './site.js';
 import { SYS } from './systems.js';
 import { cut, state, wake, isRemoved } from './state.js';
 import { calm, flyPose } from './camera.js';
 
 const EYE = 1.65, SPEED = 2.6, RUN = 7, BODY = .3; // eye height of a 1.75 m person, m/s, m/s, body radius (m)
-const LEVELS = [FLOOR, ...DECKS], DECK_X = 13.85;
+/* site.walk describes where one can stand:
+     floor, decks    heights (m)
+     floorArea, deckArea   [x0, x1, z0, z1]
+     solids          obstacles on the floor at body height, [subsystem, x0, x1, z0, z1]. One that is hidden or removed by the section cut does not block
+     mirror          true when areas and solids describe one quarter and repeat in -x and -z
+     block(x, z, r)  optional, further fixed obstacles on the floor for a body of radius r
+     bay(z)          a free z near the given one, for changing level where an obstacle is in the way
+   Subsystems may list people as [x, y, z, angle] */
+const height = level => level ? site.walk.decks[level-1] : site.walk.floor, area = level => level ? site.walk.deckArea : site.walk.floorArea;
+const fold = v => site.walk.mirror ? abs(v) : v, half = v => site.walk.mirror && v < 0 ? -1 : 1, clamp = (v, lo, hi) => max(lo, min(hi, v));
+const inside = (x, z, level = me.level, m = BODY) => { const [x0, x1, z0, z1] = area(level); return fold(x) >= x0+m && fold(x) <= x1-m && fold(z) >= z0+m && fold(z) <= z1-m; };
 const wideFov = () => innerWidth > innerHeight ? 62 : 74;
-const me = { x: 0, y: FLOOR, z: 0, yaw: 0, pitch: 0, level: 0 }, vel = { x: 0, z: 0 };
+const me = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, level: 0 }, vel = { x: 0, z: 0 };
 let trip = null, saved = null;
 
-/* Obstacles at body height, mirrored in x and z: [subsystem, x0, x1, z0, z1].
-   One that is hidden or removed by the section cut does not block. */
-const SOLID = [['support',0,5.95,0,14.1], ['tgc',0,4.6,13.3,15.25], ['mdte',0,4.6,13.7,14.5], ['mdte',0,4.6,21.25,22.05], ['support',4.4,5.7,13.2,15.35], ['support',4.4,5.7,21.25,22]];
 const probe = new THREE.Vector3();
 function hits(x, z, level) {
-  if (SYS.support.people.some(p => abs(p[1]-LEVELS[level]) < .1 && hypot(p[0]-x, p[2]-z) < .45)) return true;
-  if (level) return abs(x) < 13+BODY || abs(x) > 14.7-BODY || abs(z) > 16-BODY;
-  if (abs(x) > 15-BODY || abs(z) > 26.4-BODY) return true;
-  if (abs(z) < 16.2 && abs(z-4*Math.round(z/4)) < .08+BODY && (abs(abs(x)-13.1) < .08+BODY || abs(abs(x)-14.6) < .08+BODY)) return true; // walkway posts
-  return SOLID.some(([id, x0, x1, z0, z1]) => { const s = SYS[id]; if (!s.g.visible) return false;
-    const nx = max(x0, min(x1, abs(x)))*(x < 0 ? -1 : 1), nz = max(z0, min(z1, abs(z)))*(z < 0 ? -1 : 1); // nearest point of the box
-    return hypot(nx-x, nz-z) < BODY && !(cut.mode !== 'none' && s.clip && isRemoved(probe.set(nx, FLOOR+1, nz))); });
+  if (Object.values(SYS).some(s => s.people?.some(p => abs(p[1]-height(level)) < .1 && hypot(p[0]-x, p[2]-z) < .45))) return true;
+  if (!inside(x, z, level)) return true;
+  if (level) return false;
+  if (site.walk.block?.(x, z, BODY)) return true;
+  return site.walk.solids.some(([id, x0, x1, z0, z1]) => { const s = SYS[id]; if (!s.g.visible) return false;
+    const nx = clamp(fold(x), x0, x1)*half(x), nz = clamp(fold(z), z0, z1)*half(z); // nearest point of the box
+    return hypot(nx-x, nz-z) < BODY && !(cut.mode !== 'none' && s.clip && isRemoved(probe.set(nx, site.walk.floor+1, nz))); });
 }
 
 const aim = (x, y, z, tx, ty, tz) => ({ yaw: Math.atan2(x-tx, z-tz), pitch: Math.atan2(ty-y-EYE, hypot(tx-x, tz-z)) });
@@ -35,30 +43,30 @@ function travel(to) {
   Object.assign(me, to); vel.x = vel.z = 0; showLevel(); wake();
 }
 function showLevel() {
-  $('level').textContent = me.level ? `Walkway ${me.level} of ${DECKS.length}` : 'Cavern floor';
+  $('level').textContent = me.level ? `Walkway ${me.level} of ${site.walk.decks.length}` : 'Cavern floor';
   $('tip').textContent = !matchMedia('(any-pointer: fine)').matches ? 'Drag to look around' : lockable ? 'Click the view to look around' : 'Move the mouse to look around';
-  $('down').disabled = me.level === 0; $('up').disabled = me.level === DECKS.length;
+  $('down').disabled = me.level === 0; $('up').disabled = me.level === site.walk.decks.length;
 }
 
 /* A stop is [x, level, z, target x, y, z, field of view] */
-export function walkTo([x, level, z, tx, ty, tz, fov = wideFov()]) { travel({ x, y: LEVELS[level], z, level, fov, ...aim(x, LEVELS[level], z, tx, ty, tz) }); }
+export function walkTo([x, level, z, tx, ty, tz, fov = wideFov()]) { const y = height(level); travel({ x, y, z, level, fov, ...aim(x, y, z, tx, ty, tz) }); }
 /* Turn towards a part and frame it the way its orbit view does */
 export function face([px, py, pz, tx, ty, tz]) {
   const size = hypot(px-tx, py-ty, pz-tz)*tan(16*D2R), d = hypot(me.x-tx, me.y+EYE-ty, me.z-tz);
   travel({ ...me, fov: max(4, min(wideFov(), 2*Math.atan(size/d)/D2R)), ...aim(me.x, me.y, me.z, tx, ty, tz) });
 }
 export function changeLevel(step) {
-  const level = max(0, min(DECKS.length, me.level+step)); if (!state.walk || trip || level === me.level) return;
-  const x = me.level ? me.x : DECK_X*(me.x < 0 ? -1 : 1), z = me.level ? me.z : max(-15.5, min(15.5, me.z));
-  const at = hits(x, z, level) ? { x: DECK_X*(x < 0 ? -1 : 1), z: Math.round((z-2)/4)*4+2 } : { x, z };
-  travel({ ...me, ...at, level, y: LEVELS[level], fov: camera.fov });
+  const level = clamp(me.level+step, 0, site.walk.decks.length); if (!state.walk || trip || level === me.level) return;
+  const [x0, x1, z0, z1] = site.walk.deckArea, middle = (x0+x1)/2*half(me.x), x = me.level ? me.x : middle, z = me.level ? me.z : clamp(me.z, z0+.5, z1-.5);
+  const at = hits(x, z, level) ? { x: middle, z: site.walk.bay(z) } : { x, z };
+  travel({ ...me, ...at, level, y: height(level), fov: camera.fov });
 }
 /* Go to a clicked spot. Returns false when the hit is not a surface to stand on */
 export function walkToHit(h) {
-  const deck = h.object.userData.deck, ground = h.object.userData.sys.id === 'cavern' && h.point.y < FLOOR+.1; if (!deck && !ground) return false;
-  const level = deck ? DECKS.reduce((b, y, i) => abs(y-h.point.y) < abs(DECKS[b]-h.point.y) ? i : b, 0)+1 : 0;
-  const s = h.point.x < 0 ? -1 : 1, x = s*(deck ? max(13.35, min(14.35, abs(h.point.x))) : min(14.65, abs(h.point.x))), lim = deck ? 15.65 : 26.05, z = max(-lim, min(lim, h.point.z));
-  if (!hits(x, z, level)) travel({ ...me, x, z, level, y: LEVELS[level], fov: camera.fov });
+  const deck = h.object.userData.deck, ground = h.object.userData.sys.id === 'cavern' && h.point.y < site.walk.floor+.1, decks = site.walk.decks; if (!deck && !ground) return false;
+  const level = deck ? decks.reduce((b, y, i) => abs(y-h.point.y) < abs(decks[b]-h.point.y) ? i : b, 0)+1 : 0;
+  const [x0, x1, z0, z1] = area(level), x = clamp(fold(h.point.x), x0+.35, x1-.35)*half(h.point.x), z = clamp(fold(h.point.z), z0+.35, z1-.35)*half(h.point.z);
+  if (!hits(x, z, level)) travel({ ...me, x, z, level, y: height(level), fov: camera.fov });
   return true;
 }
 
@@ -135,7 +143,6 @@ export function stepWalk(dt) {
   camera.quaternion.setFromEuler(euler); camera.updateMatrixWorld();
   controls.target.copy(camera.position).addScaledVector(camera.getWorldDirection(ahead), 8);
 }
-const inside = (x, z) => me.level ? abs(x) >= 13+BODY && abs(x) <= 14.7-BODY && abs(z) <= 16-BODY : abs(x) <= 15-BODY && abs(z) <= 26.4-BODY;
 
 /* Keyboard: physical key codes, so the active input language does not matter */
 const keys = new Set(), MOVE = /^(Key[WASD]|Arrow(Up|Down|Left|Right)|Shift(Left|Right))$/;

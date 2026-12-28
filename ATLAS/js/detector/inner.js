@@ -1,8 +1,8 @@
 // Inner detector: Pixel, SCT, TRT
-import { PI, TAU, OCT, sin, cos } from '../util.js';
-import { S, place, around, both } from '../solid.js';
-import { makeMat } from '../material.js';
-import { system, put, AL, build } from '../systems.js';
+import { PI, TAU, OCT, sin, cos } from '../../../shared/js/util.js';
+import { S, place, around, both } from '../../../shared/js/solid.js';
+import { makeMat } from '../../../shared/js/material.js';
+import { system, put, AL, build } from '../../../shared/js/systems.js';
 
 build('Pixel detector', () => {
   const s = system('pixel','id','Pixel',0x4a6fa8,'r 33.5–150 mm',[.62,.34,.86, 0,0,.02],

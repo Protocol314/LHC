@@ -1,14 +1,15 @@
 // Panels, section controls and view presets
 import { $, el } from './util.js';
-import { GROUPS, SYS } from './systems.js';
-import { cut, CUT0, state, wake, updateCut, applySys, applyAll } from './state.js';
+import { site } from './site.js';
+import { SYS } from './systems.js';
+import { cut, state, wake, updateCut, applySys, applyAll } from './state.js';
 import { flyTo } from './camera.js';
 import { enterWalk, exitWalk, walkTo, face, forgetPose, justFreed } from './walk.js';
 
 const rowUI = {}, grpUI = {};
 export function buildTree() {
   const root = $('tree');
-  for (const [g, title] of GROUPS) {
+  for (const [g, title] of site.groups) {
     const list = Object.values(SYS).filter(s => s.grp === g), cb = el('input', { type: 'checkbox', checked: true });
     cb.onchange = () => { list.forEach(s => { s.on = cb.checked; applySys(s); }); syncTree(); };
     const box = el('div', { className: 'grp' }, el('label', {}, cb, title)); grpUI[g] = [cb, list];
@@ -33,13 +34,13 @@ const slider = (label, lo, hi, step, val, fmt, on) => {
 };
 export function buildCut() {
   document.querySelectorAll('#mode button').forEach(b => { b.ariaPressed = String(b.dataset.m === cut.mode); b.onclick = () => { cut.mode = b.dataset.m; updateCut(); applyAll(); buildCut(); }; });
-  const f = $('cutf'); f.replaceChildren(); const deg = v => `${v}°`, m = v => `${v.toFixed(2)} m`;
+  const f = $('cutf'), { x: X, z: Z } = site.bounds; f.replaceChildren(); const deg = v => `${v}°`, m = v => `${v.toFixed(2)} m`;
   if (cut.mode === 'wedge') f.append(
     slider('Start azimuth', -180, 180, .5, cut.a, deg, v => { cut.a = v; updateCut(); }),
     slider('Opening angle', 5, 180, 1, cut.w, deg, v => { cut.w = v; updateCut(); }),
-    slider('Cut from z', -23, 22, .05, cut.z0, v => v <= -23 ? 'Full length' : m(v), v => { cut.z0 = v; updateCut(); }));
-  if (cut.mode === 'x') f.append(slider('Plane x', -12.5, 12.5, .05, cut.x, m, v => { cut.x = v; updateCut(); }));
-  if (cut.mode === 'z') f.append(slider('Plane z', -23, 23, .05, cut.z, m, v => { cut.z = v; updateCut(); }));
+    slider('Cut from z', Z[0], Z[1]-1, .05, cut.z0, v => v <= Z[0] ? 'Full length' : m(v), v => { cut.z0 = v; updateCut(); }));
+  if (cut.mode === 'x') f.append(slider('Plane x', ...X, .05, cut.x, m, v => { cut.x = v; updateCut(); }));
+  if (cut.mode === 'z') f.append(slider('Plane z', ...Z, .05, cut.z, m, v => { cut.z = v; updateCut(); }));
 }
 export function select(id, pulse = true) {
   state.selected = id; const box = $('info'), s = SYS[id]; box.replaceChildren();
@@ -60,21 +61,17 @@ export function select(id, pulse = true) {
 
 export const setCut = o => { Object.assign(cut, o); updateCut(); applyAll(); buildCut(); };
 const showPart = s => state.walk ? face(s.view) : flyTo(s.view);
-const full = { mode: 'wedge', a: 0, w: 90, z0: -23 };
-/* name, orbit camera (position, target), cut, eye-level stop (x, level, z, target, field of view) */
-export const VIEWS = [
-  ['Overview', [40,22,50, 0,-.8,0], full, [13.35,5,14, 0,-1,1]], ['Exterior', [40,16,48, 0,-.8,0], { mode: 'none' }, [11.5,0,20, 7.5,-7,0]], ['Beam view', [0,0,62, 0,0,0], { mode: 'z', z: .6 }, [0,0,17, 0,-1.5,0]],
-  ['Side section', [66,3,0, 0,0,0], { mode: 'x', x: 0 }, [13.35,3,2, 0,.4,2]], ['Toroids', [21,14,24, 2,.5,3], { ...full, a: -22.5 }, [13.35,4,10, 0,0,2]], ['Calorimeters', [10.5,7,11.5, 0,.4,2.2], full, [13.35,4,6, 0,.4,2, 40]],
-  ['Inner detector', [2.7,1.9,3.0, 0,.15,.55], full, [13.35,3,2, 0,.15,.4, 14]], ['Muon wheels', [20,11,36, 0,0,15], full, [11,0,19.5, 0,-3,15]],
-];
-let last = VIEWS[0];
-for (const view of VIEWS) { const [name, pose, c, stop] = view, b = el('button', { type: 'button', textContent: name }); b.onclick = () => { last = view; setCut(c); if (state.walk) { forgetPose(); walkTo(stop); } else flyTo(pose); }; $('views').append(b); }
+let last;
+export function buildViews() {
+  last = site.views[0]; $('count').textContent = `1–${site.views.length}`;
+  for (const view of site.views) { const [name, pose, c, stop] = view, b = el('button', { type: 'button', textContent: name }); b.onclick = () => { last = view; setCut(c); if (state.walk) { forgetPose(); walkTo(stop); } else flyTo(pose); }; $('views').append(b); }
+}
 
 const orbitB = $('orbit'), walkB = $('walk');
 function setWalk(on) {
   if (on === state.walk) return;
   if (on) enterWalk(last[3]); else if (!exitWalk()) flyTo(last[1]);
-  $('walkbar').hidden = !on; walkB.ariaPressed = String(on); orbitB.ariaPressed = String(!on); applySys(SYS.support); if (!state.selected) select(null);
+  $('walkbar').hidden = !on; walkB.ariaPressed = String(on); orbitB.ariaPressed = String(!on); applyAll(); if (!state.selected) select(null);
 }
 walkB.onclick = () => setWalk(true); orbitB.onclick = () => setWalk(false);
 addEventListener('keydown', e => {
@@ -85,10 +82,10 @@ addEventListener('keydown', e => {
 function hideUI(on) { state.bare = on; document.body.classList.toggle('bare', on); if (state.walk) $('c').focus({ preventScroll: true }); else $(on ? 'show' : 'hide').focus({ focusVisible: false }); wake(); }
 $('hide').onclick = () => hideUI(true); $('show').onclick = () => hideUI(false);
 $('reset').onclick = () => {
-  setWalk(false); last = VIEWS[0];
+  setWalk(false); last = site.views[0];
   for (const s of Object.values(SYS)) Object.assign(s, { on: true, opacity: 1, clip: s.clip0 });
   $('oLab').checked = true; for (const id of ['oDim', 'oHi']) if ($(id).checked) $(id).click();
-  setCut(CUT0); select(null); flyTo(last[1]);
+  setCut(site.cut); select(null); flyTo(last[1]);
 };
 new ResizeObserver(() => { document.documentElement.style.setProperty('--dock', `${$('dock').offsetHeight}px`); wake(); }).observe($('dock'));
 document.querySelectorAll('#toggles button').forEach(b => b.onclick = () => { const o = $(b.dataset.p).classList.toggle('open'); b.ariaExpanded = String(o);

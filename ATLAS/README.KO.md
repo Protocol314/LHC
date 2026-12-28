@@ -18,13 +18,13 @@ CERN 대형 강입자 충돌기(LHC)의 ATLAS 검출기를 실제 크기로 재�
 
 [웹에서 바로 열거나](https://protocol314.github.io/LHC/ATLAS/) 내 컴퓨터에서 실행할 수 있습니다.
 
-이 페이지는 JavaScript 모듈을 씁니다. `index.html`을 더블클릭해 열면 브라우저가 모듈을 차단하므로 폴더를 HTTP로 띄워야 합니다.
+이 페이지는 JavaScript 모듈을 씁니다. `index.html`을 더블클릭해 열면 브라우저가 모듈을 차단합니다. `ATLAS` 옆의 `shared` 폴더에 있는 파일도 함께 쓰므로, 저장소 최상위 폴더(`LHC`)를 HTTP로 띄워야 합니다.
 
 ```sh
 python -m http.server 8000
 ```
 
-그다음 <http://localhost:8000>을 엽니다. 정적 파일 서버나 정적 호스팅이면 무엇이든 되고, 빌드 과정은 없습니다.
+그다음 <http://localhost:8000/ATLAS/>를 엽니다. 정적 파일 서버나 정적 호스팅이면 무엇이든 되고, 빌드 과정은 없습니다.
 
 WebGL 2를 지원하는 브라우저와 인터넷 연결이 필요합니다. Three.js 0.170.0을 jsDelivr CDN에서 불러오기 때문입니다.
 
@@ -83,30 +83,39 @@ WebGL 2를 지원하는 브라우저와 인터넷 연결이 필요합니다. Thr
 ## 파일 구성
 
 ```text
-index.html              페이지 마크업과 import map
-assets/og-image.jpg     링크 미리보기 이미지
-css/style.css           스타일
-js/
-  main.js               시작점
-  boot.js               시작 오류 안내
-  util.js               상수와 보조 함수
-  solid.js              닫힌 솔리드 생성과 배치
-  patterns.js           내부 구조를 그리는 GLSL 패턴
-  material.js           PBR 재질과 단면 채우기
-  scene.js              렌더러, 카메라, 조작, 조명
-  systems.js            서브시스템 목록
-  state.js              단면, 표시 여부, 불투명도
-  camera.js             카메라 이동
-  picking.js            포인터 입력
-  walk.js               눈높이 걷기 모드
-  ui.js                 패널과 시점 버튼
-  labels.js             이름표와 치수선
-  postfx.js             주변광 차폐와 톤매핑
-  render.js             해상도 조절과 렌더 루프
-  detector/             검출기 그룹별 파일
+ATLAS/
+  index.html            제목, 링크 미리보기 정보, import map
+  assets/og-image.jpg   링크 미리보기 이미지
+  js/
+    main.js             시작점
+    config.js           시점, 단면, 이름표, 통로와 장애물 설정
+    dims.js             여러 파일이 함께 쓰는 치수
+    patterns.js         ATLAS 부품의 내부 구조를 그리는 GLSL 패턴
+    detector/           검출기 그룹별 파일
+shared/                 모든 검출기 페이지가 함께 쓰는 코드
+  css/style.css         스타일
+  js/
+    app.js              시작 과정
+    site.js             현재 검출기의 설정 보관
+    page.js             패널과 조작 버튼의 마크업
+    boot.js             시작 오류 메시지
+    util.js             상수와 보조 함수
+    solid.js            닫힌 입체 생성과 배치
+    patterns.js         GLSL 보조 함수와 공통 패턴
+    material.js         PBR 재질과 단면 채우기
+    scene.js            렌더러, 카메라, 조작, 조명
+    systems.js          부품 목록
+    state.js            단면, 표시 여부, 투명도
+    camera.js           카메라 이동
+    picking.js          포인터 입력
+    walk.js             눈높이 걷기 모드
+    ui.js               패널과 시점 버튼
+    labels.js           이름표와 치수선
+    postfx.js           주변 차폐와 톤 매핑
+    render.js           해상도 조절과 렌더링 루프
 ```
 
-치수를 바꾸려면 `js/detector/`의 해당 파일을 고치면 됩니다. `js/patterns.js`의 타일, LAr, EMEC, HEC 패턴에도 실제 치수가 들어 있으니 함께 바꿔야 합니다. 이름표 위치는 `js/labels.js`에 있습니다.
+치수를 바꾸려면 `js/detector/`의 해당 파일을 고치면 됩니다. `js/patterns.js`의 타일, LAr, EMEC, HEC 패턴에도 실제 치수가 들어 있으니 함께 바꿔야 합니다. 이름표 위치, 시점, 걷기 모드의 장애물은 `js/config.js`에 있습니다.
 
 ## 정확도
 

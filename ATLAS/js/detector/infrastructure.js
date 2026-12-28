@@ -1,9 +1,10 @@
 // Shielding, supports, walkways, people, cavern
 import * as THREE from 'three';
-import { PI, TAU, D2R, OCT, sin, cos, abs, hypot, FLOOR, DECKS, K8 } from '../util.js';
-import { S, circle, place } from '../solid.js';
-import { makeMat } from '../material.js';
-import { system, put, CU, build } from '../systems.js';
+import { PI, TAU, D2R, OCT, sin, cos, abs, hypot } from '../../../shared/js/util.js';
+import { FLOOR, DECKS, K8 } from '../dims.js';
+import { S, circle, place } from '../../../shared/js/solid.js';
+import { makeMat } from '../../../shared/js/material.js';
+import { system, put, CU, build } from '../../../shared/js/systems.js';
 
 build('Shielding and supports', () => {
   const s = system('shield','inf','Forward shielding',0x6b7780,'z 7–23 m',[11,6,27, 0,0,17],

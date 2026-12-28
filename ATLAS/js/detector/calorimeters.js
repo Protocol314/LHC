@@ -1,9 +1,9 @@
 // LAr and tile calorimeters, cryostats
 import * as THREE from 'three';
-import { PI, TAU, sin, cos, tan, max } from '../util.js';
-import { S, place, around, both } from '../solid.js';
-import { makeMat } from '../material.js';
-import { system, put, build } from '../systems.js';
+import { PI, TAU, sin, cos, tan, max } from '../../../shared/js/util.js';
+import { S, place, around, both } from '../../../shared/js/solid.js';
+import { makeMat } from '../../../shared/js/material.js';
+import { system, put, build } from '../../../shared/js/systems.js';
 
 build('Electromagnetic calorimeter', () => {
   const s = system('emb','cal','EM barrel (LAr)',0xd2a24c,'r 1.4–2.0 m',[6.6,3.8,7.2, 0,.5,.8],

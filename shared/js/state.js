@@ -4,15 +4,15 @@ import { D2R, sin, cos, max } from './util.js';
 import { PLANES } from './material.js';
 import { renderer } from './scene.js';
 import { SYS } from './systems.js';
+import { site } from './site.js';
 
-export const CUT0 = { mode: 'wedge', a: 0, w: 90, z0: -23, x: 0, z: 0 }; // cut at start-up
-export const cut = { ...CUT0 };
+export const cut = {}; // filled from site.cut at start-up
 export const state = { dirty: 6, selected: null, fly: null, walk: false, bare: false }; // frames left to draw, selected system, running camera move, eye-level mode, panels hidden
 export const wake = (n = 3) => { state.dirty = max(state.dirty, n); };
 
 export function updateCut() {
   const [p, q, r] = PLANES, a = cut.a*D2R, b = a+cut.w*D2R;
-  if (cut.mode === 'wedge') { p.normal.set(sin(a),-cos(a),0); p.constant = 0; q.normal.set(-sin(b),cos(b),0); q.constant = 0; r.normal.set(0,0,-1); r.constant = cut.z0 <= -23 ? -1e3 : cut.z0; }
+  if (cut.mode === 'wedge') { p.normal.set(sin(a),-cos(a),0); p.constant = 0; q.normal.set(-sin(b),cos(b),0); q.constant = 0; r.normal.set(0,0,-1); r.constant = cut.z0 <= site.bounds.z[0] ? -1e3 : cut.z0; }
   else if (cut.mode === 'x') for (const k of PLANES) { k.normal.set(-1,0,0); k.constant = cut.x; }
   else if (cut.mode === 'z') for (const k of PLANES) { k.normal.set(0,0,-1); k.constant = cut.z; }
   renderer.shadowMap.needsUpdate = true; wake();

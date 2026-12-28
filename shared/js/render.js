@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { $, min, max } from './util.js';
 import { PLANES } from './material.js';
 import { renderer, scene, camera, controls, head } from './scene.js';
+import { site } from './site.js';
 import { SYS } from './systems.js';
 import { rtS, rtA, fsCam, fsScene, fsTri, aoMat, outMat } from './postfx.js';
 import { state, wake } from './state.js';
@@ -25,8 +26,7 @@ const dir = new THREE.Vector3(), vPl = new THREE.Plane(); let active = false, re
 export function draw() {
   const dT = camera.position.distanceTo(controls.target); camera.near = min(.25, max(.002, dT*.012)); camera.far = 260; camera.updateProjectionMatrix();
   camera.getWorldDirection(dir); head.position.copy(camera.position); head.target.position.copy(camera.position).add(dir); head.target.updateMatrixWorld();
-  for (const [sx, A] of SYS.support.gal) { const v = state.walk || camera.position.x*sx < 12.8; A.forEach(m => m.visible = v); }
-  for (const [d, m] of SYS.cavern.plug) m.visible = state.walk || camera.position.z*d < 23;
+  site.frame?.(camera, state.walk);
   renderer.info.reset();
   renderer.setRenderTarget(rtS); renderer.render(scene, camera);
   aoMat.uniforms.PI_.value.copy(camera.projectionMatrixInverse); aoMat.uniforms.PM.value.copy(camera.projectionMatrix);
