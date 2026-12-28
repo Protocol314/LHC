@@ -1,4 +1,5 @@
 // Start-up shared by the detector pages: build the model, then start rendering
+import './page.js'; // first, because the modules below look up its elements as they load
 import * as THREE from 'three';
 import { $ } from './util.js';
 import { site } from './site.js';

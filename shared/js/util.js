@@ -1,5 +1,4 @@
 // Shared constants and small helpers
-import './page.js'; // every module that looks up an element imports this file, so the markup is in place first
 
 export const PI = Math.PI, TAU = PI * 2, D2R = PI / 180, OCT = PI / 4;
 export const { sin, cos, tan, abs, min, max, hypot } = Math;

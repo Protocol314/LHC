@@ -89,3 +89,4 @@ body.bare .panel,body.bare #dock,body.bare #toggles{display:none}
   #dock{max-width:calc(100% - 24px)}
   #views{flex-wrap:nowrap;justify-content:flex-start}
 }
+a{color:var(--accent)}

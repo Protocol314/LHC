@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Large Hadron Collider, 1:1 Model</title>
+<meta name="description" content="Interactive full-scale 3D model of CERN's Large Hadron Collider: the 26.7 km ring, its tunnel and magnets, a running fill of protons and the four big experiments.">
+<link rel="canonical" href="https://protocol314.github.io/LHC/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Large Hadron Collider, 1:1 Model">
+<meta property="og:description" content="Zoom from the whole 26.7 km ring down to a single magnet, and follow protons from injection to collision.">
+<meta property="og:url" content="https://protocol314.github.io/LHC/">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="shared/css/style.css">
+<link rel="stylesheet" href="css/ring.css">
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"},
+ "integrity":{
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js":"sha384-GY5FqjttLCFRt/McQbyaVdCk2O1IQtOeX8Py6NfD89BIAsIyJFRl4UgSXrk2vXAk",
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js":"sha384-aJoe4qqS/DgF2jh9njAuvA6QIveJYoCuYOfYjdFY8P3eawzmc9bEQ40jq2TvOyuP"}}
+</script>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="3D model of the Large Hadron Collider. Drag to rotate, scroll to zoom, right-drag to pan"></canvas>
+<svg id="overlay" aria-hidden="true"></svg>
+<div id="labels"></div>
+<div id="toggles"><button type="button" data-p="left" aria-expanded="false">Points</button><button type="button" data-p="right" aria-expanded="false">Simulation and info</button></div>
+<aside class="panel" id="left" aria-label="Points of the ring">
+  <section><h1>Large Hadron Collider</h1><p class="sub">26.7 km around, 45 to 170 m underground<br>1 unit = 1 m, full scale</p></section>
+  <section><h2>Points around the ring</h2><div id="points"></div></section>
+  <section id="legend">
+    <p><i class="sw b1"></i>Beam 1, clockwise</p>
+    <p><i class="sw b2"></i>Beam 2, anticlockwise</p>
+    <p><i class="sw box"></i>Experiment. The rectangle covers its 528 m straight section. Its width is not to scale.</p>
+    <p class="sub">North is up in the first view. The ring is drawn level. The real one slopes by 1.4%.</p>
+  </section>
+</aside>
+<aside class="panel" id="right" aria-label="Simulation and information">
+  <section id="info" aria-live="polite"></section>
+  <section>
+    <h2>One fill of the machine</h2>
+    <div id="stages"></div>
+    <dl>
+      <dt>Energy per proton</dt><dd id="rE"></dd>
+      <dt>Speed, % of light</dt><dd id="rV"></dd>
+      <dt>Turns per second</dt><dd id="rT"></dd>
+      <dt>Bunches per beam</dt><dd id="rN"></dd>
+      <dt>Dipole field</dt><dd id="rB"></dd>
+    </dl>
+    <p id="slow" class="sub"></p>
+    <p id="stagetext"></p>
+  </section>
+  <section>
+    <h2>Display</h2>
+    <label class="chk"><input type="checkbox" id="oLab" checked>Labels</label>
+    <label class="chk"><input type="checkbox" id="oCircle">Compare with a perfect circle</label>
+    <p id="circle" class="sub" hidden></p>
+    <div class="acts"><button type="button" class="btn" id="reset">Reset view and simulation</button></div>
+  </section>
+</aside>
+<nav id="dock" aria-label="Views">
+  <div id="modes">
+    <div id="scale"><i></i><output></output></div>
+    <button type="button" class="btn" id="play"></button>
+    <a class="btn go" id="go" hidden></a>
+    <button type="button" class="btn" id="hide" title="Hide all panels (H)">Hide UI</button>
+  </div>
+  <div id="views"></div>
+</nav>
+<button type="button" class="btn" id="show" title="Show all panels (H)">Show UI <kbd>H</kbd></button>
+<div id="load" role="status"><p id="loadmsg">Building the ring</p></div>
+<script src="shared/js/boot.js"></script>
+<script type="module" src="js/main.js" onerror="bootFail()"></script>
+</body>
+</html>

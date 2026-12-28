@@ -1,0 +1,29 @@
+/* Additions to shared/css/style.css for the ring page */
+:root{--beam1:#6fb1f0;--beam2:#f0705c}
+.row{padding-left:0}
+.row button{align-items:baseline}
+.row b{font-weight:600;min-width:16px;font-variant-numeric:tabular-nums}
+.row small{font-size:14px;text-align:right}
+.row.on button{color:var(--accent)}
+#legend p{display:flex;gap:8px;margin:0 0 4px;font-size:14px}
+#legend .sw{margin-top:5px}
+.b1{background:var(--beam1)} .b2{background:var(--beam2)} .box{background:rgba(224,146,74,.35);border-color:var(--accent)}
+#stagetext{margin:8px 0 0;font-size:14px}
+#stages .row{position:relative}
+#stages .row::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:calc(100%*var(--t,0));background:var(--accent)}
+#dock .btn{flex:none}
+#play{min-width:72px}
+.go{background:var(--accent);color:#1a1206;border-color:var(--accent);font-weight:600;text-decoration:none}
+.go[hidden]{display:none}
+#info .go{display:block;text-align:center;margin-top:12px}
+#info ul{list-style:none;margin:4px 0 0;padding:0;font-size:14px}
+#info li{display:flex;justify-content:space-between;padding:4px 0}
+#info li span{color:var(--muted)}
+#info h3{font-size:14px;font-weight:600;margin:12px 0 0}
+#scale{display:flex;align-items:center;gap:8px;min-width:176px;font-size:14px;font-variant-numeric:tabular-nums}
+#scale i{height:6px;border:1px solid var(--text);border-top:0}
+.lab.main{font-weight:600;border-color:var(--accent)}
+.lab.small{color:var(--muted)}
+.lab.fixed{pointer-events:none}
+@media (max-width:1000px){#scale{min-width:0}}
+@media (max-width:520px){#modes .btn{padding:6px}}
