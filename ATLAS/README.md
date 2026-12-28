@@ -1,12 +1,12 @@
 # ATLAS Detector, 1:1 Model
 
-[![Live demo](https://img.shields.io/badge/demo-GitHub%20Pages-2f6f9f)](https://protocol314.github.io/ATLAS/)
+[![Live demo](https://img.shields.io/badge/demo-GitHub%20Pages-2f6f9f)](https://protocol314.github.io/LHC/ATLAS/)
 [![Three.js 0.170.0](https://img.shields.io/badge/three.js-0.170.0-000000?logo=threedotjs)](https://github.com/mrdoob/three.js/releases/tag/r170)
-[![License: MIT](https://img.shields.io/github/license/Protocol314/ATLAS)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 English | [한국어](README.KO.md)
 
-[![Cutaway 3D model of the ATLAS detector](assets/og-image.jpg)](https://protocol314.github.io/ATLAS/)
+[![Cutaway 3D model of the ATLAS detector](assets/og-image.jpg)](https://protocol314.github.io/LHC/ATLAS/)
 
 An interactive, full-scale 3D model of the ATLAS detector at CERN's Large Hadron Collider, built with Three.js. One scene unit is one metre. All geometry is generated in code from published dimensions, so there are no model files or textures to download.
 
@@ -14,7 +14,7 @@ This is an independent project. It is not affiliated with or endorsed by CERN or
 
 ## Run it
 
-Open the [live version](https://protocol314.github.io/ATLAS/), or run it locally.
+Open the [live version](https://protocol314.github.io/LHC/ATLAS/), or run it locally.
 
 The page uses JavaScript modules, which browsers block when `index.html` is opened directly from disk. Serve the folder over HTTP instead:
 

@@ -1,12 +1,12 @@
 # ATLAS 검출기 1:1 모델
 
-[![Live demo](https://img.shields.io/badge/demo-GitHub%20Pages-2f6f9f)](https://protocol314.github.io/ATLAS/)
+[![Live demo](https://img.shields.io/badge/demo-GitHub%20Pages-2f6f9f)](https://protocol314.github.io/LHC/ATLAS/)
 [![Three.js 0.170.0](https://img.shields.io/badge/three.js-0.170.0-000000?logo=threedotjs)](https://github.com/mrdoob/three.js/releases/tag/r170)
-[![License: MIT](https://img.shields.io/github/license/Protocol314/ATLAS)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 [English](README.md) | 한국어
 
-[![ATLAS 검출기 3D 단면 모델](assets/og-image.jpg)](https://protocol314.github.io/ATLAS/)
+[![ATLAS 검출기 3D 단면 모델](assets/og-image.jpg)](https://protocol314.github.io/LHC/ATLAS/)
 
 CERN 대형 강입자 충돌기(LHC)의 ATLAS 검출기를 실제 크기로 재현한 인터랙티브 3D 모델입니다. Three.js로 만들었고, 장면의 1단위가 1 m입니다. 모든 형상은 공개된 치수를 바탕으로 코드가 직접 생성하므로 따로 내려받을 모델 파일이나 텍스처가 없습니다.
 
@@ -16,7 +16,7 @@ CERN 대형 강입자 충돌기(LHC)의 ATLAS 검출기를 실제 크기로 재�
 
 ## 실행 방법
 
-[웹에서 바로 열거나](https://protocol314.github.io/ATLAS/) 내 컴퓨터에서 실행할 수 있습니다.
+[웹에서 바로 열거나](https://protocol314.github.io/LHC/ATLAS/) 내 컴퓨터에서 실행할 수 있습니다.
 
 이 페이지는 JavaScript 모듈을 씁니다. `index.html`을 더블클릭해 열면 브라우저가 모듈을 차단하므로 폴더를 HTTP로 띄워야 합니다.
 
