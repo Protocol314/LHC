@@ -1,2 +1,140 @@
-# ATLAS
-A toroidal LHC apparatus 
+# ATLAS Detector, 1:1 Model
+
+[![Live demo](https://img.shields.io/badge/demo-GitHub%20Pages-2f6f9f)](https://protocol314.github.io/ATLAS/)
+[![Three.js 0.170.0](https://img.shields.io/badge/three.js-0.170.0-000000?logo=threedotjs)](https://github.com/mrdoob/three.js/releases/tag/r170)
+[![License: MIT](https://img.shields.io/github/license/Protocol314/ATLAS)](LICENSE)
+
+English | [한국어](README.KO.md)
+
+[![Cutaway 3D model of the ATLAS detector](assets/og-image.jpg)](https://protocol314.github.io/ATLAS/)
+
+An interactive, full-scale 3D model of the ATLAS detector at CERN's Large Hadron Collider, built with Three.js. One scene unit is one metre. All geometry is generated in code from published dimensions, so there are no model files or textures to download.
+
+This is an independent project. It is not affiliated with or endorsed by CERN or the ATLAS Collaboration.
+
+## Run it
+
+Open the [live version](https://protocol314.github.io/ATLAS/), or run it locally.
+
+The page uses JavaScript modules, which browsers block when `index.html` is opened directly from disk. Serve the folder over HTTP instead:
+
+```sh
+python -m http.server 8000
+```
+
+Then open <http://localhost:8000>. Any static file server or static host works, and there is no build step.
+
+You need a browser with WebGL 2 and an internet connection, because Three.js 0.170.0 is loaded from the jsDelivr CDN.
+
+## Controls
+
+| Action | Result |
+|---|---|
+| Drag | Rotate |
+| Scroll | Zoom towards the pointer |
+| Right-drag | Pan |
+| Click a part or its name | Show specifications and opacity |
+| Double-click the model | Orbit around that point |
+| Double-click a name in the list | Fly to that part |
+
+The right panel holds the section cuts:
+
+- **Wedge** removes a sector with an adjustable start azimuth, opening angle and starting z.
+- **Side** cuts along the beam.
+- **Cross** cuts across the beam.
+
+**Reset view and settings** in the same panel restores the starting view, section cut, visibility, opacity and display options.
+
+Cut faces are filled and show the internal structure, such as the accordion absorbers, straws and drift tubes. A selected part can be made transparent, left uncut or shown on its own.
+
+### Walk mode
+
+Choose **Walk** in the bottom panel to see the cavern from eye height (1.65 m) on the floor or on one of the six walkway levels along each side. The view buttons still work: each one sets its section cut and takes you to a spot on the floor or a walkway where you can see it at full size.
+
+| Action | Result |
+|---|---|
+| W A S D or arrow keys | Walk |
+| Shift | Run |
+| Drag | Look around |
+| Scroll or pinch | Zoom |
+| E / Q, or **Up** / **Down** | Change level |
+| Click the floor or a walkway | Go there |
+| Esc or **Orbit** | Leave walk mode |
+
+Walls, supports, railings and the muon wheels block your way. Supports and wheels that a section cut removes do not, so with a **Side** cut you can walk right up to the cut face. The walkways themselves are never cut in this mode. On touch screens, arrow buttons replace the keys.
+
+The walkway heights and the floor level are model values, not official ones.
+
+## What is modelled
+
+- **Inner detector:** Pixel (including the IBL), SCT, TRT
+- **Magnets:** central solenoid, barrel toroid, end-cap toroids
+- **Calorimeters:** LAr barrel, EMEC, HEC, FCal, tile barrel and extended barrels, cryostats
+- **Muon spectrometer:** barrel and end-cap MDT, RPC, TGC, New Small Wheel
+- **Surroundings:** beam pipe, forward shielding, supports, walkways, cavern
+
+## Project structure
+
+```text
+index.html              Page markup and import map
+assets/og-image.jpg     Link preview image
+css/style.css           Styles
+js/
+  main.js               Entry point
+  boot.js               Start-up error messages
+  util.js               Constants and helpers
+  solid.js              Closed-solid geometry builder and placement
+  patterns.js           GLSL patterns for internal structure
+  material.js           PBR material and filled section caps
+  scene.js              Renderer, camera, controls, lights
+  systems.js            Subsystem registry
+  state.js              Section cut, visibility, opacity
+  camera.js             Animated camera moves
+  picking.js            Pointer input
+  walk.js               Eye-level walk mode
+  ui.js                 Panels and view presets
+  labels.js             Labels and dimension lines
+  postfx.js             Ambient occlusion and tone mapping
+  render.js             Resolution control and render loop
+  detector/             One file per detector group
+```
+
+To change a dimension, edit the matching file in `js/detector/`. The tile, LAr, EMEC and HEC patterns in `js/patterns.js` contain real dimensions too and must be changed with them. Label positions are in `js/labels.js`.
+
+## Accuracy
+
+Most dimensions come from the ATLAS papers listed below. Small parts such as bolts, ribs, cables and crates are simplified, and their positions are approximate.
+
+Official sources disagree on a few values:
+
+| Quantity | Used here | Also published |
+|---|---|---|
+| Overall length | 46 m (atlas.cern) | 44 m (2008 and Run 3 papers) |
+| Central solenoid length | 5.3 m (2008 and Run 3 papers, text) | 5.8 m (2008 paper, table 2.1) |
+| Tile barrel length | 5.8 m (2008 paper) | 5.6 m (atlas.cern) |
+| Cavern length | 53 m (CERN Courier) | 50 m (2008 paper) |
+
+These values have not been confirmed against an official source:
+
+- LAr barrel cryostat diameter and length
+- FCal inner radius
+- New Small Wheel radii and exact z range
+- Position of the middle pixel discs (580 mm)
+- Radii of the two middle SCT layers
+- Pixel staves per layer and the SCT barrel/end-cap module split (only the totals match)
+- Shielding dimensions other than the JN monobloc diameter and the TAS aperture and length
+
+The smaller extra MDT chambers at z = 10.28 m are not modelled.
+
+## Sources
+
+- ATLAS Collaboration, *The ATLAS Experiment at the CERN Large Hadron Collider*, JINST 3 (2008) S08003: chapters [1](https://jinst.sissa.it/LHC/ATLAS/ch01.pdf), [2](https://jinst.sissa.it/LHC/ATLAS/ch02.pdf), [3](https://jinst.sissa.it/LHC/ATLAS/ch03.pdf), [5](https://jinst.sissa.it/LHC/ATLAS/ch05.pdf), [6](https://jinst.sissa.it/LHC/ATLAS/ch06.pdf), [9](https://jinst.sissa.it/LHC/ATLAS/ch09.pdf)
+- ATLAS Collaboration, Run 3 detector paper, [arXiv:2305.16623](https://arxiv.org/abs/2305.16623)
+- ATLAS Collaboration, liquid argon calorimeter readiness, [arXiv:0912.2642](https://arxiv.org/abs/0912.2642)
+- ATLAS Collaboration, inner detector commissioning, [arXiv:1004.5293](https://arxiv.org/abs/1004.5293)
+- [atlas.cern](https://atlas.cern/Discover/Detector), detector pages
+- CERN Courier, [Constructing ATLAS: a modern "ship in a bottle"](https://cerncourier.com/a/constructing-atlas-a-modern-ship-in-a-bottle/)
+
+## License
+
+[MIT](LICENSE). Three.js is loaded separately under its own MIT license.

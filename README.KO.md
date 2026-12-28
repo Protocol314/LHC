@@ -1,0 +1,142 @@
+# ATLAS 검출기 1:1 모델
+
+[![Live demo](https://img.shields.io/badge/demo-GitHub%20Pages-2f6f9f)](https://protocol314.github.io/ATLAS/)
+[![Three.js 0.170.0](https://img.shields.io/badge/three.js-0.170.0-000000?logo=threedotjs)](https://github.com/mrdoob/three.js/releases/tag/r170)
+[![License: MIT](https://img.shields.io/github/license/Protocol314/ATLAS)](LICENSE)
+
+[English](README.md) | 한국어
+
+[![ATLAS 검출기 3D 단면 모델](assets/og-image.jpg)](https://protocol314.github.io/ATLAS/)
+
+CERN 대형 강입자 충돌기(LHC)의 ATLAS 검출기를 실제 크기로 재현한 인터랙티브 3D 모델입니다. Three.js로 만들었고, 장면의 1단위가 1 m입니다. 모든 형상은 공개된 치수를 바탕으로 코드가 직접 생성하므로 따로 내려받을 모델 파일이나 텍스처가 없습니다.
+
+개인이 만든 독립 프로젝트이며 CERN이나 ATLAS 협력단과 제휴하거나 승인을 받은 것이 아닙니다.
+
+사이트 화면은 영어로 표시됩니다.
+
+## 실행 방법
+
+[웹에서 바로 열거나](https://protocol314.github.io/ATLAS/) 내 컴퓨터에서 실행할 수 있습니다.
+
+이 페이지는 JavaScript 모듈을 씁니다. `index.html`을 더블클릭해 열면 브라우저가 모듈을 차단하므로 폴더를 HTTP로 띄워야 합니다.
+
+```sh
+python -m http.server 8000
+```
+
+그다음 <http://localhost:8000>을 엽니다. 정적 파일 서버나 정적 호스팅이면 무엇이든 되고, 빌드 과정은 없습니다.
+
+WebGL 2를 지원하는 브라우저와 인터넷 연결이 필요합니다. Three.js 0.170.0을 jsDelivr CDN에서 불러오기 때문입니다.
+
+## 조작
+
+| 동작 | 결과 |
+|---|---|
+| 끌기 | 회전 |
+| 휠 | 포인터 쪽으로 확대·축소 |
+| 오른쪽 버튼으로 끌기 | 이동 |
+| 부품이나 이름 클릭 | 제원과 불투명도 표시 |
+| 모형 더블클릭 | 그 지점을 회전 중심으로 설정 |
+| 목록의 이름 더블클릭 | 해당 부품으로 이동 |
+
+오른쪽 패널에서 단면을 자를 수 있습니다.
+
+- **Wedge**: 쐐기 모양으로 잘라 냅니다. 시작 방위각, 열림 각, 시작 z를 조절합니다.
+- **Side**: 빔 방향을 따라 세로로 자릅니다.
+- **Cross**: 빔에 수직으로 자릅니다.
+
+같은 패널의 **Reset view and settings**를 누르면 시점, 단면, 표시 여부, 불투명도, 화면 표시 옵션이 처음 상태로 돌아갑니다.
+
+잘린 면은 속이 채워져 있어 아코디언 흡수판, 스트로, 드리프트 튜브 같은 내부 구조가 보입니다. 선택한 부품은 투명하게 만들거나, 자르지 않고 남기거나, 그것만 따로 볼 수 있습니다.
+
+### 걷기 모드
+
+아래쪽 패널에서 **Walk**를 누르면 눈높이(1.65 m)로 공동 바닥이나 양쪽 6개 층 통로에 서서 볼 수 있습니다. 시점 버튼도 그대로 쓸 수 있습니다. 누르면 해당 단면이 적용되고, 그 단면을 실제 크기로 볼 수 있는 바닥이나 통로 위치로 이동합니다.
+
+| 동작 | 결과 |
+|---|---|
+| W A S D 또는 방향키 | 걷기 |
+| Shift | 빠르게 이동 |
+| 끌기 | 둘러보기 |
+| 휠 또는 두 손가락 벌리기 | 확대·축소 |
+| E / Q 또는 **Up** / **Down** | 층 이동 |
+| 바닥이나 통로 클릭 | 그 자리로 이동 |
+| Esc 또는 **Orbit** | 걷기 모드 끝내기 |
+
+벽, 받침, 난간, 뮤온 휠은 통과할 수 없습니다. 단면으로 잘려 나간 받침과 휠은 막지 않으므로 **Side** 단면에서는 잘린 면 바로 앞까지 걸어갈 수 있습니다. 이 모드에서 통로는 잘리지 않습니다. 터치 화면에서는 키 대신 화살표 버튼이 나옵니다.
+
+통로 높이와 바닥 높이는 공식 수치가 아니라 모델에서 정한 값입니다.
+
+## 모델에 포함된 부분
+
+- **이너 디텍터:** 픽셀(IBL 포함), SCT, TRT
+- **마그넷:** 중앙 솔레노이드, 배럴 토로이드, 엔드캡 토로이드
+- **칼로리미터:** LAr 배럴, EMEC, HEC, FCal, 타일 배럴과 확장 배럴, 저온용기
+- **뮤온 스펙트로미터:** 배럴·엔드캡 MDT, RPC, TGC, New Small Wheel
+- **주변 구조:** 빔 파이프, 전방 차폐체, 받침, 작업 통로, 지하 공동
+
+## 파일 구성
+
+```text
+index.html              페이지 마크업과 import map
+assets/og-image.jpg     링크 미리보기 이미지
+css/style.css           스타일
+js/
+  main.js               시작점
+  boot.js               시작 오류 안내
+  util.js               상수와 보조 함수
+  solid.js              닫힌 솔리드 생성과 배치
+  patterns.js           내부 구조를 그리는 GLSL 패턴
+  material.js           PBR 재질과 단면 채우기
+  scene.js              렌더러, 카메라, 조작, 조명
+  systems.js            서브시스템 목록
+  state.js              단면, 표시 여부, 불투명도
+  camera.js             카메라 이동
+  picking.js            포인터 입력
+  walk.js               눈높이 걷기 모드
+  ui.js                 패널과 시점 버튼
+  labels.js             이름표와 치수선
+  postfx.js             주변광 차폐와 톤매핑
+  render.js             해상도 조절과 렌더 루프
+  detector/             검출기 그룹별 파일
+```
+
+치수를 바꾸려면 `js/detector/`의 해당 파일을 고치면 됩니다. `js/patterns.js`의 타일, LAr, EMEC, HEC 패턴에도 실제 치수가 들어 있으니 함께 바꿔야 합니다. 이름표 위치는 `js/labels.js`에 있습니다.
+
+## 정확도
+
+치수는 대부분 아래에 적은 ATLAS 논문에서 가져왔습니다. 볼트, 리브, 케이블, 전자회로 상자 같은 작은 부품은 단순화했고 위치도 대략적입니다.
+
+공식 자료끼리 값이 다른 항목이 있습니다.
+
+| 항목 | 사용한 값 | 다른 공식 값 |
+|---|---|---|
+| 전체 길이 | 46 m (atlas.cern) | 44 m (2008년 논문, Run 3 논문) |
+| 중앙 솔레노이드 길이 | 5.3 m (2008년·Run 3 논문 본문) | 5.8 m (2008년 논문 표 2.1) |
+| 타일 배럴 길이 | 5.8 m (2008년 논문) | 5.6 m (atlas.cern) |
+| 공동 길이 | 53 m (CERN Courier) | 50 m (2008년 논문) |
+
+다음 값은 공식 자료에서 확인하지 못했습니다.
+
+- LAr 배럴 저온용기의 지름과 길이
+- FCal 안쪽 반지름
+- New Small Wheel의 반지름과 정확한 z 범위
+- 픽셀 가운데 디스크의 위치(580 mm)
+- SCT 가운데 두 층의 반지름
+- 픽셀 층별 스테이브 수, SCT 배럴·엔드캡 모듈 수(합계만 일치)
+- JN 모노블록 지름, TAS 구멍 크기와 길이를 뺀 나머지 차폐체 치수
+
+z = 10.28 m에 있는 작은 섹터의 추가 MDT 챔버는 모델에 없습니다.
+
+## 출처
+
+- ATLAS Collaboration, *The ATLAS Experiment at the CERN Large Hadron Collider*, JINST 3 (2008) S08003: [1장](https://jinst.sissa.it/LHC/ATLAS/ch01.pdf), [2장](https://jinst.sissa.it/LHC/ATLAS/ch02.pdf), [3장](https://jinst.sissa.it/LHC/ATLAS/ch03.pdf), [5장](https://jinst.sissa.it/LHC/ATLAS/ch05.pdf), [6장](https://jinst.sissa.it/LHC/ATLAS/ch06.pdf), [9장](https://jinst.sissa.it/LHC/ATLAS/ch09.pdf)
+- ATLAS Collaboration, Run 3 검출기 논문, [arXiv:2305.16623](https://arxiv.org/abs/2305.16623)
+- ATLAS Collaboration, 액체 아르곤 칼로리미터 준비 상태 논문, [arXiv:0912.2642](https://arxiv.org/abs/0912.2642)
+- ATLAS Collaboration, 이너 디텍터 시운전 논문, [arXiv:1004.5293](https://arxiv.org/abs/1004.5293)
+- [atlas.cern](https://atlas.cern/Discover/Detector) 검출기 소개 페이지
+- CERN Courier, [Constructing ATLAS: a modern "ship in a bottle"](https://cerncourier.com/a/constructing-atlas-a-modern-ship-in-a-bottle/)
+
+## 라이선스
+
+[MIT](LICENSE) 라이선스입니다. 별도로 불러오는 Three.js에는 자체 MIT 라이선스가 적용됩니다.
