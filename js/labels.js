@@ -11,7 +11,7 @@ import { select } from './ui.js';
 const LABELS = [
   ['pixel',.1225,.18,.35],['sct',.45,.45,.9],['trt',.82,.5,1.6],['sol',1.25,1.7,3.6],['emb',1.72,2.3,4.6],['tileb',3.0,1.4,7.5],['tilee',3.2,4.9,7.5],
   ['emec',1.3,3.95,3.6],['hec',1.5,5.3,4.2],['fcal',.3,5.4,1.6],['bt',10.05,5.5,20,112.5],['ect',3.0,12.2,11],['mdtb',9.5,8.0,14],['rpc',6.8,3.2,9],
-  ['nsw',3.4,7.6,8],['tgc',9.6,13.44,17],['mdte',7.5,21.424,20],['shield',1.42,16.5,6],['beam',.026,1.1,.25],['support',12.6,2,8],
+  ['nsw',3.4,7.6,8],['tgc',9.6,13.44,17],['mdte',7.5,21.424,20],['shield',1.42,16.5,6],['beam',.026,1.1,.25],['support',12.6,3,8,-67],
 ];
 const labUI = [], dimUI = [], svgNS = 'http://www.w3.org/2000/svg', svg = $('overlay');
 const svgEl = (t, a = {}) => { const e = document.createElementNS(svgNS, t); for (const k in a) e.setAttribute(k, a[k]); svg.append(e); return e; };
@@ -28,7 +28,7 @@ export function buildOverlay() {
     dimG.add(new THREE.Mesh(g.geo(), mat)); const d = el('div', { className: 'lab dim', textContent: t }); $('labels').append(d); dimUI.push({ d, p: A.add(B).multiplyScalar(.5) }); }
 }
 const V = new THREE.Vector3();
-const OUTER = { mdtb: [10.85,PI/8,3], rpc: [9.87,OCT,-1.2], tgc: [11.2,1.25,15.3], mdte: [7.5,1.2,22.1], shield: [1.46,1.2,20], support: [12.6,-1.17,2] };
+const OUTER = { mdtb: [10.85,PI/8,3], rpc: [9.87,OCT,-1.2], tgc: [11.2,1.25,15.3], mdte: [7.5,1.2,22.1], shield: [1.46,1.2,20] };
 const Z_EXT = { pixel: [-.4,.4], sct: [-.75,.75], trt: [-.71,.71], sol: [-2.65,2.65], emb: [-3.2,3.2], tileb: [-2.9,2.9], mdtb: [-12.4,12.4], tilee: [3.53,6.13], emec: [3.66,4.29], hec: [4.3,6.106], fcal: [4.7,6.4], ect: [7.95,12.85] };
 const PHI_Z = { mdtb: OCT, tileb: .5, tilee: .5 };
 function anchor([id, r, z, , phi], out) {

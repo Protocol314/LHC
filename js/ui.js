@@ -3,7 +3,7 @@ import { $, el } from './util.js';
 import { GROUPS, SYS } from './systems.js';
 import { cut, CUT0, state, wake, updateCut, applySys, applyAll } from './state.js';
 import { flyTo } from './camera.js';
-import { enterWalk, exitWalk, walkTo, face, forgetPose } from './walk.js';
+import { enterWalk, exitWalk, walkTo, face, forgetPose, justFreed } from './walk.js';
 
 const rowUI = {}, grpUI = {};
 export function buildTree() {
@@ -77,7 +77,10 @@ function setWalk(on) {
   $('walkbar').hidden = !on; walkB.ariaPressed = String(on); orbitB.ariaPressed = String(!on); applySys(SYS.support); if (!state.selected) select(null);
 }
 walkB.onclick = () => setWalk(true); orbitB.onclick = () => setWalk(false);
-addEventListener('keydown', e => { if (e.code === 'Escape') setWalk(false); });
+addEventListener('keydown', e => {
+  if (e.code === 'Escape' && !justFreed()) setWalk(false);
+  const n = /^Digit([1-9])$/.exec(e.code)?.[1]; if (n && state.walk && !e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey) $('views').children[n-1]?.click();
+});
 $('reset').onclick = () => {
   setWalk(false); last = VIEWS[0];
   for (const s of Object.values(SYS)) Object.assign(s, { on: true, opacity: 1, clip: s.clip0 });

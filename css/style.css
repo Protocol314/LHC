@@ -49,14 +49,19 @@ dt{color:var(--muted);white-space:nowrap} dd{margin:0;text-align:right;font-vari
 #modes .seg{width:112px;flex:none}
 #walkbar{display:contents}
 #walkbar[hidden]{display:none}
-.where{display:flex;flex-direction:column;font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums}
+.where{white-space:nowrap;display:flex;flex-direction:column;font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums}
 .where span{color:var(--muted)}
 .lift,#pad{display:flex;gap:4px}
 .btn:disabled{color:var(--muted);opacity:.55;cursor:default}
 #pad{display:none;touch-action:none;user-select:none;-webkit-user-select:none}
 #pad .btn{min-width:44px;min-height:40px}
-.hint{flex-basis:100%;margin:0;font-size:14px;color:var(--muted);text-align:center;width:0}
-@media (pointer:coarse){#pad{display:flex} .hint{display:none}}
+.keys{display:none;margin:0;font-size:14px;color:var(--muted);text-align:center}
+.keys kbd{font:inherit;color:var(--text);margin-left:8px}
+#aim{display:none;position:fixed;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff;border:1px solid #16181a;pointer-events:none}
+.looking #aim,.looking .keys{display:block}
+.looking #modes{margin:0}
+.looking #modes .seg,.looking .lift,.looking #pad,.looking #tip,.looking #views{display:none}
+@media (pointer:coarse){#pad{display:flex}}
 #views{display:flex;flex-wrap:wrap;justify-content:center;overflow-x:auto;scrollbar-width:none}
 #views button{background:none;border:0;border-radius:4px;padding:6px 8px;font-size:14px;white-space:nowrap;cursor:pointer}
 #views button:hover{background:var(--raise)}

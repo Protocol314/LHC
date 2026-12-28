@@ -35,8 +35,8 @@ function travel(to) {
   Object.assign(me, to); vel.x = vel.z = 0; showLevel(); wake();
 }
 function showLevel() {
-  const e = me.y+EYE; $('level').textContent = me.level ? `Walkway ${me.level} of ${DECKS.length}` : 'Cavern floor';
-  $('eye').textContent = `Eyes ${abs(e).toFixed(2)} m ${e < 0 ? 'below' : 'above'} beam`;
+  $('level').textContent = me.level ? `Walkway ${me.level} of ${DECKS.length}` : 'Cavern floor';
+  $('tip').textContent = `${lockable ? 'Click' : 'Drag'} the view to look around`;
   $('down').disabled = me.level === 0; $('up').disabled = me.level === DECKS.length;
 }
 
@@ -62,15 +62,38 @@ export function walkToHit(h) {
   return true;
 }
 
+/* Mouse look: the pointer is captured, so moving the mouse turns the head as in a first-person game */
+let lockable = false, mouse = true, freedAt = -1e4;
+export const looking = () => document.pointerLockElement === canvas;
+export const justFreed = () => performance.now()-freedAt < 300; // the Esc press that released the pointer
+/* Ask for the pointer. Returns false when this browser or input device cannot do it, so dragging is used instead */
+export function lookAround() {
+  if (!lockable || !mouse) return false;
+  const failed = () => { if (performance.now()-freedAt > 2000) { lockable = false; showLevel(); } }; // browsers refuse for a moment after Esc
+  try { canvas.requestPointerLock()?.catch?.(failed); } catch { failed(); }
+  return true;
+}
+addEventListener('pointerdown', e => { mouse = e.pointerType === 'mouse'; }, true);
+document.addEventListener('pointerlockchange', () => {
+  const on = looking(); document.body.classList.toggle('looking', on); hands.clear();
+  if (!on) { freedAt = performance.now(); keys.clear(); } else if (!state.walk) document.exitPointerLock();
+  wake();
+});
+document.addEventListener('mousemove', e => {
+  if (!looking() || trip) return; const k = .0022*camera.fov/62, step = v => max(-200, min(200, v))*k; // slower when zoomed in
+  me.yaw -= step(e.movementX); me.pitch = max(-1.55, min(1.55, me.pitch-step(e.movementY))); wake();
+});
+
 export function enterWalk(stop) {
   if (state.walk) return;
   saved = { p: camera.position.clone(), t: controls.target.clone() };
-  state.walk = true; state.fly = null; controls.enabled = false; walkTo(stop); canvas.focus({ preventScroll: true });
+  state.walk = true; state.fly = null; controls.enabled = false; lockable = 'requestPointerLock' in canvas && matchMedia('(any-pointer: fine)').matches;
+  walkTo(stop); canvas.focus({ preventScroll: true }); lookAround();
 }
 export const forgetPose = () => { saved = null; }; // a view picked while walking replaces the earlier orbit pose
 export function exitWalk() {
   if (!state.walk) return false;
-  state.walk = false; trip = null; keys.clear(); hands.clear(); controls.enabled = true;
+  state.walk = false; trip = null; keys.clear(); hands.clear(); controls.enabled = true; if (looking()) document.exitPointerLock();
   if (saved) flyPose(saved.p, saved.t);
   return !!saved;
 }
@@ -111,10 +134,10 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => keys.delete(e.code));
 addEventListener('blur', () => keys.clear());
 
-/* Pointer: drag to look, wheel or pinch to zoom */
+/* Touch, or a mouse that cannot be captured: drag to look. Wheel or pinch to zoom */
 const hands = new Map(), zoom = k => { if (trip) return; camera.fov = max(4, min(80, camera.fov*k)); wake(); };
 const spread = () => { const [a, b] = [...hands.values()]; return hypot(a[0]-b[0], a[1]-b[1]); };
-canvas.addEventListener('pointerdown', e => { if (state.walk) { hands.set(e.pointerId, [e.clientX, e.clientY]); canvas.setPointerCapture(e.pointerId); } });
+canvas.addEventListener('pointerdown', e => { if (state.walk && !looking()) { hands.set(e.pointerId, [e.clientX, e.clientY]); canvas.setPointerCapture(e.pointerId); } });
 canvas.addEventListener('pointermove', e => {
   const o = hands.get(e.pointerId); if (!state.walk || !o) return;
   const before = hands.size === 2 ? spread() : 0; hands.set(e.pointerId, [e.clientX, e.clientY]);

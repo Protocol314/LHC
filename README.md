@@ -55,13 +55,16 @@ Choose **Walk** in the bottom panel to see the cavern from eye height (1.65 m) o
 |---|---|
 | W A S D or arrow keys | Walk |
 | Shift | Run |
-| Drag | Look around |
+| Move the mouse | Look around |
+| 1 to 8 | Switch view |
 | Scroll or pinch | Zoom |
 | E / Q, or **Up** / **Down** | Change level |
-| Click the floor or a walkway | Go there |
-| Esc or **Orbit** | Leave walk mode |
+| Click | Select the part under the centre dot, or go to that spot on the floor or a walkway |
+| Esc | Free the cursor to use the panels. Press it again to leave walk mode |
 
-Walls, supports, railings and the muon wheels block your way. Supports and wheels that a section cut removes do not, so with a **Side** cut you can walk right up to the cut face. The walkways themselves are never cut in this mode. On touch screens, arrow buttons replace the keys.
+The pointer is captured while you look around, as in a first-person game. After freeing the cursor, click the view to continue.
+
+Walls, supports, railings and the muon wheels block your way. Supports and wheels that a section cut removes do not, so with a **Side** cut you can walk right up to the cut face. The walkways themselves are never cut in this mode. On touch screens, drag to look and use the arrow buttons to walk.
 
 The walkway heights and the floor level are model values, not official ones.
 
