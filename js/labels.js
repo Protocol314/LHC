@@ -4,7 +4,7 @@ import { $, PI, D2R, OCT, sin, cos, abs, min, max, FLOOR, el } from './util.js';
 import { S } from './solid.js';
 import { scene, camera } from './scene.js';
 import { SYS } from './systems.js';
-import { cut, wake, isRemoved } from './state.js';
+import { cut, state, wake, isRemoved } from './state.js';
 import { select } from './ui.js';
 
 /* Labels and dimension lines. [system, radius, z, size (m), fixed azimuth] */
@@ -43,12 +43,12 @@ function anchor([id, r, z, , phi], out) {
   return phi === undefined || !isRemoved(out);
 }
 export function updateLabels() {
-  const W = innerWidth, H = innerHeight, wide = W > 1000, x0 = wide ? 316 : 8, x1 = W-(wide ? 316 : 8), show = $('oLab').checked && !(W <= 700), dock = $('dock').offsetTop, L = [], R = [];
+  const W = innerWidth, H = innerHeight, wide = W > 1000, side = wide && !state.bare ? 316 : 12, x0 = side, x1 = W-side, show = $('oLab').checked && !(W <= 700), dock = state.bare ? H-24 : $('dock').offsetTop, L = [], R = [];
   for (const u of labUI) { const s = SYS[u.L[0]]; u.ok = false;
     if (show && s.on && s.opacity > .1 && anchor(u.L, V)) { const k = u.L[3]/camera.position.distanceTo(V); V.project(camera);
       if (k > .075 && k < 2.4 && V.z < 1) { u.x = (V.x+1)*W/2; u.y = (1-V.y)*H/2; if (u.x > x0+20 && u.x < x1-20 && u.y > 16 && u.y < dock) { u.ok = true; L.push(u); } } } }
   L.sort((a, b) => a.x-b.x); const mid = L.length > 4 ? L[Math.ceil(L.length/2)]?.x : W/2; R.push(...L.filter(u => u.x >= mid)); L.splice(0, L.length, ...L.filter(u => u.x < mid));
-  const lay = (A, right) => { A.sort((a, b) => a.y-b.y); const g = 30, top = wide ? 24 : 64, bot = dock-34; A.forEach((u, i) => { u.ty = max(top, min(bot, u.y-20)); if (i) u.ty = max(u.ty, A[i-1].ty+g); });
+  const lay = (A, right) => { A.sort((a, b) => a.y-b.y); const g = 30, top = wide || state.bare ? 24 : 64, bot = dock-34; A.forEach((u, i) => { u.ty = max(top, min(bot, u.y-20)); if (i) u.ty = max(u.ty, A[i-1].ty+g); });
     for (let i = A.length-1, lim = bot; i >= 0; i--) { A[i].ty = min(A[i].ty, lim); lim = A[i].ty-g; }
     for (const u of A) { u.d.style.display = 'block'; u.w ||= u.d.offsetWidth; u.tx = right ? x1-u.w : x0; } };
   lay(L, false); lay(R, true);

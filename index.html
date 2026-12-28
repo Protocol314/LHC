@@ -60,11 +60,13 @@
       <div class="where"><output id="level"></output><span id="tip"></span></div>
       <div class="lift"><button type="button" class="btn" id="down" title="Down one level (Q)">Down</button><button type="button" class="btn" id="up" title="Up one level (E)">Up</button></div>
       <div id="pad" role="group" aria-label="Move"><button type="button" class="btn" data-k="KeyA" aria-label="Left">←</button><button type="button" class="btn" data-k="KeyW" aria-label="Forward">↑</button><button type="button" class="btn" data-k="KeyS" aria-label="Back">↓</button><button type="button" class="btn" data-k="KeyD" aria-label="Right">→</button></div>
-      <p class="keys"><kbd>WASD</kbd> walk <kbd>Shift</kbd> run <kbd>Q E</kbd> level <kbd>1–8</kbd> views <kbd>Esc</kbd> cursor</p>
+      <p class="keys"><kbd>WASD</kbd> walk <kbd>Shift</kbd> run <kbd>Q E</kbd> level <kbd>1–8</kbd> views <kbd>H</kbd> hide UI <kbd>Esc</kbd> cursor</p>
     </div>
+    <button type="button" class="btn" id="hide" title="Hide all panels (H)">Hide UI</button>
   </div>
   <div id="views"></div>
 </nav>
+<button type="button" class="btn" id="show" title="Show all panels (H)">Show UI <kbd>H</kbd></button>
 <div id="aim" aria-hidden="true"></div>
 <div id="load" role="status"><p id="loadmsg">Building the detector</p></div>
 <script src="js/boot.js"></script>

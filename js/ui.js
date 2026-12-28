@@ -78,9 +78,12 @@ function setWalk(on) {
 }
 walkB.onclick = () => setWalk(true); orbitB.onclick = () => setWalk(false);
 addEventListener('keydown', e => {
+  if (e.code === 'KeyH' && !e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey) hideUI(!state.bare);
   if (e.code === 'Escape' && !justFreed()) setWalk(false);
   const n = /^Digit([1-9])$/.exec(e.code)?.[1]; if (n && state.walk && !e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey) $('views').children[n-1]?.click();
 });
+function hideUI(on) { state.bare = on; document.body.classList.toggle('bare', on); if (state.walk) $('c').focus({ preventScroll: true }); else $(on ? 'show' : 'hide').focus({ focusVisible: false }); wake(); }
+$('hide').onclick = () => hideUI(true); $('show').onclick = () => hideUI(false);
 $('reset').onclick = () => {
   setWalk(false); last = VIEWS[0];
   for (const s of Object.values(SYS)) Object.assign(s, { on: true, opacity: 1, clip: s.clip0 });

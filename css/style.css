@@ -60,7 +60,12 @@ dt{color:var(--muted);white-space:nowrap} dd{margin:0;text-align:right;font-vari
 #aim{display:none;position:fixed;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff;border:1px solid #16181a;pointer-events:none}
 .looking #aim,.looking .keys{display:block}
 .looking #modes{margin:0}
-.looking #modes .seg,.looking .lift,.looking #pad,.looking #tip,.looking #views{display:none}
+.looking #modes .seg,.looking .lift,.looking #pad,.looking #tip,.looking #views,.looking #hide{display:none}
+#hide{flex:none}
+#show{display:none;position:fixed;right:12px;bottom:12px;background:var(--panel)}
+#show kbd{font:inherit;color:var(--muted);margin-left:4px}
+body.bare #show{display:block}
+body.bare .panel,body.bare #dock,body.bare #toggles{display:none}
 @media (pointer:coarse){#pad{display:flex}}
 #views{display:flex;flex-wrap:wrap;justify-content:center;overflow-x:auto;scrollbar-width:none}
 #views button{background:none;border:0;border-radius:4px;padding:6px 8px;font-size:14px;white-space:nowrap;cursor:pointer}

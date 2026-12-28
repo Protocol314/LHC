@@ -7,7 +7,7 @@ import { SYS } from './systems.js';
 
 export const CUT0 = { mode: 'wedge', a: 0, w: 90, z0: -23, x: 0, z: 0 }; // cut at start-up
 export const cut = { ...CUT0 };
-export const state = { dirty: 6, selected: null, fly: null, walk: false }; // frames left to draw, selected system, running camera move, eye-level mode
+export const state = { dirty: 6, selected: null, fly: null, walk: false, bare: false }; // frames left to draw, selected system, running camera move, eye-level mode, panels hidden
 export const wake = (n = 3) => { state.dirty = max(state.dirty, n); };
 
 export function updateCut() {

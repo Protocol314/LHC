@@ -47,6 +47,8 @@ The right panel holds the section cuts:
 
 Cut faces are filled and show the internal structure, such as the accordion absorbers, straws and drift tubes. A selected part can be made transparent, left uncut or shown on its own.
 
+Choose **Hide UI** in the bottom panel, or press **H**, to hide all panels and see only the model. **Show UI** or **H** brings them back.
+
 ### Walk mode
 
 Choose **Walk** in the bottom panel to see the cavern from eye height (1.65 m) on the floor or on one of the six walkway levels along each side. The view buttons still work: each one sets its section cut and takes you to a spot on the floor or a walkway where you can see it at full size.
@@ -62,7 +64,7 @@ Choose **Walk** in the bottom panel to see the cavern from eye height (1.65 m) o
 | Click | Select the part under the centre dot, or go to that spot on the floor or a walkway |
 | Esc | Free the cursor to use the panels. Press it again to leave walk mode |
 
-The pointer is captured while you look around, as in a first-person game. After freeing the cursor, click the view to continue.
+The pointer is captured while you look around, as in a first-person game. After freeing the cursor, click the view to continue. In browsers that do not allow capturing, moving the cursor over the view turns it, and it keeps turning near the edges.
 
 Walls, supports, railings and the muon wheels block your way. Supports and wheels that a section cut removes do not, so with a **Side** cut you can walk right up to the cut face. The walkways themselves are never cut in this mode. On touch screens, drag to look and use the arrow buttons to walk.
 
