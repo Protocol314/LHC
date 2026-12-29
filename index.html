@@ -32,34 +32,55 @@
 <link rel="modulepreload" href="js/main.js">
 </head>
 <body>
-<canvas id="c" tabindex="0" aria-label="3D model of the Large Hadron Collider. Drag to rotate, scroll to zoom, right-drag to pan"></canvas>
-<svg id="overlay" aria-hidden="true"></svg>
-<div id="labels"></div>
-<div id="toggles"><button type="button" data-p="left" aria-expanded="false">Points</button><button type="button" data-p="right" aria-expanded="false">Simulation and info</button></div>
+<header id="top">
+  <div id="name"><h1>Large Hadron Collider</h1><p>Full-scale model, 1 unit = 1 m</p></div>
+  <div id="toggles"><button type="button" data-p="left" aria-expanded="false">Points</button><button type="button" data-p="right" aria-expanded="false">Info</button></div>
+  <p id="mode"><b>Proton physics: </b><span id="modename"></span></p>
+  <p id="energy">E: <output id="rE1"></output></p>
+</header>
 <aside class="panel" id="left" aria-label="Points of the ring">
-  <section><h1>Large Hadron Collider</h1><p class="sub">26.7 km around, 45 to 170 m underground<br>1 unit = 1 m, full scale</p></section>
-  <section><h2>Points around the ring</h2><div id="points"></div></section>
-  <section id="legend">
-    <p><i class="sw b1"></i>Beam 1, clockwise</p>
-    <p><i class="sw b2"></i>Beam 2, anticlockwise</p>
-    <p><i class="sw box"></i>Experiment. The rectangle covers its 528 m straight section. Its width is not to scale.</p>
-    <p class="sub">North is up in the first view. The ring is drawn level. The real one slopes by 1.4%.</p>
+  <div class="scroll">
+    <section><h2>Points around the ring</h2><div id="points"></div></section>
+    <section id="legend">
+      <p><i class="sw b1"></i>Beam 1, clockwise</p>
+      <p><i class="sw b2"></i>Beam 2, anticlockwise</p>
+      <p><i class="sw box"></i>Experiment. The rectangle covers its 528 m straight section. Its width is not to scale.</p>
+      <p class="sub">The ring is drawn level. The real one slopes by 1.4%.</p>
+    </section>
+  </div>
+  <section id="links">
+    <a href="https://github.com/Protocol314/LHC" target="_blank" rel="noopener"><span class="logo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></span>Source code on GitHub</a>
+    <a href="https://home.cern/science/accelerators/large-hadron-collider" target="_blank" rel="noopener"><span class="logo cern" aria-hidden="true">CERN</span>The real LHC at CERN</a>
+    <p class="sub">Independent project, not affiliated with CERN.</p>
   </section>
 </aside>
-<aside class="panel" id="right" aria-label="Simulation and information">
+<main id="stage">
+  <nav id="tools" aria-label="Views">
+    <div id="views"></div>
+    <a class="btn go" id="go" hidden></a>
+    <button type="button" class="btn" id="hide" title="Hide all panels (H)">Hide UI</button>
+  </nav>
+  <div id="view">
+    <canvas id="c" tabindex="0" aria-label="3D model of the Large Hadron Collider. Drag to rotate, scroll to zoom, right-drag to pan"></canvas>
+    <svg id="overlay" aria-hidden="true"></svg>
+    <div id="labels"></div>
+    <div id="scale"><i></i><output></output></div>
+    <svg id="north" viewBox="-20 -20 40 40" role="img" aria-label="Direction of north"><g><path d="M0-17 5-3H-5Z"/><text y="11">N</text></g></svg>
+  </div>
+</main>
+<aside class="panel" id="right" aria-label="Information and readings">
   <section id="info" aria-live="polite"></section>
   <section>
-    <h2>One fill of the machine</h2>
-    <div id="stages"></div>
+    <h2>Machine</h2>
     <dl>
-      <dt>Energy per proton</dt><dd id="rE"></dd>
+      <dt class="small">Energy per proton</dt><dd class="small" id="rE"></dd>
       <dt>Speed, % of light</dt><dd id="rV"></dd>
       <dt>Turns per second</dt><dd id="rT"></dd>
       <dt>Bunches per beam</dt><dd id="rN"></dd>
       <dt>Dipole field</dt><dd id="rB"></dd>
+      <dt>Slowed down</dt><dd id="slow"></dd>
+      <dt>One dot shows</dt><dd id="dot"></dd>
     </dl>
-    <p id="slow" class="sub"></p>
-    <p id="stagetext"></p>
   </section>
   <section>
     <h2>Display</h2>
@@ -69,15 +90,17 @@
     <div class="acts"><button type="button" class="btn" id="reset">Reset view and simulation</button></div>
   </section>
 </aside>
-<nav id="dock" aria-label="Views">
-  <div id="modes">
-    <div id="scale"><i></i><output></output></div>
-    <button type="button" class="btn" id="play"></button>
-    <a class="btn go" id="go" hidden></a>
-    <button type="button" class="btn" id="hide" title="Hide all panels (H)">Hide UI</button>
+<section id="band" aria-label="Simulated fill">
+  <div id="fill">
+    <div id="fillhead"><h2>Simulated fill</h2><button type="button" class="btn" id="play"></button></div>
+    <div id="stages"></div>
+    <div id="plots" aria-hidden="true"></div>
   </div>
-  <div id="views"></div>
-</nav>
+  <div id="notes">
+    <div id="comments"><h2>Comments</h2><div id="stagetext"></div></div>
+    <table id="flags"><thead><tr><th scope="col">Beam status</th><th scope="col">B1</th><th scope="col">B2</th></tr></thead><tbody></tbody></table>
+  </div>
+</section>
 <button type="button" class="btn" id="show" title="Show all panels (H)">Show UI <kbd>H</kbd></button>
 <div id="load" role="status"><p id="loadmsg">Building the ring</p></div>
 <script src="shared/js/boot.js"></script>

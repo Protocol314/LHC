@@ -39,6 +39,7 @@ You need a browser with WebGL 2 and an internet connection, because Three.js 0.1
 
 - **True shape.** The ring is not a circle. It is built magnet by magnet from the published lattice: eight arcs joined by eight 528 m straight sections. **Compare with a perfect circle** in the right panel shows the difference.
 - **A fill of the machine.** Follow protons through injection, ramp, collisions, dump and ramp down, with their energy, speed and the dipole field. Select a stage to jump to it.
+- **Laid out like a control room screen.** The panels follow the public [LHC status display](https://op-webtools.web.cern.ch/vistar/?usr=LHC1): beam mode at the top, energy and bunches over the fill, comments, and a beam status table for both beams. All values are simulated.
 - **All scales.** Zoom from the whole ring down to a single magnet in the tunnel.
 
 The rectangles cover the real 528 m straight sections, but their width is not to scale. A detector a few tens of metres long would be invisible next to a 27 km ring.
@@ -88,4 +89,4 @@ Each detector's README lists its sources and what is simplified.
 
 ## License
 
-[MIT](LICENSE). Three.js is loaded separately under its own MIT license.
+[MIT](LICENSE). Three.js is loaded separately under its own MIT license. The GitHub logo belongs to GitHub, is not covered by this license and is only used to link to the repository.

@@ -11,7 +11,7 @@ export const PLACES = [
   ['point6', 6, 'Beam dump', 'Extraction', 'Fast magnets send both beams out of the ring in one turn. They end in graphite blocks at the end of two straight tunnels.', [['Length', '975 m from magnets to block']]],
   ['point7', 7, 'Cleaning', 'Halo', 'Collimators remove protons that stray sideways from the core of the beams, before they can reach a superconducting magnet.', []],
   ['lhcb', 8, 'LHCb', 'Beauty quarks', 'Looks at one side of the collision only, because the particles it studies fly out close to the beam. Beam 2 enters the ring near here.', [['Size', '21 × 10 × 13 m'], ['Weight', '5,600 t'], ['Depth', 'about 100 m']]],
-  ['ring', 0, 'The whole ring', '', 'Eight curved arcs joined by eight straight sections, so it is not quite a circle. Select a rectangle to see the experiment there.', [['Circumference', '26,659 m'], ['Dipole magnets', '1,232'], ['Design energy', '7 TeV per beam']]],
+  ['ring', 0, 'The whole ring', '', 'Eight curved arcs joined by eight straight sections, so it is not quite a circle. Select a rectangle to see the experiment there.', [['Circumference', '26,659 m'], ['Depth', '45 to 170 m'], ['Dipole magnets', '1,232'], ['Design energy', '7 TeV per beam']]],
   ['tunnel', 0, 'In the tunnel', '', 'The blue dipole magnets bend the beams. Both beam pipes run inside the same magnet, 194 mm apart, in liquid helium at 1.9 K.', [['Dipole length', '14.3 m'], ['Magnet diameter', '0.91 m'], ['Tunnel diameter', '3.7 m']]],
 ];
 export const place = key => PLACES.find(p => p[0] === key);

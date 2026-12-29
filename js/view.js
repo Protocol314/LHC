@@ -8,7 +8,7 @@ export let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
 catch (e) { window.bootFail('WebGL 2 is not available in this browser. Turn on hardware acceleration and try again.'); throw e; }
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
-export const scene = new THREE.Scene(); scene.background = new THREE.Color(0x23272b);
+export const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0d1014);
 export const camera = new THREE.PerspectiveCamera(32, 1, 1, 90000);
 export const controls = new OrbitControls(camera, canvas);
 Object.assign(controls, { enableDamping: true, dampingFactor: .09, zoomToCursor: true, screenSpacePanning: false, minDistance: 3, maxDistance: 45000, zoomSpeed: 2.6, maxPolarAngle: 1.5 });
@@ -21,14 +21,18 @@ export const state = { dirty: 4, bare: false, playing: !calm.matches };
 export const wake = (n = 3) => { state.dirty = max(state.dirty, n); };
 export const unit = { value: 1 };                      // size of one screen pixel at distance 1
 export const metresPerPixel = () => camera.position.distanceTo(controls.target)*unit.value;
-/* Distance factor that fits a view between the panels, and above the bottom panel on phones held sideways */
-export const fit = () => { const W = innerWidth, a = (W > 1000 && !state.bare ? W-600 : W)/innerHeight; return max(1, 1.12/a)*(innerHeight < 500 ? 1.3 : 1); };
+/** Size of the 3D view in the middle of the panels (px) */
+export const view = { w: 1, h: 1 };
+/* Distance factor that fits a detector into the view */
+export const fit = () => max(1, 1.12*view.h/view.w);
+/** Distance factor that fits the ring and its labels. w, h: size of the ring in view heights at factor 1 */
+export const fitRing = (w, h) => max(w*view.h/(view.w-min(250, view.w*.36)), h*view.h/(view.h-min(110, view.h*.42)));
 
 export function resize() {
-  renderer.setPixelRatio(min(devicePixelRatio || 1, 2)); renderer.setSize(innerWidth, innerHeight, false);
-  camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); unit.value = 2*Math.tan(camera.fov*D2R/2)/innerHeight; wake();
+  view.w = max(1, $('view').clientWidth); view.h = max(1, $('view').clientHeight);
+  renderer.setPixelRatio(min(devicePixelRatio || 1, 2)); renderer.setSize(view.w, view.h, false);
+  camera.aspect = view.w/view.h; camera.updateProjectionMatrix(); unit.value = 2*Math.tan(camera.fov*D2R/2)/view.h; wake();
 }
-addEventListener('resize', resize);
 controls.addEventListener('change', () => wake());
 
 /* Smooth zoom and pan: van Wijk and Nuij, 2003. Far-apart places are joined by zooming out and in again */

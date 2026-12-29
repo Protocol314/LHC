@@ -1,29 +1,104 @@
-/* Additions to shared/css/style.css for the ring page */
-.row{padding-left:0}
-.row button{align-items:baseline}
-.row b{font-weight:600;min-width:16px;font-variant-numeric:tabular-nums}
-.row small{font-size:14px;text-align:right}
-.row.on button{color:var(--accent)}
-#legend p{display:flex;gap:8px;margin:0 0 4px;font-size:14px}
-#legend .sw{margin-top:5px}
+/* Ring page: laid out like the status screens in the CERN control centre. Adds to shared/css/style.css */
+:root{--bg:#07090c;--panel:#0d1014;--raise:#1a212b;--line:#34404f;--mode:#1b3f94;--true:#3fa650;--false:#7c2b26;--left:300px;--right:340px}
+html,body{font:13px/1.5 Verdana,"DejaVu Sans",Geneva,system-ui,sans-serif}
+body{display:grid;grid-template:56px minmax(0,1fr) auto/var(--left) minmax(0,1fr) var(--right);grid-template-areas:"top top top" "left stage right" "left band band";gap:1px;background:var(--line)}
+h1{font-size:16px} h2{font-size:13px;margin:0 0 6px}
+.sub,.lab,.chk,.btn,.row button,.row small,dl,#info p,#views button{font-size:13px}
+#top{grid-area:top;display:grid;grid-template-columns:subgrid;grid-column:1/-1;background:var(--panel)}
+#top>*{margin:0;display:flex;align-items:center;padding:0 16px}
+#name{flex-direction:column;align-items:flex-start!important;justify-content:center}
+#name p{margin:0;color:var(--muted)}
+#mode b{font-weight:400;white-space:pre}
+#mode{justify-content:center;background:var(--mode);color:#fff;font-size:22px;text-transform:uppercase;white-space:nowrap}
+#energy{gap:12px;font-size:22px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#energy output{margin-left:auto}
+.panel{position:static;width:auto;max-height:none;border:0}
+#left{grid-area:left;display:flex;flex-direction:column;overflow:hidden}
+#left .scroll{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#right{grid-area:right;scrollbar-gutter:stable}
+.row{padding-left:0} .row button{padding:5px 6px}
+.row b{font-weight:400;color:var(--muted);min-width:20px}
+.row small{text-align:right;white-space:nowrap}
+.row.on b,.row.on button{color:var(--accent)}
+#legend p{display:flex;gap:8px;margin:0 0 6px}
+#legend .sw{margin-top:4px}
 .b1{background:var(--beam1)} .b2{background:var(--beam2)} .box{background:rgba(224,146,74,.35);border-color:var(--accent)}
-#stagetext{margin:8px 0 0;font-size:14px}
-#stages .row{position:relative}
-#stages .row::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:calc(100%*var(--t,0));background:var(--accent)}
-#dock .btn{flex:none}
-#play{min-width:72px}
-.go{background:var(--accent);color:#1a1206;border-color:var(--accent);font-weight:600;text-decoration:none}
+#links{display:grid;gap:8px;justify-items:start}
+#links a{display:flex;align-items:center;gap:12px;color:var(--text);text-decoration:none}
+#links a:hover{color:var(--accent)}
+.logo{width:64px;height:64px;padding:12px;border:1px solid var(--line);background:var(--raise);flex:none}
+.logo svg{display:block;width:100%;height:100%;fill:var(--text)}
+.logo.cern{display:grid;place-content:center;padding:0;background:#0033a0;color:#fff;font-size:17px;font-weight:700}
+#links a:hover .logo{border-color:var(--accent)}
+#links .sub{margin:0}
+#stage{grid-area:stage;display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--panel)}
+#tools{display:flex;gap:8px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line)}
+#tools .btn{flex:none}
+#views{flex:1;justify-content:flex-start;flex-wrap:nowrap;min-width:0}
+#views button{flex:none;border:1px solid transparent}
+#views button[aria-pressed=true]{background:var(--raise);border-color:var(--line);color:var(--accent)}
+#view{position:relative;flex:1;min-height:0;overflow:hidden}
+#view canvas,#overlay,.lab{position:absolute}
+.go{background:var(--accent);color:#1a1206;border-color:var(--accent);font-weight:700;text-decoration:none;white-space:nowrap}
 .go[hidden]{display:none}
-#info .go{display:block;text-align:center;margin-top:12px}
-#info ul{list-style:none;margin:4px 0 0;padding:0;font-size:14px}
-#info li{display:flex;justify-content:space-between;padding:4px 0}
-#info li span{color:var(--muted)}
-#info h3{font-size:14px;font-weight:600;margin:12px 0 0}
-#scale{display:flex;align-items:center;gap:8px;min-width:176px;font-size:14px;font-variant-numeric:tabular-nums}
+#info .go{display:block;text-align:center;margin-top:10px}
+#info .sub{color:var(--muted)}
+dl .small{display:none} /* the header shows it on large screens */
+.stack{display:grid}
+.stack>*{grid-area:1/1;visibility:hidden}
+.stack>.shown{visibility:visible}
+#scale,#north{position:absolute;bottom:12px;pointer-events:none}
+#scale{left:16px;display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
 #scale i{height:6px;border:1px solid var(--text);border-top:0}
-.lab.main{font-weight:600;border-color:var(--accent)}
+#north{right:12px;width:44px;height:44px;fill:var(--text)}
+#north text{font-size:12px;text-anchor:middle}
+#band{grid-area:band;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:1px}
+#fill{background:var(--panel);padding:10px 16px 12px}
+#fillhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+#fillhead h2{margin:0} #play{flex:none;width:80px}
+#stages{display:grid;grid-template-columns:repeat(5,1fr);margin-left:104px;border:1px solid var(--line)}
+#stages button{background:none;border:0;border-left:1px solid var(--line);padding:5px 2px;cursor:pointer;min-width:0}
+#stages button:first-child{border-left:0}
+#stages button:hover{background:var(--raise)}
+#stages button[aria-pressed=true]{background:var(--accent);color:#1a1206}
+#stages small{display:block;font-size:12px;color:var(--muted)}
+#stages button[aria-pressed=true] small{color:inherit}
+#plots{position:relative;display:grid;grid-template-columns:104px 1fr}
+#plots span{align-self:center} #plots small{display:block;font-size:12px;color:var(--muted)}
+#plots svg{width:100%;height:46px;border:1px solid var(--line);border-top:0;background:linear-gradient(90deg,var(--line) 1px,transparent 1px) -1px 0/20% 100%}
+#plots path{fill:none;stroke:var(--text);stroke-width:1.5;vector-effect:non-scaling-stroke}
+#plots>i{position:absolute;top:0;bottom:0;left:calc(104px + (100% - 104px)*var(--at,0));width:2px;margin-left:-1px;background:var(--accent)}
+#notes{display:grid;grid-template-columns:minmax(0,1fr) 334px;gap:1px}
+#comments,#flags{background:var(--panel);padding:10px 16px}
+#stagetext p{margin:0}
+#flags{display:block;border-spacing:0 6px}
+#flags th{font-weight:400;text-align:left;padding:0 8px 0 0;width:100%} #flags thead th{font-weight:700;width:auto} #flags thead th+th,#flags td{text-align:center;padding:0;min-width:48px;width:48px}
+#flags td{border-left:4px solid var(--panel)}
+#flags td.true{background:var(--true);color:#04140a} #flags td.false{background:var(--false);color:#f6e4e2}
+.lab{line-height:20px}
+.lab.main{font-weight:700;border-color:var(--accent)}
 .lab.small{color:var(--muted)}
 .lab.fixed{pointer-events:none}
-@media (max-width:1000px){#scale{min-width:0}}
-@media (max-width:520px){#modes .btn{padding:6px}}
-@media (pointer:coarse){#info li{padding:9px 0}}
+#toggles{display:none!important}
+body.bare{display:block} body.bare .panel{display:none!important} body.bare #top,body.bare #tools,body.bare #band{display:none} body.bare #stage{position:fixed;inset:0}
+/* Not enough width for four blocks at the bottom: comments and beam status move into the right panel, see arrange() */
+@media (max-width:1240px){
+  :root{--left:284px;--right:300px}
+  #band{display:block} #notes{display:block;border-top:1px solid var(--line)} #comments{border-bottom:1px solid var(--line)}
+  #mode{font-size:18px}
+}
+@media (max-width:1000px){
+  body{grid-template:48px minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"top" "stage" "band"}
+  #top{display:flex;padding:0 8px} #name,#energy{display:none}
+  #toggles{display:flex!important;position:static;gap:6px;padding:0}
+  #mode{flex:1;font-size:13px;align-self:stretch;margin:0 -8px 0 8px;padding:0 6px}
+  dl .small{display:block}
+  .panel{display:none!important;position:fixed;z-index:2;top:49px;bottom:0;width:min(320px,100vw);border:solid var(--line);border-width:0 1px;overflow:auto!important}
+  .panel.open{display:block!important} #left{left:0} #right{right:0}
+  #tools{order:2;border:solid var(--line);border-width:1px 0}
+  #fill{padding:0;display:flex} #fillhead{margin:0} #fillhead h2,#plots,#stages small{display:none} #play{width:64px;height:100%;border-width:0 1px 0 0}
+  #stages{flex:1;margin:0;border:0} #stages button{padding:0 1px;font-size:12px;min-height:44px}
+  #mode b{display:none}
+}
+@media (max-width:600px){#tools{flex-wrap:wrap} #tools #go{order:-1;flex:1 0 100%;text-align:center}}
+body.bare #north{bottom:56px}
