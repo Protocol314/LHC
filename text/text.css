@@ -1,0 +1,15 @@
+:root{--bg:#16181a;--raise:#1c1f22;--line:#343a3f;--text:#e8eaeb;--muted:#a9b1b7;--accent:#e0924a}
+*{box-sizing:border-box}
+body{max-width:52rem;margin:0 auto;padding:2rem 1rem 4rem;background:var(--bg);color:var(--text);font:1rem/1.6 "Segoe UI",system-ui,-apple-system,sans-serif}
+:lang(ko){word-break:keep-all;overflow-wrap:break-word}
+:lang(ko) body{font-family:"Segoe UI","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
+h1{font-size:2rem;line-height:1.25;margin:0} h2{font-size:1.5rem;line-height:1.25;margin:3rem 0 .5rem} h3{font-size:1.125rem;margin:2rem 0 .25rem} h4{font-size:1rem;margin:1.5rem 0 0}
+#three{border:1px solid var(--line);background:var(--raise);padding:1rem;margin:1.5rem 0} #three h2{margin:0;font-size:1.125rem} #three p{margin:.5rem 0 0}
+p{margin:.25rem 0 .5rem}
+a{color:var(--accent)} :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+nav ul{display:flex;flex-wrap:wrap;gap:0 1.25rem;margin:0;padding:0;list-style:none} nav a{display:inline-block;padding:.5rem 0}
+code{background:var(--raise);border:1px solid var(--line);padding:0 .25rem;overflow-wrap:anywhere}
+dl{margin:0} dl>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 1rem;border-top:1px solid var(--line);padding:.125rem 0} dt{color:var(--muted)} dd{margin:0;font-variant-numeric:tabular-nums}
+.list dt{color:var(--text);font-weight:600;margin-top:.75rem}
+.wide{overflow-x:auto} table{border-collapse:collapse;min-width:40rem} caption{text-align:left;color:var(--muted);padding-bottom:.5rem} th,td{border-top:1px solid var(--line);padding:.5rem .75rem .5rem 0;text-align:left;vertical-align:top} td:nth-child(-n+4){white-space:nowrap}
+img{display:block;width:100%;height:auto;margin:1rem 0}

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title data-t="page.title">Large Hadron Collider, 1:1 Model</title>
 <meta name="description" content="Interactive full-scale 3D model of CERN's Large Hadron Collider: the 26.7 km ring, its tunnel and magnets, a running fill of protons and the four big experiments.">
 <link rel="canonical" href="https://protocol314.github.io/LHC/">
@@ -59,6 +59,7 @@
   <nav id="tools" data-t-label="ui.views">
     <div id="views"></div>
     <a class="btn go" id="go" hidden></a>
+    <button type="button" class="btn" id="simple" aria-pressed="false" data-t="simple.on" data-t-title="simple.title"></button>
     <button type="button" class="btn" id="hide" data-t="ui.hide" data-t-title="ui.hideTitle"></button>
   </nav>
   <div id="view">
@@ -116,7 +117,7 @@
 </section>
 <button type="button" class="btn" id="show" data-t-title="ui.showTitle"><span data-t="ui.show"></span> <kbd>H</kbd></button>
 <p id="status" class="hear" role="status"></p>
-<div id="load"><p id="loadmsg">Building the ring</p></div>
+<div id="load"><p id="loadmsg">Building the ring</p><noscript><style>#loadmsg,.panel,#top,main,#band,#show,canvas{display:none!important}</style><p>The 3D model needs JavaScript. <a href="text/en.html">Read this site as text</a></p><p lang="ko">3D 모델에는 JavaScript가 필요합니다. <a href="text/ko.html">글로 읽기</a></p></noscript></div>
 <script src="shared/js/boot.js"></script>
 <script type="module" src="js/main.js" onerror="bootFail()"></script>
 </body>

@@ -8,21 +8,22 @@ import { SYS } from './systems.js';
 import { rtS, rtA, fsCam, fsScene, fsTri, aoMat, outMat } from './postfx.js';
 import { state, wake, onDraw } from './state.js';
 import { updateLabels } from './labels.js';
-import { FOV, calm } from './camera.js';
+import { FOV, calm, cover } from './camera.js';
+import { createQuality, createRest } from './quality.js';
 import { stepWalk } from './walk.js';
 
-let scale = 1, level = 0, ema = 0; const LEVELS = [1,.8,.65,.5,.4];
+const LEVELS = [1,.8,.65,.5,.4], quality = createQuality({ levels: LEVELS.length, down: 45 }), rest = createRest(); let scale = 1;
 function setScale(k) { if (k === scale) return; scale = k; sizeRT(); }
 function sizeRT() { const q = renderer.getDrawingBufferSize(new THREE.Vector2()), w = Math.round(q.x*scale), h = Math.round(q.y*scale);
   rtS.setSize(w, h); rtA.setSize(w, h); aoMat.uniforms.res.value.set(w, h); outMat.uniforms.res.value.set(w, h); }
 export function resize() {
   const W = innerWidth, H = innerHeight, dpr = min(devicePixelRatio || 1, 2), pr = $('oHi').checked ? max(dpr, 1.5)*1.25 : min(dpr, 1.5);
-  renderer.setPixelRatio(pr); renderer.setSize(W, H, false); level = 0; sizeRT();
-  camera.aspect = W/H; camera.updateProjectionMatrix(); wake();
+  renderer.setPixelRatio(pr); renderer.setSize(W, H, false); quality.reset(); scale = 1; sizeRT();
+  camera.aspect = W/H; cover(); camera.updateProjectionMatrix(); wake();
 }
 addEventListener('resize', resize);
 $('oHi').onchange = resize;
-const dir = new THREE.Vector3(), vPl = new THREE.Plane(); let active = false, rest = 0, last = performance.now();
+const dir = new THREE.Vector3(), vPl = new THREE.Plane(); let last = performance.now();
 export function draw() {
   const dT = camera.position.distanceTo(controls.target); camera.near = min(.25, max(.002, dT*.012)); camera.far = 260; camera.updateProjectionMatrix();
   camera.getWorldDirection(dir); head.position.copy(camera.position); head.target.position.copy(camera.position).add(dir); head.target.updateMatrixWorld();
@@ -67,8 +68,8 @@ export function loop(now) {
     controls.update();
   }
   for (const s of Object.values(SYS)) if (s.pulse.value > 0) { s.pulse.value = max(0, s.pulse.value-dt*.9); wake(); }
-  // lower the resolution to hold the frame rate while moving, then redraw once at full resolution
-  if (state.dirty > 0) { state.dirty--; if (active && ms < 250) { ema = ema ? ema*.8+ms*.2 : ms; if (ema > 45 && level < LEVELS.length-1) { level++; ema = 0; } }
-    active = true; rest = now; setScale(LEVELS[level]); draw(); updateLabels(); }
-  else if (active && now-rest > 140) { active = false; ema = 0; if (scale !== 1) { setScale(1); draw(); } }
+  // the resolution follows the speed of the computer, and 150 ms after the last picture it is drawn once more at full resolution
+  if (state.dirty > 0) { state.dirty--; rest.moved(now); setScale(LEVELS[quality.frame(ms)]); draw(); updateLabels(); }
+  else if (rest.still(now)) { quality.pause(); if (scale !== 1 && !renderer.getContext().isContextLost()) { setScale(1); draw(); } }
 }
+export const resolution = () => ({ level: quality.level, scale });

@@ -35,6 +35,16 @@ Then open <http://localhost:8000/>. Any static file server or static host works,
 
 You need a browser with WebGL 2 and an internet connection, because Three.js 0.170.0 is loaded from the jsDelivr CDN.
 
+### Without internet
+
+```sh
+node tools/build-offline.mjs
+```
+
+This writes a package of all five pages with Three.js inside to `dist/offline/`, about 2.4 MB. It needs the internet once, and checks each file of Three.js against the hash written in the pages. Copy the folder to the classroom computers and follow `START.en.txt`. The pages then load nothing from outside.
+
+If a browser cannot show the 3D models, the pages give the reason and link to a [text version](https://protocol314.github.io/LHC/text/en.html).
+
 ## The ring page
 
 - **Three ways in.** **Follow the protons** sends the view along with a shot from Linac4, **Explore facilities** leaves the way to you, and **Explore detectors** lists the four experiments. Drag or scroll at any time to look around: the simulation keeps its place, and **Follow the beam again** takes you back to it.
@@ -52,6 +62,7 @@ You need a browser with WebGL 2 and an internet connection, because Three.js 0.1
 - **Above and below ground.** **Shafts and halls** in the description of a point shows what surrounds it: the shafts with their lifts, the caverns, the galleries beside the tunnel and the buildings on the surface, 43 to 135 m above the beams.
 - **Lead ions and other experiments.** The description of the injectors, opened with **Injectors** at the top, leads to Linac3 and LEIR, where the lead ions start, and to maps of the other experiments that share the machines: the North Area, AWAKE, HiRadMat, the East Area, n_TOF, ISOLDE and the antiproton rings.
 - **All scales.** Zoom from the whole ring down to a single bolt.
+- **Simple view.** Folds away the links and the beam status table, so that more of the screen is left for the ring.
 
 The rectangles cover the real 528 m straight sections, but their width is not to scale. A detector a few tens of metres long would be invisible next to a 27 km ring.
 
@@ -68,6 +79,14 @@ The rectangles cover the real 528 m straight sections, but their width is not to
 ## The detector pages
 
 All four work the same way. Click a part to see its specifications, cut the detector open along three kinds of section, or choose **Walk** to see it at eye height from the cavern floor and the walkways. The [ATLAS README](ATLAS/README.md#controls) lists all controls.
+
+## Phones and tablets
+
+On screens up to 1,000 px wide, the panels open one at a time as a sheet from the bottom, over half of the picture. **Show more** opens the sheet fully. The beam, its energy and the number of bunches stay visible while the sheet is closed. On a phone, a detector page labels only the selected part.
+
+## Share a scene
+
+**Share this scene** copies an address that opens the same scene, paused: the view, stage, beam and moment on the ring page, or the selected part, cut, visible parts and opacity on a detector page. A view turned by hand, or a place you walked to, is not kept. An address that a page cannot read opens the start view with a note.
 
 ## Languages
 
@@ -108,7 +127,12 @@ shared/                 Code and styles used by all pages
   locales/              All texts in English and Korean
   js/i18n.js            Languages
   js/evidence.js        Where the numbers come from
-tests/                  Tests of the calculations, the drawn bunches, the texts and the tour
+  js/scene-link.js      Scenes as addresses, and the checks on them
+  js/quality.js         Resolution that follows the speed of the computer
+  js/sheet.js           Panels on phones and tablets
+text/                   Text version of the pages, written by tools/build-text.mjs
+tools/                  Scripts for the offline package and the text version
+tests/                  Tests of the calculations, the drawn bunches, the texts, the tour, the scene addresses and the offline package
 docs/geometry/          Where the dimensions come from, and which ones are estimates
 docs/qa/                What was checked, how, and what was not
 ```

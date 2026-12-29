@@ -3,8 +3,9 @@ import { $, el } from './util.js';
 import { site } from './site.js';
 import { SYS } from './systems.js';
 import { cut, state, wake, updateCut, applySys, applyAll, setMode } from './state.js';
-import { calm, flyTo } from './camera.js';
+import { calm, cover, flyTo, standAt } from './camera.js';
 import { t, say, onLocaleChange } from './i18n.js';
+import { sheets } from './sheet.js';
 import { typing } from './keys.js';
 import { facts } from './evidence.js';
 import { enterWalk, exitWalk, walkTo, face, forgetPose, justFreed } from './walk.js';
@@ -65,9 +66,12 @@ export function select(id, pulse = true) {
 export const setCut = o => { Object.assign(cut, o); updateCut(); applyAll(); buildCut(); };
 const showPart = s => state.walk ? face(s.view) : flyTo(s.view);
 let last;
+export const lastView = () => last[0];
+/** One of the views by its name, at once and without a flight if now is set. keep: leave the section cut as it is */
+export function goView(name, now) { last = site.views.find(v => v[0] === name) ?? site.views[0]; if (now) standAt(last[1]); else flyTo(last[1]); return last; }
 export function buildViews() {
   last = site.views[0]; $('count').textContent = `1–${site.views.length}`;
-  for (const view of site.views) { const [name, pose, c, stop] = view, b = say(el('button', { type: 'button' }), `view.${name}`); b.onclick = () => { last = view; setCut(c); if (state.walk) { forgetPose(); walkTo(stop); } else flyTo(pose); }; $('views').append(b); }
+  for (const view of site.views) { const [name, pose, c, stop] = view, b = say(el('button', { type: 'button' }), `view.${name}`); b.dataset.view = name; b.onclick = () => { last = view; setCut(c); if (state.walk) { forgetPose(); walkTo(stop); } else flyTo(pose); }; $('views').append(b); }
 }
 
 const orbitB = $('orbit'), walkB = $('walk');
@@ -93,8 +97,11 @@ $('reset').onclick = () => {
 };
 new ResizeObserver(() => { document.documentElement.style.setProperty('--dock', `${$('dock').offsetHeight}px`); wake(); }).observe($('dock'));
 const toggles = [...document.querySelectorAll('#toggles [data-p]')];
-toggles.forEach(b => b.onclick = () => { const o = $(b.dataset.p).classList.toggle('open'); b.ariaExpanded = String(o);
-  if (o) toggles.forEach(q => { if (q !== b) { $(q.dataset.p).classList.remove('open'); q.ariaExpanded = 'false'; } }); });
+/* The model moves up into the part of the picture that an open panel leaves free */
+const sheet = sheets(toggles, () => moveUp()), moveUp = () => { const n = sheet.open && $(sheet.open.dataset.p); cover(n && !n.classList.contains('full') ? n.offsetHeight : 0); };
+addEventListener('resize', () => requestAnimationFrame(moveUp));
+/** Upper edge of the open panel, for the labels */
+export const panelTop = () => sheet.open ? innerHeight-$(sheet.open.dataset.p).offsetHeight : Infinity;
 /* On a narrow screen Esc closes the open panel, and the focus goes back to the button that opened it */
-export function closePanels() { const b = toggles.find(q => q.ariaExpanded === 'true' && q.offsetParent); if (!b) return false; b.click(); b.focus(); return true; }
+export function closePanels(quiet) { const b = sheet.open; if (!b) return false; sheet.close(); if (!quiet) b.focus(); return true; }
 onLocaleChange(() => { if ($('count').textContent) { buildCut(); select(state.selected, false); } });

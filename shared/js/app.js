@@ -7,10 +7,11 @@ import { say, translatePage } from './i18n.js';
 import { renderer, camera, controls } from './scene.js';
 import { SYS, steps } from './systems.js';
 import { cut, state, updateCut, applyAll } from './state.js';
+import { openHash, setupShare } from './restore.js';
 import { buildTree, buildCut, buildViews, select, setCut } from './ui.js';
-import { fit, flyTo } from './camera.js';
+import { flyTo, standAt } from './camera.js';
 import { buildOverlay } from './labels.js';
-import { resize, prepare, prepareUncut, draw, loop } from './render.js';
+import { resize, prepare, prepareUncut, draw, loop, resolution } from './render.js';
 import './picking.js';
 import { setupLessons } from './lessons/controller.js';
 
@@ -24,9 +25,8 @@ export async function start(config, texts) {
     for (const s of Object.values(SYS)) s.clip0 = s.clip;
     const pose = site.views[0][1];
     buildTree(); buildCut(); buildViews(); buildOverlay(); setupLessons(); select(null); updateCut(); applyAll(); resize();
-    controls.target.set(...pose.slice(3)); camera.position.set(...pose.slice(0,3)).sub(controls.target).multiplyScalar(fit()).add(controls.target);
-    controls.update(); await prepare(); draw(); $('load').remove(); requestAnimationFrame(loop);
-    window[site.id] = { THREE, SYS, cut, setCut, flyTo, camera, controls, renderer, draw, select, state };
+    standAt(pose); setupShare(); openHash(); await prepare(); draw(); $('load').remove(); requestAnimationFrame(loop);
+    window[site.id] = { THREE, SYS, cut, setCut, flyTo, camera, controls, renderer, draw, select, state, resolution };
     prepareUncut();
   } catch (e) { console.error(e); window.bootFail('build'); }
 }

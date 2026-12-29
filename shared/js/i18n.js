@@ -1,10 +1,14 @@
 // The language of the page. Texts live in shared/locales, one file per page and language. Keys, ids and numbers of the model are never translated
+import { sceneLanguage } from './scene-link.js';
 export const LOCALES = ['en', 'ko'], KEY = 'lhc.locale.v1';
 const page = globalThis.document, known = v => LOCALES.includes(v) ? v : null;
-/* Order: a language named in the address, the visitor's own choice, English */
+/* Order: the language of a shared scene, a language named in the address, the visitor's own choice, English */
 const store = { get: () => { try { return known(localStorage.getItem(KEY)); } catch { return null; } }, set: v => { try { localStorage.setItem(KEY, v); return localStorage.getItem(KEY) === v; } catch { return false; } } };
-let locale = page && (known(new URLSearchParams(location.search).get('lang')) ?? store.get()) || 'en';
+let locale = page && (sceneLanguage(location.hash) ?? known(new URLSearchParams(location.search).get('lang')) ?? store.get()) || 'en';
 const texts = { en: {}, ko: {} }, loaders = [], listeners = new Set();
+/* The language of a scene stays after the scene is left, because the address names it a second time */
+if (page && sceneLanguage(location.hash)) nameLanguage(locale === (store.get() ?? 'en') ? null : locale);
+function nameLanguage(v) { const u = new URL(location); if (v) u.searchParams.set('lang', v); else u.searchParams.delete('lang'); if (sceneLanguage(u.hash)) u.hash = u.hash.replace(/([#&]lang=)(en|ko)/, `$1${locale}`); if (u.href !== location.href) history.replaceState(history.state, '', u); }
 export const getLocale = () => locale;
 
 /** { place: { atlas: { name: 'x' } } } becomes { 'place.atlas.name': 'x' }. Lists stay whole */
@@ -36,7 +40,7 @@ export function onLocaleChange(fn) { listeners.add(fn); return () => listeners.d
 export async function setLocale(v, { keep = true } = {}) {
   if (!known(v)) return; if (v === 'ko') while (loaders.length) await load(loaders.shift());
   const saved = keep && store.set(v); locale = v;
-  if (page) { page.documentElement.lang = v; const u = new URL(location); if (saved) u.searchParams.delete('lang'); else u.searchParams.set('lang', v); history.replaceState(history.state, '', u); refresh(); links(); }
+  if (page) { page.documentElement.lang = v; nameLanguage(saved ? null : v); refresh(); links(); }
   for (const fn of listeners) fn(v);
 }
 /** The address of another page of this site. It names the language only if that page would not find it out by itself */

@@ -55,7 +55,8 @@ dl .small{display:none} /* the header shows it on large screens */
 .four>div{border-top:1px solid var(--line);padding:8px 0} .four p{display:flex;justify-content:space-between;gap:8px} #info .four p{margin:0} .four span{color:var(--muted)} #info .four .btn{flex:1 1 0;margin-top:6px;color:var(--text);text-align:center;text-decoration:none}
 #table{border-collapse:collapse;width:100%;margin:4px 0 8px;font-variant-numeric:tabular-nums} #table th{font-weight:400;text-align:left;vertical-align:top;padding:4px 8px 4px 0} #table td,#table thead th+th{text-align:right;padding:1px 0} #table small{display:block;font-size:12px;color:var(--muted)} #table thead th{font-weight:700;vertical-align:bottom} #table tr:nth-child(odd)>*{border-top:1px solid var(--line);padding-top:4px} #table tr:nth-child(even)>td{padding-bottom:4px}
 #sentence:empty{display:none}
-#strip{position:absolute;z-index:1;top:8px;left:8px;display:flex;align-items:stretch;background:var(--panel);border:1px solid var(--line);line-height:26px} #strip>span{padding:0 8px;color:var(--muted)} #strip .example{display:none} #strip .example+span{border-left:0} #strip .sketch{border-left:1px solid var(--line);color:var(--accent)} #strip .btn{border-width:0 0 0 1px;padding:0 10px} #strip [hidden]{display:none}
+#strip{position:absolute;z-index:1;top:8px;left:8px;display:flex;align-items:stretch;background:var(--panel);border:1px solid var(--line);line-height:26px} #strip>span{padding:0 8px;color:var(--muted)} #strip .example{display:none} #strip .example+span{border-left:0} #strip .sketch{border-left:1px solid var(--line);color:var(--accent)} #strip .btn{border-width:0 0 0 1px;padding:0 10px} #strip [hidden],#strip .brief{display:none}
+body.simple #links,body.simple #flags{display:none} body.simple #band #notes{grid-template-columns:minmax(0,1fr)} #simple[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
 .stack{display:grid}
 .stack>*{grid-area:1/1;visibility:hidden}
 .stack>.shown{visibility:visible}
@@ -130,12 +131,14 @@ body.bare{display:block} body.bare .panel{display:none!important} body.bare #top
   #toggles{display:flex!important;position:static;gap:6px;padding:0}
   #mode{flex:1;min-width:0;align-self:stretch;margin:0 -8px 0 8px;padding:0 6px;text-align:center} #mode p{font-size:13px;line-height:16px;white-space:normal} #mode small{font-size:11px;line-height:14px;white-space:normal}
   dl .small{display:block}
-  .panel{display:none!important;position:fixed;z-index:2;top:49px;bottom:0;width:min(320px,100vw);border:solid var(--line);border-width:0 1px;overflow:auto!important}
-  .panel.open{display:block!important} #left{left:0} #right{right:0}
+  .panel{display:none!important;scrollbar-gutter:auto!important;border-width:1px 0 0} .panel.open{display:block!important} #left .scroll{overflow:visible}
+  #tools{padding-right:max(8px,env(safe-area-inset-right));padding-left:max(8px,env(safe-area-inset-left))} #simple{display:none} #band{padding-bottom:env(safe-area-inset-bottom)}
+  #strip{right:8px;flex-wrap:wrap;width:fit-content} #strip .brief{display:inline;border-left:1px solid var(--line);color:var(--text);font-variant-numeric:tabular-nums} #strip .sketch{border-left:1px solid var(--line)}
   #tools{order:2;border:solid var(--line);border-width:1px 0}
-  #fill{padding:0;display:grid;grid-template-columns:auto 64px 104px minmax(0,1fr)} #beamat{order:1;padding:0 4px 0 8px;align-self:center;font-size:12px} #stages{order:2} #fillhead{display:contents} #plots,#stages small{display:none} #play{width:64px;border-width:0 1px 0 0}
+  #fill{padding:0;display:grid;grid-template-columns:auto 72px minmax(0,1fr)} #beamat{display:none} #stages{order:2} #fillhead{display:contents} #plots,#stages small{display:none} #play{width:auto;border-width:0 1px 0 0} #modes button{min-width:44px;min-height:44px}
   #modes{border-width:0 1px 0 0} #stages{margin:0;border:0} #stages button{padding:0 1px;font-size:12px;min-height:44px}
   #mode b{display:none}
 }
-@media (max-width:600px){#mode small{display:none} #strip{right:8px;flex-wrap:wrap;width:fit-content;line-height:24px;font-size:12px} #strip .example{display:inline} #toggles{gap:4px!important} #toggles button{padding:6px 8px} #fill{grid-template-columns:64px minmax(0,1fr)} #modes{grid-column:1/-1;border-width:0 0 1px} #beamat{order:3;grid-column:1/-1;padding:4px 12px;border-top:1px solid var(--line)} #beamat small{display:inline;margin-left:8px} #modes button{flex:1;min-height:40px} #tools{flex-wrap:wrap} #tools #go{order:-1;flex:1 0 100%;text-align:center}}
+@media (max-width:600px){#mode small{display:none} #strip{line-height:24px;font-size:12px} #strip .example{display:inline} #strip .brief{flex:1 0 100%;border-left:0} #toggles{gap:4px!important} #toggles button{padding:6px 8px} #fill{grid-template-columns:72px minmax(0,1fr)} #play{order:-1;border-width:0 1px 1px 0} #modes{border-width:0 0 1px} #modes button{flex:1;padding:6px 4px} #stages{grid-column:1/-1} #tools{flex-wrap:wrap} #tools #go{order:-1;flex:1 0 100%;text-align:center}}
+@media (max-width:350px){#mode{display:none!important} #stages button{font-size:11px}}
 body.bare #north{bottom:56px}

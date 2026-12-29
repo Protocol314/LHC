@@ -3,7 +3,12 @@ export default {
   lang: { choose: 'Language' },
   ui: {
     hide: 'Hide UI', hideTitle: 'Hide all panels (H)', show: 'Show UI', showTitle: 'Show all panels (H)', labels: 'Labels', views: 'Views', display: 'Display',
-    loading: 'Building the model', shaders: 'Preparing shaders', building: 'Building: {name}', words: 'Words used here', scale: '1 unit = 1 m, full scale',
+    loading: 'Building the model', shaders: 'Preparing shaders', building: 'Building: {name}', words: 'Words used here', scale: '1 unit = 1 m, full scale', more: 'Show more', less: 'Show less', close: 'Close', text: 'Read this page as text',
+  },
+  share: {
+    button: 'Share this scene', address: 'Address of this scene', copied: 'Copied. The address opens this scene, paused.', copy: 'Copying is not allowed here. Select the address and copy it.',
+    limits: 'The link keeps the last view you chose by name. A view turned by hand, or a place you walked to, is not kept.', local: 'This page runs on your own computer, so the address does not open on another one.',
+    refused: 'This link holds no scene that this page can show. You see the start view instead, paused.', ignored: 'This link asks for something this page does not have. That part was left out.',
   },
   sketch: { tracks: 'Tracks are only a sketch' },
   source: { published: 'published', calculated: 'calculated', estimated: 'estimate', illustrative: 'sketch', more: 'Where this value comes from', read: 'Source' },
@@ -18,6 +23,7 @@ export default {
     detector: { name: 'Detector', text: 'A machine around a collision point that records what flies out of the collisions.' },
   },
   part: {
+    covered: 'Hidden from this view', unnamed: 'No label to show in this view',
     components: 'Components', panel: 'Section and info', panelLabel: 'Section and information', section: 'Section cut', cutType: 'Cut type', none: 'None', wedge: 'Wedge', side: 'Side', cross: 'Cross',
     dimensions: 'Dimension lines', sharp: 'High-resolution rendering', reset: 'Reset view and settings', back: 'Back to the LHC ring',
     nothing: 'Nothing selected', nothingWalk: 'Click a part or a name in the list to see its specifications and opacity. Click the floor or a walkway to go there.', nothingOrbit: 'Click the model or a name in the list to see its specifications and opacity. Double-click the model to orbit around that point.',

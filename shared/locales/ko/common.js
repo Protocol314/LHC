@@ -3,7 +3,12 @@ export default {
   lang: { choose: '언어' },
   ui: {
     hide: '패널 숨기기', hideTitle: '모든 패널 숨기기 (H)', show: '패널 보기', showTitle: '모든 패널 보기 (H)', labels: '이름표', views: '시점', display: '표시',
-    loading: '모델을 만드는 중', shaders: '셰이더를 준비하는 중', building: '만드는 중: {name}', words: '용어 풀이', scale: '1단위 = 1 m, 실제 크기',
+    loading: '모델을 만드는 중', shaders: '셰이더를 준비하는 중', building: '만드는 중: {name}', words: '용어 풀이', scale: '1단위 = 1 m, 실제 크기', more: '더 보기', less: '줄이기', close: '닫기', text: '글로 읽기',
+  },
+  share: {
+    button: '이 장면 공유', address: '이 장면의 주소', copied: '복사했습니다. 주소를 열면 이 장면이 정지한 채로 나옵니다.', copy: '여기서는 자동으로 복사할 수 없습니다. 주소를 선택해 직접 복사해 주세요.',
+    limits: '마지막으로 고른 시점이 저장됩니다. 손으로 돌린 시점과 걸어간 위치는 저장되지 않습니다.', local: '지금 이 컴퓨터에서만 실행 중이라 다른 컴퓨터에서는 이 주소가 열리지 않습니다.',
+    refused: '이 링크로는 장면을 열 수 없어 정지된 시작 화면을 보여 줍니다.', ignored: '이 페이지에 없는 항목이 링크에 있어 그 부분은 뺐습니다.',
   },
   sketch: { tracks: '궤적은 설명용 그림' },
   source: { published: '공개 자료', calculated: '계산값', estimated: '추정', illustrative: '설명용', more: '이 값의 근거', read: '출처' },
@@ -18,6 +23,7 @@ export default {
     detector: { name: '검출기', text: '충돌 지점을 둘러싸고, 충돌에서 튀어나온 입자를 기록하는 장치입니다.' },
   },
   part: {
+    covered: '현재 시점에서 가려짐', unnamed: '표시 가능한 라벨 없음',
     components: '구성 요소', panel: '단면과 정보', panelLabel: '단면과 정보', section: '단면 자르기', cutType: '자르는 방식', none: '없음', wedge: '쐐기', side: '옆면', cross: '가로',
     dimensions: '치수선', sharp: '고해상도로 그리기', reset: '시점과 설정 초기화', back: 'LHC 링으로 돌아가기',
     nothing: '선택한 부품 없음', nothingWalk: '부품이나 목록의 이름을 누르면 제원과 불투명도가 나옵니다. 바닥이나 통로를 누르면 그곳으로 걸어갑니다.', nothingOrbit: '모델이나 목록의 이름을 누르면 제원과 불투명도가 나옵니다. 모델을 두 번 누르면 그 점을 중심으로 돌려 볼 수 있습니다.',

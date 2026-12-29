@@ -1,13 +1,16 @@
 // Entry point of the ring page: selection, views, labels, panels and the frame loop
 import * as THREE from 'three';
 import { $, el, min, max, hypot } from '../shared/js/util.js';
-import { t, num, say, has, setLink, languageButtons, translatePage, onLocaleChange } from '../shared/js/i18n.js';
+import { t, num, say, has, setLink, getLocale, setLocale, languageButtons, translatePage, onLocaleChange } from '../shared/js/i18n.js';
 import { typing, pressing } from '../shared/js/keys.js';
 import { proof, facts } from '../shared/js/evidence.js';
-import { wordList } from '../shared/js/words.js';
+import { sheets } from '../shared/js/sheet.js';
+import { isScene, decodeScene, encodeScene } from '../shared/js/scene-link.js';
+import { shareBox, notice } from '../shared/js/share.js';
+import { wordList, textLink } from '../shared/js/words.js';
 import { texts } from '../shared/locales/index.js';
 import en from '../shared/locales/en/ring.js';
-import { renderer, scene, camera, controls, canvas, state, wake, FOV, setLens, metresPerPixel, view, fit, resize, flyTo, flying, stopFlight, stepFlight, draw, calm } from './view.js';
+import { renderer, scene, camera, controls, canvas, state, wake, FOV, setLens, metresPerPixel, view, fit, resize, flyTo, flying, stopFlight, stepFlight, draw, settle, resolution, cover, calm } from './view.js';
 import { POINT, DUMP, LHCB, RADIUS, ring, at, dumpAt } from './ring.js';
 import { middle } from './layout.js';
 import { ringLine, circleLine } from './machine.js';
@@ -34,7 +37,7 @@ import { tableOf } from './table.js';
 import { PAGES, DETECTORS, INJECTORS, EXTRA, ALSO, SITE_OF, PLACES, PROOF } from './text.js';
 
 await texts(en, () => import('../shared/locales/ko/ring.js'));
-for (const n of [$('name'), $('toggles')]) n.append(languageButtons()); $('words').append(wordList()); translatePage();
+for (const n of [$('name'), $('toggles')]) n.append(languageButtons()); $('words').append(wordList(), textLink('')); translatePage();
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), spot = { atlas: POINT(1), alice: POINT(2), cms: POINT(5), lhcb: LHCB };
 /* A button with a text of the locale files */
@@ -101,23 +104,23 @@ function pose(key) {
   const [s, t, c] = GEAR[key] ?? SITE[key] ?? IONS; if (SITE[key]) return [from(s, ...t.map((v, i) => v+c[i]*k)), from(s, ...t)]; return [from(s, ...t.map((v, i) => v+(c[i]-v)*k)), from(s, ...t)];
 }
 /* Three things that do not depend on each other: follow (the view goes along with the protons until the visitor moves it), the progress of the guided tour (guide.js), and whether the simulation plays (state.playing) */
-let selected = 'ring', follow = false;
-const address = hash => history.replaceState(null, '', location.pathname+location.search+hash);
+let selected = 'ring', follow = false, named = 'ring', opening = false; // named: the last view with a name, which a shared address keeps. opening: a shared scene is being set up, and its address stays
+const address = hash => { if (!opening) history.replaceState(null, '', location.pathname+location.search+hash); };
 export function select(key, move = true) {
-  const known = key === 'above' ? 'ring' : key;
+  const known = key === 'above' ? 'ring' : key; named = key;
   if (move) { showStop(key, 'start'); closeLesson(); follow = false; const [p, t] = pose(key); flyTo(p, t); }
   if (known !== selected || !$('info').querySelector('.shown')) { selected = known; showInfo(); }
   document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.key === key)); address(key === 'ring' ? '' : '#'+key); wake();
 }
 /** Go to the start, the middle or the end of a transfer line */
-export function visit(key, stop) { select(key, false); showStop(key, stop); closeLesson(); follow = false; const [p, t] = pose(`${key}.${stop}`); flyTo(p, t); }
+export function visit(key, stop) { select(key, false); named = `${key}.${stop}`; showStop(key, stop); closeLesson(); follow = false; const [p, t] = pose(`${key}.${stop}`); flyTo(p, t); }
 const showStop = (key, stop) => document.querySelectorAll('[data-stop]').forEach(b => b.setAttribute('aria-pressed', b.dataset.stop === `${key}.${stop}`));
 const nameKey = key => `place.${key}.name`, nameOf = key => ({ name: `@${nameKey(key)}` }), modelLink = (id, key, cls = 'btn go') => setLink(say(el('a', { className: cls }), key, nameOf(id)), PAGES[id]);
 /* Ways into the lesson about the injectors */
 const LESSON = { ps: [['inside', () => openDevice('psMain')], ['bunches', openBunches]], sps: [['inside', () => openDevice('spsBend')], ['bunches', openBunches]], cavities: [['inside', () => openDevice('spsRf')]] };
 /* All texts share one grid cell and only one is visible, so the panels keep the height of the longest text */
 const stack = (box, items) => { box.classList.add('stack'); box.replaceChildren(...items); };
-const showOnly = (box, i) => [...box.children].forEach((n, k) => { n.classList.toggle('shown', k === i); n.setAttribute('aria-hidden', k !== i); });
+const showOnly = (box, i) => [...box.children].forEach((n, k) => n.classList.toggle('shown', k === i)); // the others are not visible, so a screen reader leaves them out as well
 const followBeam = () => { endGuide(); run('chain'); setPlay(!calm.matches); closePanels(); };
 /* The ways into the page. The same block is reached by the button "Start" on narrow screens */
 const startBlock = () => el('div', { className: 'start' }, button('start.follow', followBeam), button('start.explore', () => { endGuide(); select('ring'); closePanels(); say($('status'), 'start.exploring'); }),
@@ -244,9 +247,10 @@ function run(mode) { closeLesson(); setMode(mode); follow = mode === 'chain'; sh
 export function seek(to) { follow = false; return seekTo(to); }
 /* What the view shows in each step of the injector chain */
 const WATCH = [['linac4', 'lt', 'booster'], ['booster', 'btp'], ['ps', 'btp'], ['sps', 'tt10'], ['sps']];
+const watched = (i, shot) => [...WATCH[i], ...(i === 4 ? [shot ? 'ti8' : 'ti2'] : [])].flatMap(id => PATHS[id]).map(q => V(q.x, q.y, q.z));
 function goAlong(i, shot) {
-  const [p, t] = ringPose(HOME.ring, [...WATCH[i], ...(i === 4 ? [shot ? 'ti8' : 'ti2'] : [])].flatMap(id => PATHS[id]).map(q => V(q.x, q.y, q.z))); flyTo(p, t);
-  selected = STEPS[i][2]; showInfo(); address(''); document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-pressed', false));
+  const [p, t] = ringPose(HOME.ring, watched(i, shot)); flyTo(p, t);
+  selected = named = STEPS[i][2]; showInfo(); address(''); document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-pressed', false));
 }
 const setPlay = on => { state.playing = on; wake(); };
 $('play').onclick = () => setPlay(!state.playing);
@@ -268,8 +272,8 @@ function showTable(mode) {
     return [el('tr', {}, el('th', { scope: 'row', rowSpan: 2 }, say(el('span'), `${k}.name`), say(el('small'), `${k}.time`)), el('td', { textContent: range(...r.energy.map(energy)) })), el('tr', {}, el('td', { textContent: range(...r.bunches.map(bunches)) }))]; }));
 }
 /* A line over the picture: the place the view shows, which is not always where the beam is, and the way back to the beam */
-const strip = { width: 0, height: 0, text: '', place: el('span'), tracks: say(el('span', { className: 'sketch' }), 'sketch.tracks'), resume: button('strip.resume', () => { follow = true; closeLesson(); goAlong(cycle.stage, cycle.shot); wake(); }) };
-$('strip').append(say(el('span', { className: 'example' }), 'strip.example'), strip.place, strip.tracks, strip.resume);
+const strip = { width: 0, height: 0, text: '', place: el('span'), brief: [el('span', { id: 'briefAt', className: 'brief' }), el('span', { id: 'briefE', className: 'brief' })], tracks: say(el('span', { className: 'sketch' }), 'sketch.tracks'), resume: button('strip.resume', () => { follow = true; closeLesson(); goAlong(cycle.stage, cycle.shot); wake(); }) };
+$('strip').append(say(el('span', { className: 'example' }), 'strip.example'), strip.place, ...strip.brief, strip.tracks, strip.resume);
 function showStrip(sketched) {
   const back = cycle.mode === 'chain' && !follow && !touring() && !lesson.tab, now = [selected, sketched, back].join(); if (now === strip.text) return; strip.text = now;
   say(strip.place, 'strip.place', nameOf(selected)); strip.tracks.hidden = !sketched; if (!back && document.activeElement === strip.resume) canvas.focus({ preventScroll: true }); strip.resume.hidden = !back; strip.width = $('strip').offsetWidth; strip.height = $('strip').offsetHeight;
@@ -277,10 +281,10 @@ function showStrip(sketched) {
 /* Values on request, as one sentence for a screen reader and for everybody else */
 $('now').onclick = () => { const c = cycle, chain = c.mode === 'chain', plain = id => $(id).textContent; $('sentence').textContent = t('read.sentence', { stage: `@${stageKey(c.mode, c.stage)}.name`, where: plain('where'), state: plain('state'), first: plain('rEn'), a: plain('rE'), second: plain('rFn'), b: plain('rF'), speed: plain('rV'), turns: plain('rT'), field: plain('rB'), bunches: chain || c.now.bunchesByBeam[0] !== c.now.bunchesByBeam[1] ? plain('rN') : t('table.perBeam', { n: num(c.now.bunchesByBeam[0]) }) }); };
 for (const [id, record] of [['rV', 'beam.speed'], ['rT', 'beam.turns'], ['rB', 'beam.field'], ['slow', 'beam.slow'], ['dot', 'beam.dot']]) { const [b, note] = proof(record), dd = $(id); dd.previousElementSibling.append(' ', b); dd.after(note); }
-let shownStage = '', marked = '';
+let shownStage = '', marked = '', placed = false; // placed: the view is there already
 function readouts(mpp) {
   const c = cycle, o = c.now, chained = c.mode === 'chain', step = `${c.mode} ${c.stage} ${c.shot}`; if (shownMode !== c.mode) showMode(c.mode);
-  if (shownStage !== step) { [...$('stages').children].forEach((b, i) => b.setAttribute('aria-pressed', i === c.stage)); shownStage = step; showOnly($('stagetext'), c.stage+(chained ? STAGES.length : 0)); say($('modename'), `mode.${STAGES[chained ? 0 : c.stage][0]}`); say($('status'), 'read.step', { i: c.stage+1, stage: `@${stageKey(c.mode, c.stage)}.name` }); $('sentence').textContent = ''; if (chained && follow) goAlong(c.stage, c.shot); }
+  if (shownStage !== step) { [...$('stages').children].forEach((b, i) => b.setAttribute('aria-pressed', i === c.stage)); shownStage = step; showOnly($('stagetext'), c.stage+(chained ? STAGES.length : 0)); say($('modename'), `mode.${STAGES[chained ? 0 : c.stage][0]}`); say($('status'), 'read.step', { i: c.stage+1, stage: `@${stageKey(c.mode, c.stage)}.name` }); $('sentence').textContent = ''; if (chained && follow && !placed) goAlong(c.stage, c.shot); placed = false; }
   put('play', t(state.playing ? 'panel.pause' : 'panel.play')); $('plots').style.setProperty('--at', ((c.stage+c.t)/STAGES.length).toFixed(4));
   const there = chained ? [0, 1].map(b => b === c.shot && o.enteredLhc > 0) : o.bunchesByBeam.map(n => n > 0);
   for (const { test, cells } of flags) cells.forEach((n, b) => { const on = `${test(chained ? 0 : c.stage, there[b])}`, text = t(`flag.${on}`); if (n.textContent !== text) n.textContent = text; n.className = on; });
@@ -291,6 +295,7 @@ function readouts(mpp) {
   put('tN', t(chained ? 'read.bunches' : 'read.bunchesBoth')); put('rN', !chained ? o.bunchesByBeam.map(n => num(n)).join(' | ') : o.bunches === null ? t('read.long') : c.stage === 4 ? t('read.arrived', { n: o.enteredLhc, all: o.bunches }) : num(o.bunches));
   const current = chained ? o.segmentId : DETAIL[selected] ? selected : ''; if (current !== marked) markLine(marked = current); // the line in use stands out on the map
   put('where', t(`where.${o.segmentId}`)); put('state', t(`state.${chained ? o.species === 'H-' ? 'ions' : o.segmentId === 'lhc' ? o.arrival === 'complete' ? 'whole' : 'first' : 'forBeam' : o.quantityContext === 'setpoint' ? 'empty' : there[0] && there[1] ? 'both' : there[0] ? 'only1' : 'only2'}`, { n: c.shot+1 }));
+  put('briefAt', `${t('panel.beam')} ${$('where').textContent}, ${$('state').textContent}`); put('briefE', t('strip.brief', { name: names[1], value: first, n: $('rN').textContent }));
   if (touring()) showValues([['rEn', 'rE'], ['rFn', 'rF'], ['tN', 'rN'], ['', 'rT', 'read.turns'], ['', 'rB', 'read.field'], ['', 'rV', 'read.speed']].map(([n, v, k]) => [n ? $(n).textContent : t(k), $(v).textContent]));
   const slow = c.slow, r = 10**Math.floor(Math.log10(slow)-1); put('slow', t('read.times', { n: num(Math.round(slow/r)*r) })); put('dot', c.fine ? t('read.slotsOr', { a: num(c.fine), b: num(c.slots) }) : c.slots > 1 ? t('read.slots', { n: num(c.slots) }) : t(c.slots ? 'read.one' : 'read.sketch'));
   let n = 10**Math.floor(Math.log10(mpp*120)); n *= mpp*120/n >= 5 ? 5 : mpp*120/n >= 2 ? 2 : 1; if (lesson.tab === 'device' && mpp < .015) n = 1; $('scale').firstElementChild.style.width = `${(n/mpp).toFixed(0)}px`; put('scaleText', n >= 1000 ? `${num(n/1000)} km` : n >= 1 ? `${num(n)} m` : `${num(n*100)} cm`);
@@ -309,14 +314,17 @@ $('reset').onclick = () => { $('oLab').checked = true; $('oCircle').checked = fa
 /* Esc closes what was opened last: a panel on a narrow screen, then the card */
 addEventListener('keydown', e => {
   if (typing(e)) return; if (e.code === 'KeyH' && !e.repeat) setBare(!state.bare); else if (e.code === 'Space' && !pressing(e)) { e.preventDefault(); if (!e.repeat) setPlay(!state.playing); }
-  else if (e.code === 'Escape') { const open = tabs.find(b => b.getAttribute('aria-expanded') === 'true'); if (open) { closePanels(); open.focus(); } else if (touring()) endGuide(); else if (lesson.tab) leaveLesson(); }
+  else if (e.code === 'Escape') { const open = sheet.open; if (open) { closePanels(); open.focus(); } else if (touring()) endGuide(); else if (lesson.tab) leaveLesson(); }
 });
 const tabs = [...document.querySelectorAll('#toggles [data-p]')];
-function closePanels(keep) { for (const t of tabs) if (t !== keep) { t.setAttribute('aria-expanded', false); $(t.dataset.p).classList.remove('open'); } }
-for (const b of tabs) b.onclick = () => {
-  const open = b.getAttribute('aria-expanded') !== 'true'; closePanels(); b.setAttribute('aria-expanded', open); $(b.dataset.p).classList.toggle('open', open);
-  if (b.id === 'startTab') { showInfo(open ? 'ring' : selected); if (open) { $('right').scrollTop = 0; $('info').querySelector('.shown button').focus({ preventScroll: true }); } } else if (open) showInfo(); // the start block, without moving the view
-};
+/* The start block opens without moving the view, and the other text comes back when it closes */
+const sheet = sheets(tabs, b => { const start = b?.id === 'startTab'; showInfo(start ? 'ring' : selected); if (start) $('info').querySelector('.shown button').focus({ preventScroll: true }); hidden(); });
+function closePanels() { sheet.close(); }
+/* The part of the view behind an open panel. Tools and the simulation are covered as well, so it is not the whole panel */
+const hidden = () => { const b = sheet.open, r = b && $(b.dataset.p).getBoundingClientRect(), v = $('view').getBoundingClientRect(); cover(0, r && !$(b.dataset.p).classList.contains('full') ? max(0, v.bottom-r.top) : 0, 'sheet', r ? strip.height : 0); };
+new ResizeObserver(hidden).observe($('view'));
+/* Simple view: only what a class needs on the wall */
+const simple = $('simple'); simple.onclick = () => simple.setAttribute('aria-pressed', document.body.classList.toggle('simple'));
 
 /* ---------- frame loop ---------- */
 /* Path position in the LHC closest to a place */
@@ -324,8 +332,8 @@ const pathAt = (x, z) => ring.reduce((b, p) => hypot(p.x-x, p.z-z) < hypot(b.x-x
 const ramp = (x, lo, hi) => { const t = min(1, max(0, (x-lo)/(hi-lo))); return t*t*(3-2*t); };
 let before = 0;
 export function loop(now) {
-  requestAnimationFrame(loop); const dt = min(.1, max(0, (now-before)/1000)); before = now;
-  stepFlight(dt); controls.update(); if (state.dirty <= 0 && !state.playing) return; state.dirty--;
+  requestAnimationFrame(loop); const ms = now-before, dt = min(.1, max(0, ms/1000)); before = now;
+  stepFlight(dt); controls.update(); if (state.dirty <= 0 && !state.playing) return settle(now); state.dirty--;
   const t = controls.target; let mpp = metresPerPixel(); const high = t.y > HIGH, near = mpp < .25 && !high ? DETECTORS.find(id => { const p = groups[id].position; return hypot(p.x-t.x, p.z-t.z) < 40; }) : undefined;
   const far = ramp(mpp, .7, 1.4);
   const reach = camera.position.distanceTo(t); tunnel.visible = mpp < .9 && !(high && reach < 170); setLens(near ? FOV : lesson.tab === 'device' ? 40 : FOV+22*(1-ramp(reach, 11, 32)));
@@ -338,14 +346,28 @@ export function loop(now) {
   for (const m of marks) { m.g.visible = far > 0; const on = hover === m.id; m.face.material.opacity = far*(on ? .55 : .3); m.edge.material.opacity = far; }
   for (const h of hits) h.visible &&= mpp > .3;
   stepLesson(); stepTracks(near, clock, colliding); if (near && near !== selected && !flying()) select(near, false);
-  camera.updateMatrixWorld(); showStrip(!!near && colliding); placeLabels(mpp, near, inside); readouts(mpp); draw(close, state.playing ? dt*1000 : 0);
+  camera.updateMatrixWorld(); showStrip(!!near && colliding); placeLabels(mpp, near, inside); readouts(mpp); draw(close, now, ms);
 }
 const size = () => { resize(); setLineSize(view.w, view.h, renderer.getPixelRatio()); };
 new ResizeObserver(size).observe($('view'));
 /* On narrower screens the comments and the beam status move into the panel with the readings */
 const narrow = matchMedia('(max-width:1240px)'), arrange = () => (narrow.matches ? $('right') : $('band')).append($('notes')); narrow.onchange = arrange; arrange();
 const wanted = () => { const k = location.hash.slice(1); return VIEWS.includes(k) || PLACES.some(v => v[0] === k) ? k : 'ring'; };
-addEventListener('hashchange', () => select(wanted()));
+/* ---------- shared scenes ---------- */
+const RULES = { kind: 'ring', first: 'ring', views: [...new Set([...VIEWS, ...PLACES.map(p => p[0]), ...Object.keys(DETAIL).flatMap(id => STOPS.map(stop => `${id}.${stop}`))])] };
+const sceneNow = () => encodeScene({ lang: getLocale(), view: named, mode: cycle.mode, stage: cycle.stage, t: cycle.t, shot: cycle.shot, follow, labels: $('oLab').checked, circle: $('oCircle').checked }, RULES);
+/* Put the view there at once, without a flight */
+const stand = ([p, target]) => { stopFlight(); camera.position.copy(p); controls.target.copy(target); controls.update(); };
+/** Set up a scene from an address: the simulation, the view, the marks, and only then the first picture. It always starts stopped. A refused address gives the start view */
+function openScene(hash) {
+  const { scene: s, error, ignored = [] } = decodeScene(hash, RULES), c = s ?? { view: 'ring', mode: 'fill', stage: 0, t: 0, shot: 0, follow: false, labels: true, circle: false }; opening = true;
+  endGuide(); closeLesson(); closePanels(); $('oLab').checked = c.labels; $('oCircle').checked = c.circle; showCircle(); showMode(c.mode); seekTo({ mode: c.mode, stageIndex: c.stage, t: c.t, shot: c.shot });
+  if (c.follow) { goAlong(c.stage, c.shot); follow = placed = true; stand(ringPose(HOME.ring, watched(c.stage, c.shot))); }
+  else { const [key, stop] = c.view.split('.'); select(key, false); follow = false; if (stop) { named = c.view; showStop(key, stop); } else showStop(key, 'start'); stand(pose(c.view)); }
+  shownStage = ''; opening = false; if (error) { console.warn(`Scene refused: ${error}`); notice('share.refused'); } else if (ignored.length) notice('share.ignored'); if (s?.lang && s.lang !== getLocale()) setLocale(s.lang, { keep: false }); wake();
+}
+$('oLab').closest('section').append(...shareBox(sceneNow));
+addEventListener('hashchange', () => isScene(location.hash) ? openScene(location.hash) : select(wanted()));
 setupLesson({
   from, notes, fly: flyTo, ring: path => ringPose(HOME.ring, path.map(p => V(p.x, p.y, p.z))), hold: () => { follow = false; },
   mark: key => select(key, false),                     // the text on the right follows, the camera stays
@@ -360,6 +382,6 @@ setupGuide({
   },
 });
 run('fill'); size(); setPlay(state.playing); circleLine.visible = false;
-{ const [p, t2] = pose(wanted()); camera.position.copy(p); controls.target.copy(t2); select(wanted(), false); }
-window.LHC = { startGuide, endGuide, isFollowing: () => follow, visit, THREE, scene, camera, controls, renderer, state, cycle, goTo, run, seek, getSnapshot, select, openDevice, openBunches, closeLesson, lesson, loop, metresPerPixel };
+if (isScene(location.hash)) openScene(location.hash); else { stand(pose(wanted())); select(wanted(), false); }
+window.LHC = { resolution, sceneNow, openScene, startGuide, endGuide, isFollowing: () => follow, visit, THREE, scene, camera, controls, renderer, state, cycle, goTo, run, seek, getSnapshot, select, openDevice, openBunches, closeLesson, lesson, loop, metresPerPixel };
 requestAnimationFrame(t => { before = t; loop(t); $('load').remove(); setTimeout(prepareTunnel, 300, ...chain); });

@@ -87,7 +87,7 @@ dt{color:var(--muted);white-space:nowrap} dd{margin:0;text-align:right;font-vari
 .figure text{fill:var(--text);font-size:11.5px}
 .compare table{border-collapse:collapse;width:100%;margin-top:8px;font-size:14px} .compare th,.compare td{border-top:1px solid var(--line);padding:6px 0;text-align:left;vertical-align:top} .compare th{padding-right:10px;font-weight:400}
 #demo.sheet{position:fixed;left:12px;right:12px;bottom:calc(20px + var(--dock,52px));max-width:560px;max-height:42%;margin:0 auto;padding:12px var(--pad);overflow:auto;background:var(--panel);border:1px solid var(--line)}
-body.bare #demo.sheet{display:none}
+body.bare #demo.sheet,.panel.open~#demo.sheet{display:none}
 #dock{position:fixed;left:0;right:0;bottom:12px;width:fit-content;margin:0 auto;padding:8px;background:var(--panel);border:1px solid var(--line);max-width:calc(100% - 2*var(--side) - 56px)}
 #modes{display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:center;align-items:center;margin-bottom:4px}
 #modes .seg{flex:none} #modes .seg button{padding:6px 10px}
@@ -98,7 +98,7 @@ body.bare #demo.sheet{display:none}
 .lift,#pad{display:flex;gap:4px}
 .btn:disabled{color:var(--muted);opacity:.55;cursor:default}
 #pad{display:none;touch-action:none;user-select:none;-webkit-user-select:none}
-#pad .btn{min-width:44px;min-height:40px}
+#pad .btn{min-width:44px;min-height:44px}
 .keys{display:none;margin:0;font-size:14px;color:var(--muted);text-align:center}
 .keys kbd{font:inherit;color:var(--text);margin-left:8px}
 #aim{display:none;position:fixed;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff;border:1px solid #16181a;pointer-events:none}
@@ -121,6 +121,9 @@ body.bare .panel,body.bare #dock,body.bare #toggles{display:none}
 .lab.dim{pointer-events:none;font-variant-numeric:tabular-nums;background:var(--accent);color:#1a1206;border-color:var(--accent);font-weight:600}
 #load{position:fixed;inset:0;display:grid;place-content:center;background:var(--bg);text-align:center;padding:24px}
 #load p{margin:0;font-size:16px}
+#load p+p{margin-top:12px}
+/* Package without internet, see tools/build-offline.mjs */
+[data-offline] a[href^="https:"]::after{content:" (needs internet)";color:var(--muted)} [data-offline]:lang(ko) a[href^="https:"]::after{content:" (인터넷 필요)"}
 /* Loading animation, built by boot.js */
 #accel{position:relative;width:230px;height:230px;margin:0 auto 20px}
 #accel svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-width:1.5}
@@ -130,18 +133,31 @@ body.bare .panel,body.bare #dock,body.bare #toggles{display:none}
 #accel i{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;will-change:transform}
 #accel i.beam1{background:var(--beam1)} #accel i.beam2{background:var(--beam2)}
 #toggles{display:none}
+/* Address of a scene, and the line about an address that could not be used */
+.share{margin-top:8px} .share input{width:100%;padding:6px 8px;background:var(--bg);border:1px solid var(--line);font-size:14px} .share span{font-size:14px} .share[hidden]{display:none}
+#notice{position:fixed;z-index:4;top:60px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 24px);padding:8px 12px;background:var(--panel);border:1px solid var(--accent);font-size:14px} #notice p{margin:0} #notice .btn{flex:none;min-height:40px}
+/* The selected part on a phone, where only its label is shown */
+#brief{display:none;position:fixed;top:68px;left:12px;right:12px;width:fit-content;max-width:calc(100% - 24px);padding:2px 8px;background:var(--panel);border:1px solid var(--line);font-size:14px;pointer-events:none} #brief span{color:var(--muted)}
+.grip{display:none}
 @media (max-width:1000px){
   :root{--side:min(288px,calc(100vw - 24px))}
-  .panel{top:60px;max-height:calc(100% - 84px - var(--dock,52px));display:none}
-  .panel.open{display:block}
+  /* One panel at a time, as a sheet: half of the height, so that the model stays in sight, or nearly all of it */
+  .panel{z-index:3;top:auto;bottom:0;left:0!important;right:0!important;width:auto;height:calc(50vh - 24px);height:calc(50dvh - 24px);max-height:none;padding-bottom:env(safe-area-inset-bottom);border-width:1px 0 0;overscroll-behavior:contain;display:none}
+  .panel.full{height:calc(100vh - 68px);height:calc(100dvh - 68px)} body>#top~.panel.full{height:calc(100vh - 49px);height:calc(100dvh - 49px)}
+  .panel.open{display:block;position:fixed}
+  .grip{position:sticky;z-index:1;top:0;display:flex;align-items:center;gap:8px;padding:0 8px 0 var(--pad);background:var(--panel);border-bottom:1px solid var(--line)} .grip b{flex:1;font-weight:600} .grip .btn{flex:none;margin:4px 0;min-height:44px;padding:6px 12px} .grip+section{border-top:0}
+  .panel section>*{max-width:640px}
   .panel .lang{display:none}
-  #toggles{display:flex;gap:8px;position:fixed;top:12px;left:12px}
-  #toggles button{background:var(--panel);border:1px solid var(--line);padding:6px 12px;cursor:pointer}
+  #toggles{display:flex;gap:8px;position:fixed;z-index:3;top:calc(12px + env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left))}
+  #toggles button{background:var(--panel);border:1px solid var(--line);padding:6px 12px;min-width:44px;min-height:44px;cursor:pointer}
+  #dock .btn,#dock .seg button,#views button,#tools .btn{min-width:44px;min-height:44px}
   #toggles button[aria-expanded=true]{border-color:var(--accent)}
-  #dock{max-width:calc(100% - 24px)}
-  #views{flex-wrap:nowrap;justify-content:flex-start}
+  #dock{max-width:calc(100% - 24px);bottom:calc(12px + env(safe-area-inset-bottom))}
+  #views{flex-wrap:nowrap;justify-content:flex-start} #views button{flex:none}
 }
 a{color:var(--accent)}
+@media (max-width:700px){#brief.on{display:block} body.bare #brief{display:none}}
+@media (max-width:370px){#toggles{gap:4px} #toggles button{padding:6px 8px} #toggles .lang button{padding:4px 8px}}
 /* Phones held sideways: one line at the bottom instead of two */
 @media (max-height:500px) and (min-width:600px){
   #dock{display:flex;align-items:center;gap:8px}
@@ -151,7 +167,7 @@ a{color:var(--accent)}
 /* Fingers need larger targets than a mouse */
 @media (pointer:coarse){
   #pad{display:flex}
-  .row button,.grp>label,.chk,.seg button,.btn,#views button,#toggles button,.lang button{min-height:40px}
+  .row button,.grp>label,.chk,.seg button,.btn,#views button,#toggles button,.lang button{min-height:44px}
   summary{min-height:40px;padding:8px 0}
   .chip{padding:8px 4px;border:0;text-decoration:underline}
   .grp>label input,.row input,.chk input{width:20px;height:20px}

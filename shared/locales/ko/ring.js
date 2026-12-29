@@ -17,7 +17,8 @@ export default {
     title: '어디서 시작할까요', follow: '양성자 따라가기', explore: '시설 자유 탐색', detectors: '검출기 단면 보기', tour: '6단계 안내 수업',
     exploring: '끌면 시점이 돌고 스크롤하면 확대됩니다. 이름이나 직사각형을 눌러 보세요.',
   },
-  strip: { example: '교육용 시뮬레이션, Run 3 예시', place: '보고 있는 곳: {name}', resume: '다시 빔 따라가기' },
+  simple: { on: '간소화 보기', title: '링크와 빔 상태표를 접습니다' },
+  strip: { brief: '{name}: {value}. 번치 수: {n}', example: '교육용 시뮬레이션, Run 3 예시', place: '보고 있는 곳: {name}', resume: '다시 빔 따라가기' },
   view: { ring: '링', above: '위에서', injectors: '입사 가속기', tunnel: '터널', atlas: 'ATLAS', alice: 'ALICE', cms: 'CMS', lhcb: 'LHCb', injectorsTitle: '입사 가속기 전체 보기' },
   go: {
     open: '{name} 전체 모델 열기', full: '{name} 전체 모델', others: '다른 전체 모델: ', preview: '링 안의 {name} 보기', inRing: '링에서 보기', model: '전체 모델', along: '{name}의 위치',

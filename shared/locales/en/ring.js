@@ -17,7 +17,8 @@ export default {
     title: 'Where to start', follow: 'Follow the protons', explore: 'Explore facilities', detectors: 'Explore detectors', tour: 'Guided tour in 6 steps',
     exploring: 'Drag to turn the view, scroll to zoom, and select a name or a rectangle.',
   },
-  strip: { example: 'Teaching simulation, Run 3 example', place: 'You look at: {name}', resume: 'Follow the beam again' },
+  simple: { on: 'Simple view', title: 'Leave out the links and the beam status table' },
+  strip: { brief: '{name}: {value}. Bunches: {n}', example: 'Teaching simulation, Run 3 example', place: 'You look at: {name}', resume: 'Follow the beam again' },
   view: { ring: 'Ring', above: 'From above', injectors: 'Injectors', tunnel: 'Tunnel', atlas: 'ATLAS', alice: 'ALICE', cms: 'CMS', lhcb: 'LHCb', injectorsTitle: 'See all injectors at once' },
   go: {
     open: 'Open full {name} model', full: 'Full {name} model', others: 'Other full models: ', preview: 'See {name} in the ring', inRing: 'In the ring', model: 'Full model', along: 'Places along {name}',

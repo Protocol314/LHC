@@ -1,12 +1,13 @@
 // Markup shared by the detector pages. index.html holds the canvas, the left panel with the title, and the loading message
 // The texts follow once the locale files are there: data-t names the key of a text, data-t-label that of an accessible name, data-t-title that of a tooltip
 import { languageButtons } from './i18n.js';
-import { wordList } from './words.js';
+import { wordList, textLink } from './words.js';
 const canvas = document.getElementById('c'), left = document.getElementById('left');
 
 canvas.insertAdjacentHTML('afterend', `
 <svg id="overlay" aria-hidden="true"></svg>
 <div id="labels"></div>
+<p id="brief"><b></b> <span></span></p>
 <div id="toggles"><button data-p="left" aria-expanded="false" aria-controls="left" data-t="part.components"></button><button data-p="right" aria-expanded="false" aria-controls="right" data-t="part.panel"></button></div>`);
 
 left.insertAdjacentHTML('beforeend', '<section id="tree"></section>');
@@ -49,4 +50,4 @@ left.insertAdjacentHTML('afterend', `
 <div id="aim" aria-hidden="true"></div>`);
 
 left.querySelector('section').append(languageButtons()); document.getElementById('toggles').append(languageButtons());
-document.getElementById('words').append(wordList());
+document.getElementById('words').append(wordList(), textLink('../'));

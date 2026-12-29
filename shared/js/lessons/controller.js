@@ -31,7 +31,7 @@ function end(why) {
 }
 
 /* ---------- one lesson ---------- */
-function start(id, from) {
+function start(id, from, part) {
   const l = lessons.get(id); if (!l) return; if (state.walk) { ui.walk.hidden = false; ui.walk.onclick = () => { ui.walk.hidden = true; setWalk(false); start(id, from); }; ui.walk.focus(); return; }
   if (!saved) { opener = from; saved = save(); setMode('demo', end); } lesson = l; playing = null; ui.walk.hidden = true;
   const off = l.signals.map(s => SYS[s.partId]).filter(s => !paths.isOn(s)); for (const s of off) { s.on = true; if (s.opacity <= .01) s.opacity = 1; }
@@ -39,7 +39,7 @@ function start(id, from) {
   setCut(l.cut); syncTree(); paths.show(id, l.pathM, l.signals, id === 'photon'); ui.demo.hidden = false; for (const [d, b] of ui.pick) b.ariaPressed = String(d === id);
   say(ui.name, `demo.${id}`); say(ui.note, `demo.note.${id}`); say(ui.via, l.viaKey); ui.parts.replaceChildren(...l.via.map(p => button(`part.${p}.name`, () => select(p)))); compare(id); ui.play.hidden = calm.matches || l.signals.length < 2;
   ui.from.replaceChildren(text('span', 'demo.from'), ' ', ...l.sourceIds.flatMap((s, i) => [i ? ', ' : '', el('a', { href: SOURCES[s].url, target: '_blank', rel: 'noopener', textContent: SOURCES[s].title })]));
-  if (narrow.matches) closePanels(true); step = 0; place(); measure(); look(l.pose); go(0);
+  if (narrow.matches) closePanels(true); step = 0; place(); measure(); look(l.pose); go(Math.max(0, l.signals.findIndex(s => s.partId === part)));
 }
 /* On a narrow screen the card covers the lower part of the picture, so the model moves up */
 function look([px, py, pz, tx, ty, tz]) {
@@ -72,7 +72,7 @@ function bringBack() { const s = SYS[lesson.signals[step].partId]; s.on = true; 
 let compared = '';
 function compare(id) {
   if (compared === id) return; compared = id; say(ui.caption, 'demo.compareHow', { name: `@demo.${id}` });
-  ui.rows.replaceChildren(...SITES.map(s => el('tr', {}, el('th', { scope: 'row' }, s === site.id ? el('b', { textContent: s }) : setLink(el('a', { textContent: s }), `../${s}/`)), text('td', `demo.compare.${id}.${s}`))));
+  ui.rows.replaceChildren(...SITES.map(s => el('tr', {}, el('th', { scope: 'row' }, s === site.id ? el('b', { textContent: s }) : setLink(el('a', { textContent: s }), `../${s}/#v=1&demo=${id}`)), text('td', `demo.compare.${id}.${s}`))));
 }
 const place = () => { const out = narrow.matches; ui.demo.classList.toggle('sheet', out); (out ? document.body : ui.box).append(ui.demo); if (!out) ui.box.append(ui.compare); };
 
@@ -91,5 +91,7 @@ export function setupLessons() {
   box.append(text('h2', 'demo.title'), say(el('div', { className: 'seg', role: 'group' }, ...ui.pick.map(p => p[1])), 'demo.title', undefined, 'tLabel'), ui.walk, ui.demo, ui.compare); box.hidden = false;
   narrow.addEventListener('change', () => { place(); measure(); }); onLocaleChange(measure); onDraw.push(follow); if (narrow.matches) place();
 }
+/** What a shared address may name on this page */
+export const demoIds = () => [...lessons.keys()];
 export const lessonState = () => ({ mode: overlayMode(), demo: lesson?.demoId ?? null, step, groups: paths.active() ? 1 : 0 });
 export { start as startLesson };
