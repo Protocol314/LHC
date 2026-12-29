@@ -34,6 +34,26 @@ export function draw() {
   fsTri.material = aoMat; renderer.setRenderTarget(rtA); renderer.render(fsScene, fsCam);
   fsTri.material = outMat; renderer.setRenderTarget(null); renderer.render(fsScene, fsCam);
 }
+/* Start compiling the shaders of these meshes, which all have the same section planes. Resolves when they are ready */
+function compile(meshes) {
+  const { clippingPlanes, clipIntersection } = meshes[0].material, group = new THREE.Group(); group.children = meshes;
+  const box = new THREE.Mesh(new THREE.PlaneGeometry(.001, .001), new THREE.MeshBasicMaterial({ clippingPlanes, clipIntersection })); box.frustumCulled = false;
+  renderer.setRenderTarget(rtS); renderer.render(box, camera); // the renderer compiles for the section planes of the last object drawn
+  const job = renderer.compileAsync(group, camera, scene); renderer.setRenderTarget(null); box.geometry.dispose(); box.material.dispose(); return job;
+}
+const meshes = cut => { const l = []; scene.traverse(o => { if (o.isMesh && !!o.material.clippingPlanes === cut) l.push(o); }); return l; };
+/** Compile all shaders at the same time before the first frame, which would otherwise compile them one after the other */
+export const prepare = () => Promise.all([meshes(false), meshes(true)].filter(l => l.length).map(compile));
+/** Then compile the versions without a section cut in small steps, so that the first switch to an uncut view does not stall */
+export async function prepareUncut() {
+  const all = [...new Map(meshes(true).map(o => [o.material, o])).values()];
+  for (let i = 0; i < all.length; i += 4) {
+    await new Promise(r => setTimeout(r, 60)); const part = all.slice(i, i+4).filter(o => o.material.clippingPlanes); if (!part.length) continue;
+    const keep = part.map(o => [o.material, o.material.clippingPlanes, o.material.side]);
+    for (const [m] of keep) { m.clippingPlanes = null; m.side = m.userData.baseSide; m.needsUpdate = true; }
+    const job = compile(part); for (const [m, planes, side] of keep) { m.clippingPlanes = planes; m.side = side; m.needsUpdate = true; } await job;
+  }
+}
 export function loop(now) {
   requestAnimationFrame(loop); const ms = now-last, dt = min(.12, ms/1000); last = now;
   const fly = state.fly;

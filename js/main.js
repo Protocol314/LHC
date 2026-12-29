@@ -20,8 +20,8 @@ const HOME = { ring: [0, 11500, 13500], above: [0, 19000, 1] };
 const CLOSE = { atlas: [[0, -4, 0], [47, 36, 52]], alice: [[0, -2.5, 4], [36, 26, 27]], cms: [[0, -2.4, 0], [31, 23, 27]], lhcb: [[0, -1, 9], [36, 16, -12]], tunnel: [[-.4, -.1, -1], [-9, 4.2, -7]] };
 const VIEWS = [['ring', 'Ring'], ['above', 'From above'], ['tunnel', 'Tunnel'], ['atlas', 'ATLAS'], ['alice', 'ALICE'], ['cms', 'CMS'], ['lhcb', 'LHCb']];
 function pose(key) {
-  const k = fit();
-  if (HOME[key]) { const t = V(0, 0, (key === 'above' ? 550 : 400)*k); return [V(...HOME[key]).multiplyScalar(k).add(t), t]; }
+  const low = innerHeight < 500, k = fit()*(low && key === 'above' ? 1.2 : 1);
+  if (HOME[key]) { const t = V(0, 0, (low ? 1300 : key === 'above' ? 550 : 400)*k); return [V(...HOME[key]).multiplyScalar(k).add(t), t]; }
   if (CLOSE[key]) { const s = spot[key] ?? SPOT, [t, c] = CLOSE[key], q = key === 'tunnel' ? min(k, 1.6) : k; return [from(s, t[0]+c[0]*q, t[1]+c[1]*q, t[2]+c[2]*q), from(s, ...t)]; }
   const s = POINT(place(key)[1]); return key === 'point6' ? [from(s, 900*k, 3000*k), from(s, -60)] : [from(s, 900*k, 1500*k), from(s, 0)];
 }
@@ -38,8 +38,8 @@ function showInfo() {
   for (const [k, v] of facts) dl.append(el('dt', { textContent: k }), el('dd', { textContent: v }));
   box.replaceChildren(el('h2', { textContent: name }), el('p', { textContent: text }), dl);
   if (detector) {
-    box.append(PAGES[key] ? link(key, `Open the full ${name} model`) : el('p', { className: 'sub', textContent: `This is a simplified ${name}. The full model is in preparation.` }));
-    const list = el('ul'); for (const id of DETECTORS) if (id !== key) list.append(el('li', {}, PAGES[id] ? el('a', { href: PAGES[id], textContent: place(id)[2] }) : el('span', { textContent: place(id)[2] }), el('span', { textContent: PAGES[id] ? 'Full model' : 'In preparation' })));
+    const list = el('ul'); for (const id of DETECTORS) if (id !== key) list.append(el('li', {}, el('a', { href: PAGES[id], textContent: place(id)[2] }), el('span', { textContent: 'Full model' })));
+    box.append(link(key, `Open the full ${name} model`));
     box.append(el('h3', { textContent: 'Other detector pages' }), list);
   }
   const go = $('go'); go.hidden = !PAGES[key]; if (PAGES[key]) { go.href = PAGES[key]; go.textContent = `Open full ${name} model`; }

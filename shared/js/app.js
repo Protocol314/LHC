@@ -9,7 +9,7 @@ import { cut, state, updateCut, applyAll } from './state.js';
 import { buildTree, buildCut, buildViews, select, setCut } from './ui.js';
 import { fit, flyTo } from './camera.js';
 import { buildOverlay } from './labels.js';
-import { resize, draw, loop } from './render.js';
+import { resize, prepare, prepareUncut, draw, loop } from './render.js';
 import './picking.js';
 
 /** config: see site.js. Import the detector's own patterns and parts before calling this */
@@ -22,7 +22,8 @@ export async function start(config) {
     const pose = site.views[0][1];
     buildTree(); buildCut(); buildViews(); buildOverlay(); select(null); updateCut(); applyAll(); resize();
     controls.target.set(...pose.slice(3)); camera.position.set(...pose.slice(0,3)).sub(controls.target).multiplyScalar(fit()).add(controls.target);
-    controls.update(); draw(); $('load').remove(); requestAnimationFrame(loop);
+    controls.update(); await prepare(); draw(); $('load').remove(); requestAnimationFrame(loop);
     window[site.id] = { THREE, SYS, cut, setCut, flyTo, camera, controls, renderer, draw, select, state };
+    prepareUncut();
   } catch (e) { console.error(e); window.bootFail('Something went wrong while building the model. See the browser console for details.'); }
 }

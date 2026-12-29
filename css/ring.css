@@ -27,3 +27,4 @@
 .lab.fixed{pointer-events:none}
 @media (max-width:1000px){#scale{min-width:0}}
 @media (max-width:520px){#modes .btn{padding:6px}}
+@media (pointer:coarse){#info li{padding:9px 0}}

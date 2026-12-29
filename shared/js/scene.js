@@ -31,7 +31,8 @@ Object.assign(controls, { enableDamping: true, dampingFactor: 0.09, zoomToCursor
 }
 const key = new THREE.DirectionalLight(0xfff0dc, 2.5);
 key.position.set(24, 34, 20); key.castShadow = true;
-key.shadow.mapSize.set(4096, 4096); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.03; key.shadow.radius = 2;
+const phone = !matchMedia('(any-pointer: fine)').matches; key.shadow.mapSize.setScalar(phone ? 2048 : 4096); // a quarter of the memory on phones and tablets
+ key.shadow.bias = -0.0004; key.shadow.normalBias = 0.03; key.shadow.radius = 2;
 Object.assign(key.shadow.camera, { left: -29, right: 29, top: 24, bottom: -24, near: 4, far: 90 });
 scene.add(key, key.target);
 const fill = new THREE.DirectionalLight(0xcfe0f2, .55); fill.position.set(-20, 12, -26); scene.add(fill);

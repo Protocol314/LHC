@@ -21,8 +21,8 @@ export const state = { dirty: 4, bare: false, playing: !calm.matches };
 export const wake = (n = 3) => { state.dirty = max(state.dirty, n); };
 export const unit = { value: 1 };                      // size of one screen pixel at distance 1
 export const metresPerPixel = () => camera.position.distanceTo(controls.target)*unit.value;
-/* Distance factor that fits a view between the panels */
-export const fit = () => { const W = innerWidth, a = (W > 1000 && !state.bare ? W-600 : W)/innerHeight; return max(1, 1.12/a); };
+/* Distance factor that fits a view between the panels, and above the bottom panel on phones held sideways */
+export const fit = () => { const W = innerWidth, a = (W > 1000 && !state.bare ? W-600 : W)/innerHeight; return max(1, 1.12/a)*(innerHeight < 500 ? 1.3 : 1); };
 
 export function resize() {
   renderer.setPixelRatio(min(devicePixelRatio || 1, 2)); renderer.setSize(innerWidth, innerHeight, false);
