@@ -2,5 +2,6 @@
 //   id, groups, cut, bounds, views      name, component groups, first section cut, slider ranges, view buttons
 //   labels, dims, outer, extent, phiZ   labels and dimension lines
 //   walk                                floor, walkways and obstacles for eye-level mode
+//   oneSided                            optional, true when the two ends differ, so labels do not follow the camera to the other end
 //   frame(camera, walking)              optional, shows or hides parts before each frame
 export const site = {};

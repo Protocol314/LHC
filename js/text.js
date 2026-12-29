@@ -1,5 +1,5 @@
 // Everything the visitor can select: the eight points, the views and their descriptions
-export const PAGES = { atlas: 'ATLAS/', cms: 'CMS/' }; // detector pages that exist. Add alice and lhcb here when they are ready
+export const PAGES = { atlas: 'ATLAS/', alice: 'ALICE/', cms: 'CMS/' }; // detector pages that exist. Add lhcb here when it is ready
 export const DETECTORS = ['atlas', 'alice', 'cms', 'lhcb'];
 /* key, point number (0 = not a point), name, short description, text, facts */
 export const PLACES = [

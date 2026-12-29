@@ -20,8 +20,9 @@ export function buildOverlay() {
     dimG.add(new THREE.Mesh(g.geo(), mat)); const d = el('div', { className: 'lab dim', textContent: t }); $('labels').append(d); dimUI.push({ d, p: A.add(B).multiplyScalar(.5) }); }
 }
 const V = new THREE.Vector3();
-function anchor([id, r, z, , phi], out) {
-  const cx = camera.position.x, cy = camera.position.y, s = SYS[id], { outer: OUTER, extent: Z_EXT, phiZ: PHI_Z } = site; let sz = camera.position.z >= 0 ? 1 : -1;
+function anchor([id, r, z, , phi, modes], out) {
+  if (modes && !modes.includes(cut.mode)) return false; // parts deep inside, whose label only makes sense in some cuts
+  const cx = camera.position.x, cy = camera.position.y, s = SYS[id], { outer: OUTER, extent: Z_EXT, phiZ: PHI_Z } = site; const sz = site.oneSided || camera.position.z >= 0 ? 1 : -1;
   if (phi !== undefined) out.set(r*cos(phi*D2R), r*sin(phi*D2R), z*sz);
   else if (cut.mode === 'wedge' && s.clip) { const a = cut.a*D2R, b = a+cut.w*D2R, fa = -sin(a)*cx+cos(a)*cy, fb = sin(b)*cx-cos(b)*cy, t = fa > fb ? a : b; if (z*sz < cut.z0) return false; out.set(r*cos(t), r*sin(t), z*sz); }
   else if (cut.mode === 'x' && s.clip) { if (abs(cut.x) > r) return false; out.set(cut.x, Math.sqrt(r*r-cut.x*cut.x), z*sz); }

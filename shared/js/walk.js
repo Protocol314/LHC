@@ -12,13 +12,13 @@ const EYE = 1.65, SPEED = 2.6, RUN = 7, BODY = .3; // eye height of a 1.75 m per
      floor, decks    heights (m)
      floorArea, deckArea   [x0, x1, z0, z1]
      solids          obstacles on the floor at body height, [subsystem, x0, x1, z0, z1]. One that is hidden or removed by the section cut does not block
-     mirror          true when areas and solids describe one quarter and repeat in -x and -z
+     mirror          true when areas and solids describe one quarter and repeat in -x and -z, 'x' when they repeat in -x only
      block(x, z, r)  optional, further fixed obstacles on the floor for a body of radius r
-     bay(z)          a free z near the given one, for changing level where an obstacle is in the way
+     bay(z, level)   a free z near the given one, or a free [x, z], for changing level where an obstacle is in the way
    Subsystems may list people as [x, y, z, angle] */
 const height = level => level ? site.walk.decks[level-1] : site.walk.floor, area = level => level ? site.walk.deckArea : site.walk.floorArea;
-const fold = v => site.walk.mirror ? abs(v) : v, half = v => site.walk.mirror && v < 0 ? -1 : 1, clamp = (v, lo, hi) => max(lo, min(hi, v));
-const inside = (x, z, level = me.level, m = BODY) => { const [x0, x1, z0, z1] = area(level); return fold(x) >= x0+m && fold(x) <= x1-m && fold(z) >= z0+m && fold(z) <= z1-m; };
+const foldX = v => site.walk.mirror ? abs(v) : v, halfX = v => site.walk.mirror && v < 0 ? -1 : 1, foldZ = v => site.walk.mirror === true ? abs(v) : v, halfZ = v => site.walk.mirror === true && v < 0 ? -1 : 1, clamp = (v, lo, hi) => max(lo, min(hi, v));
+const inside = (x, z, level = me.level, m = BODY) => { const [x0, x1, z0, z1] = area(level); return foldX(x) >= x0+m && foldX(x) <= x1-m && foldZ(z) >= z0+m && foldZ(z) <= z1-m; };
 const wideFov = () => innerWidth > innerHeight ? 62 : 74;
 const me = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, level: 0 }, vel = { x: 0, z: 0 };
 let trip = null, saved = null;
@@ -30,7 +30,7 @@ function hits(x, z, level) {
   if (level) return false;
   if (site.walk.block?.(x, z, BODY)) return true;
   return site.walk.solids.some(([id, x0, x1, z0, z1]) => { const s = SYS[id]; if (!s.g.visible) return false;
-    const nx = clamp(fold(x), x0, x1)*half(x), nz = clamp(fold(z), z0, z1)*half(z); // nearest point of the box
+    const nx = clamp(foldX(x), x0, x1)*halfX(x), nz = clamp(foldZ(z), z0, z1)*halfZ(z); // nearest point of the box
     return hypot(nx-x, nz-z) < BODY && !(cut.mode !== 'none' && s.clip && isRemoved(probe.set(nx, site.walk.floor+1, nz))); });
 }
 
@@ -57,15 +57,15 @@ export function face([px, py, pz, tx, ty, tz]) {
 }
 export function changeLevel(step) {
   const level = clamp(me.level+step, 0, site.walk.decks.length); if (!state.walk || trip || level === me.level) return;
-  const [x0, x1, z0, z1] = site.walk.deckArea, middle = (x0+x1)/2*half(me.x), x = me.level ? me.x : middle, z = me.level ? me.z : clamp(me.z, z0+.5, z1-.5);
-  const at = hits(x, z, level) ? { x: middle, z: site.walk.bay(z) } : { x, z };
+  const [x0, x1, z0, z1] = site.walk.deckArea, middle = (x0+x1)/2*halfX(me.x), x = me.level ? me.x : middle, z = me.level ? me.z : clamp(me.z, z0+.5, z1-.5);
+  const spot = hits(x, z, level) ? [site.walk.bay(z, level)].flat() : [x, z], at = spot.length > 1 ? { x: abs(spot[0])*(me.x < 0 ? -1 : 1), z: spot[1] } : { x: middle, z: spot[0] };
   travel({ ...me, ...at, level, y: height(level), fov: camera.fov });
 }
 /* Go to a clicked spot. Returns false when the hit is not a surface to stand on */
 export function walkToHit(h) {
   const deck = h.object.userData.deck, ground = h.object.userData.sys.id === 'cavern' && h.point.y < site.walk.floor+.1, decks = site.walk.decks; if (!deck && !ground) return false;
   const level = deck ? decks.reduce((b, y, i) => abs(y-h.point.y) < abs(decks[b]-h.point.y) ? i : b, 0)+1 : 0;
-  const [x0, x1, z0, z1] = area(level), x = clamp(fold(h.point.x), x0+.35, x1-.35)*half(h.point.x), z = clamp(fold(h.point.z), z0+.35, z1-.35)*half(h.point.z);
+  const [x0, x1, z0, z1] = area(level), x = clamp(foldX(h.point.x), x0+.35, x1-.35)*halfX(h.point.x), z = clamp(foldZ(h.point.z), z0+.35, z1-.35)*halfZ(h.point.z);
   if (!hits(x, z, level)) travel({ ...me, x, z, level, y: height(level), fov: camera.fov });
   return true;
 }
