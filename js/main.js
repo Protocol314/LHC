@@ -364,7 +364,7 @@ function openScene(hash) {
   endGuide(); closeLesson(); closePanels(); $('oLab').checked = c.labels; $('oCircle').checked = c.circle; showCircle(); showMode(c.mode); seekTo({ mode: c.mode, stageIndex: c.stage, t: c.t, shot: c.shot });
   if (c.follow) { goAlong(c.stage, c.shot); follow = placed = true; stand(ringPose(HOME.ring, watched(c.stage, c.shot))); }
   else { const [key, stop] = c.view.split('.'); select(key, false); follow = false; if (stop) { named = c.view; showStop(key, stop); } else showStop(key, 'start'); stand(pose(c.view)); }
-  shownStage = ''; opening = false; if (error) { console.warn(`Scene refused: ${error}`); notice('share.refused'); } else if (ignored.length) notice('share.ignored'); if (s?.lang && s.lang !== getLocale()) setLocale(s.lang, { keep: false }); wake();
+  shownStage = ''; opening = false; if (error) { console.warn(`Scene refused: ${error}`); notice('share.refused'); } else notice(ignored.length ? 'share.ignored' : null); if (s?.lang && s.lang !== getLocale()) setLocale(s.lang, { keep: false }); wake();
 }
 $('oLab').closest('section').append(...shareBox(sceneNow));
 addEventListener('hashchange', () => isScene(location.hash) ? openScene(location.hash) : select(wanted()));

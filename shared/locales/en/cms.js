@@ -135,6 +135,22 @@ export default {
       spec: [['Discs', '9 per side'], ['Petals', '16 per disc'], ['Module rings', 'up to 7'], ['Radius', '0.23–1.10 m'], ['Modules', '6,400']],
     },
   },
+  event: {
+    title: 'Real events', intro: 'Two muons from real collisions, recorded by CMS in 2010. Compare them and work out the mass of the pair.', badge: 'measured data', open: 'Open the 12 events', end: 'Close', cancel: 'Cancel', retry: 'Try again',
+    loading: 'Loading the events', ready: 'The events are open', unavailable: 'The events could not be loaded. The model works without them.', ended: 'The events are closed', changed: 'Now event {event}',
+    scope: 'The events are from CMS in 2010, at a collision energy of 7 TeV. The model shows the detector of Run 3, which started in 2022.',
+    pick: 'Event and its published mass', range: '{from} to {to} GeV',
+    picture: 'Directions of the two muons, with the axes x, y and z',
+    pictureText: 'Both arrows have the length 1, so they show only directions. The size of the momentum is in the table. z runs along the beam, y up and x towards the centre of the ring. Dashed lines lead down or up to the level of the beam. The axes of the 3D model are not lined up with this drawing.',
+    table: 'The two muons as in the file, with c = 1 for energies and masses', quantity: 'Quantity', row: { charge: 'Charge (e)', type: 'Type', energy: 'Energy E (GeV)', px: 'px (GeV/c)', py: 'py (GeV/c)', pz: 'pz (GeV/c)', pt: 'pT (GeV/c)', eta: 'η', phi: 'φ (rad)' },
+    massPublished: 'Published mass', massOwn: 'Mass from the table', massDifference: 'Difference', differenceText: 'The difference comes from the rounding of the numbers in the file. It does not show how exactly CMS measures.',
+    how: 'How the mass is worked out', howText: 'Add the energies and each part of the momenta. With c = 1, the square of the mass is the square of the energy minus the square of the momentum.',
+    from: 'Run {run}, event {event}, row {row} of the file',
+    where: 'Where the values come from', whereText: 'The tracker measures how a path bends, which gives momentum and charge. The muon chambers show that the particle is a muon. For type G, the paths in both were fitted together. For type T, a path in the tracker was matched to a signal in the muon chambers. The energy follows from the momentum and the mass of a muon. The file does not say which sensors gave a signal.',
+    toTracker: 'Show the tracker', toMuons: 'Show the muon chambers',
+    limits: 'These twelve were chosen for comparison, four from each range of mass. Their numbers do not show how often such events happen, and a single event does not prove which particle was there.',
+    record: 'CERN Open Data, record 700', credit: 'T. McCauley (2014), DOI 10.7483/OPENDATA.CMS.CB8H.MFFA, CC0 1.0', ispy: 'Event display of CMS', ispyText: 'It shows other events of CMS. It does not open the one chosen here.',
+  },
   signal: {
     electron: {
       pixel: 'Four layers of silicon pixels give the first points of the track, close to the collision.',

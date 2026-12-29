@@ -1,0 +1,19 @@
+{
+ "record": 700,
+ "title": "Dimuon event information derived from the Run2010B public Mu dataset",
+ "url": "https://opendata.cern.ch/record/700",
+ "doi": "10.7483/OPENDATA.CMS.CB8H.MFFA",
+ "authors": ["McCauley, Thomas"],
+ "recorded": "2010",
+ "published": "2014",
+ "licence": "CC0-1.0",
+ "retrieved": "2026-12-30",
+ "file": {
+  "name": "MuRun2010B.csv",
+  "url": "https://opendata.cern.ch/record/700/files/MuRun2010B.csv",
+  "bytes": 15164517,
+  "adler32": "19050705",
+  "sha256": "47d09d16c01db9a45ce349c9730f032fdd22bf27980ecf524e7fb1fd84572cdb",
+  "rows": 100000
+ }
+}

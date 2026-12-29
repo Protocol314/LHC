@@ -51,6 +51,7 @@ If a browser cannot show the 3D models, the pages give the reason and link to a 
 - **A guided tour in six steps.** From the shape of the ring to the collisions, with a question at each step. It moves only when you press **Next**.
 - **Where a number comes from.** Small notes next to the values say whether they are published, calculated, estimated or only a sketch, with the source.
 - **How a particle becomes a signal.** On each detector page, pick an electron, a photon or a muon under **Signals by particle** and go from signal to signal. The paths are teaching examples, not measured data.
+- **Real events.** The [CMS page](https://protocol314.github.io/LHC/CMS/) opens twelve collisions recorded in 2010, from CERN Open Data. Compare the two muons of each and work out their mass.
 - **True shape.** The ring is not a circle. It is built magnet by magnet from the published lattice: eight arcs joined by eight 528 m straight sections. **Compare with a perfect circle** in the right panel shows the difference.
 - **The injectors.** Linac4, the Booster, the PS and the SPS lie at their true places and heights, joined by the lines that carry the protons, including TI 2 and TI 8 down to the LHC. Pick one in the list on the left to stand in its tunnel, next to its magnets or cavities. The lines TT10, TI 2 and TI 8 have tunnels of their own. Click their names on the map, or pick them under **Injectors**, to see where each one leaves a machine, how its magnets guide the beam, and where it enters the next machine.
 - **A fill of the machine.** Follow protons through injection, ramp, collisions, dump and ramp down, with their energy, speed and the dipole field. The dots show which of the 3,564 places for bunches are taken. Cavities speed the protons up, dipoles bend their way, and quadrupoles keep the beam narrow. Select a stage to jump to it.
@@ -123,6 +124,7 @@ ATLAS/ CMS/ ALICE/ LHCb/
   js/dims.js            Dimensions used by several files
   js/patterns.js        GLSL patterns for internal structure
   js/detector/          One file per detector group
+CMS/data/               Twelve real events and where they come from
 shared/                 Code and styles used by all pages
   locales/              All texts in English and Korean
   js/i18n.js            Languages
@@ -131,7 +133,7 @@ shared/                 Code and styles used by all pages
   js/quality.js         Resolution that follows the speed of the computer
   js/sheet.js           Panels on phones and tablets
 text/                   Text version of the pages, written by tools/build-text.mjs
-tools/                  Scripts for the offline package and the text version
+tools/                  Scripts for the offline package, the text version and the CMS events
 tests/                  Tests of the calculations, the drawn bunches, the texts, the tour, the scene addresses and the offline package
 docs/geometry/          Where the dimensions come from, and which ones are estimates
 docs/qa/                What was checked, how, and what was not
@@ -189,4 +191,4 @@ Each detector's README lists its sources and what is simplified.
 
 ## License
 
-[MIT](LICENSE). Three.js is loaded separately under its own MIT license. The GitHub logo belongs to GitHub, is not covered by this license and is only used to link to the repository.
+[MIT](LICENSE). Three.js is loaded separately under its own MIT license. The events in `CMS/data/` are CC0 1.0. The GitHub logo belongs to GitHub, is not covered by this license and is only used to link to the repository.

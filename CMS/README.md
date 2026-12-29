@@ -28,6 +28,12 @@ The model shows the Run 3 configuration.
 - **Muon chambers:** DT, CSC, RPC and GEM
 - **Surroundings:** beam pipe, forward shielding, supports, rack galleries, cavern UXC55
 
+## Real events
+
+**Real events** in the right panel shows twelve collisions that CMS recorded in 2010, with two muons each. Pick one, compare charge, energy and momentum of the two, and follow how the mass of the pair is worked out. The panel lists the published mass, the mass calculated from the table and the difference separately.
+
+The data come from [record 700](https://opendata.cern.ch/record/700) of CERN Open Data (T. McCauley, 2014, CC0 1.0). [data/dimuons-v1](data/dimuons-v1/README.md) describes how the twelve were chosen and how to make the file again. The small drawing shows only the directions of the muons. The file holds no hits, so none are drawn in the model.
+
 ## Accuracy
 
 The dimensions come from the CMS Collaboration's own Run 3 geometry files. Only the dimensions were used. No code or files were copied.
@@ -43,4 +49,4 @@ To change a dimension, edit the matching file in `js/detector/`. Values that sev
 
 ## License
 
-[MIT](../LICENSE). Three.js is loaded separately under its own MIT license.
+[MIT](../LICENSE). Three.js is loaded separately under its own MIT license. The events in `data/` are CC0 1.0.

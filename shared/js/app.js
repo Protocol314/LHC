@@ -24,7 +24,7 @@ export async function start(config, texts) {
     say($('loadmsg'), 'ui.shaders'); await new Promise(r => setTimeout(r));
     for (const s of Object.values(SYS)) s.clip0 = s.clip;
     const pose = site.views[0][1];
-    buildTree(); buildCut(); buildViews(); buildOverlay(); setupLessons(); select(null); updateCut(); applyAll(); resize();
+    buildTree(); buildCut(); buildViews(); buildOverlay(); setupLessons(); site.events?.setup(); select(null); updateCut(); applyAll(); resize();
     standAt(pose); setupShare(); openHash(); await prepare(); draw(); $('load').remove(); requestAnimationFrame(loop);
     window[site.id] = { THREE, SYS, cut, setCut, flyTo, camera, controls, renderer, draw, select, state, resolution };
     prepareUncut();

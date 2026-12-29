@@ -14,5 +14,5 @@ export function shareBox(address) {
 }
 let line = null;
 export function notice(key) {
-  line?.remove(); line = el('div', { id: 'notice' }, say(el('p', { role: 'alert' }), key), say(el('button', { type: 'button', className: 'btn', onclick: () => { line.remove(); line = null; } }), 'ui.close')); document.body.append(line);
+  line?.remove(); line = null; if (key) line = el('div', { id: 'notice' }, say(el('p', { role: 'alert' }), key), say(el('button', { type: 'button', className: 'btn', onclick: () => { line.remove(); line = null; } }), 'ui.close')); if (line) document.body.append(line);
 }

@@ -4,6 +4,7 @@
 //   walk                                floor, walkways and obstacles for eye-level mode
 //   proof                               optional, rows of the specifications with their records in evidence.js
 //   lessons                             optional, signals by particle, see lessons/model.js
+//   events                              optional, real events: { ids, setup(), open(id), current() }, see CMS/js/events/index.js
 //   oneSided                            optional, true when the two ends differ, so labels do not follow the camera to the other end
 //   frame(camera, walking)              optional, shows or hides parts before each frame
 export const site = {};

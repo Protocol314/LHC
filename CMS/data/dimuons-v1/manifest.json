@@ -1,0 +1,152 @@
+{
+ "sample": "dimuons-v1",
+ "source": {
+  "record": 700,
+  "title": "Dimuon event information derived from the Run2010B public Mu dataset",
+  "url": "https://opendata.cern.ch/record/700",
+  "doi": "10.7483/OPENDATA.CMS.CB8H.MFFA",
+  "authors": [
+   "McCauley, Thomas"
+  ],
+  "recorded": "2010",
+  "published": "2014",
+  "licence": "CC0-1.0",
+  "retrieved": "2026-12-30",
+  "file": {
+   "name": "MuRun2010B.csv",
+   "url": "https://opendata.cern.ch/record/700/files/MuRun2010B.csv",
+   "bytes": 15164517,
+   "adler32": "19050705",
+   "sha256": "47d09d16c01db9a45ce349c9730f032fdd22bf27980ecf524e7fb1fd84572cdb",
+   "rows": 100000
+  }
+ },
+ "columns": [
+  "Run",
+  "Event",
+  "Type1",
+  "E1",
+  "px1",
+  "py1",
+  "pz1",
+  "pt1",
+  "eta1",
+  "phi1",
+  "Q1",
+  "Type2",
+  "E2",
+  "px2",
+  "py2",
+  "pz2",
+  "pt2",
+  "eta2",
+  "phi2",
+  "Q2",
+  "M"
+ ],
+ "converter": {
+  "file": "tools/cms/prepare_dimuons.py",
+  "version": "1"
+ },
+ "sourceRow": "1 is the first row below the header",
+ "rule": {
+  "text": "The first usable events of each range of the published mass M, in the order of the file",
+  "each": 4,
+  "rangesGeV": [
+   {
+    "from": "2",
+    "to": "5",
+    "upperEndIncluded": false
+   },
+   {
+    "from": "8",
+    "to": "12",
+    "upperEndIncluded": false
+   },
+   {
+    "from": "60",
+    "to": "110",
+    "upperEndIncluded": true
+   }
+  ]
+ },
+ "counts": {
+  "rows": 100000,
+  "usable": 99767,
+  "excluded": 233,
+  "reasons": {
+   "M does not fit the components": 233
+  },
+  "chosen": 12
+ },
+ "excludedRows": {
+  "M does not fit the components": "147 319 868 1076 1201 2070 2328 3088 3611 4242 4936 5273 5734 6098 6145 6271 7304 8822 9536 10530 11033 11098 11488 12624 13264 13634 13651 13756 14404 14508 15930 16044 16315 16353 16438 16821 16866 17634 17894 19033 19241 19592 19682 20093 20967 21044 22162 22284 22421 22677 23312 23601 23897 24126 24856 24923 25970 26129 26160 27334 27653 27828 28140 28622 28893 29397 29730 29843 29886 30433 30610 30817 31733 31835 32365 32406 32524 32639 33203 33583 33927 36394 36826 37570 37648 37944 38108 38394 38533 39060 39903 39933 39989 40455 40651 40708 40920 41890 42031 42063 42194 42672 42679 42756 43056 43606 43930 44677 45077 45241 45348 45677 45710 46080 47026 47041 48731 48771 48897 48915 50618 50626 51578 51674 51924 52420 52844 52854 53669 55099 55406 56171 56722 57258 57543 57706 57877 58302 58426 59483 59768 60041 60527 60652 61066 63681 63806 63840 64015 64197 64428 64689 64904 65764 66210 66529 67129 67621 68292 68477 68576 69086 69474 70092 71666 71826 74379 74403 74849 74906 75193 75551 75908 76744 77118 77436 77955 78031 78039 78133 78152 78544 78645 79505 79859 80366 80995 81514 81613 81952 82445 82557 82772 83422 83739 84095 84288 84802 86009 86519 86588 86659 87051 87836 87955 88271 89099 89101 89632 89838 90049 90792 92327 92406 92682 93791 93908 94240 95148 95221 95325 95844 95937 96208 97120 97279 97370 97752 97775 98569 99039 99307 99607"
+ },
+ "check": [
+  {
+   "id": "cms700-146436-90830792",
+   "massFromComponentsGeV": "2.732339092363",
+   "differenceGeV": "0.000289092363"
+  },
+  {
+   "id": "cms700-146436-90862225",
+   "massFromComponentsGeV": "3.102325078937",
+   "differenceGeV": "-0.000234921063"
+  },
+  {
+   "id": "cms700-146436-90692451",
+   "massFromComponentsGeV": "2.301203400675",
+   "differenceGeV": "0.000163400675"
+  },
+  {
+   "id": "cms700-146436-90749620",
+   "massFromComponentsGeV": "4.148004862461",
+   "differenceGeV": "-0.000275137539"
+  },
+  {
+   "id": "cms700-146436-90644850",
+   "massFromComponentsGeV": "9.411457454364",
+   "differenceGeV": "-0.000032545636"
+  },
+  {
+   "id": "cms700-146436-90686690",
+   "massFromComponentsGeV": "8.677264162972",
+   "differenceGeV": "-0.000005837028"
+  },
+  {
+   "id": "cms700-146436-90725500",
+   "massFromComponentsGeV": "8.387112288318",
+   "differenceGeV": "0.000062288318"
+  },
+  {
+   "id": "cms700-146436-90733245",
+   "massFromComponentsGeV": "8.478128294448",
+   "differenceGeV": "-0.000001705552"
+  },
+  {
+   "id": "cms700-146436-91602896",
+   "massFromComponentsGeV": "85.533374004479",
+   "differenceGeV": "-0.000025995521"
+  },
+  {
+   "id": "cms700-146436-92391568",
+   "massFromComponentsGeV": "62.270108426326",
+   "differenceGeV": "0.000008426326"
+  },
+  {
+   "id": "cms700-146436-92390210",
+   "massFromComponentsGeV": "71.391397981986",
+   "differenceGeV": "-0.000002018014"
+  },
+  {
+   "id": "cms700-146436-92629842",
+   "massFromComponentsGeV": "66.595712897723",
+   "differenceGeV": "0.000012897723"
+  }
+ ],
+ "output": {
+  "file": "events.json",
+  "bytes": 7104,
+  "sha256": "d90ad89f11cd1e09af1a71a04831672bd57b9d5e8f7687d856db6144c2ff267d"
+ }
+}

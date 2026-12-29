@@ -88,6 +88,14 @@ dt{color:var(--muted);white-space:nowrap} dd{margin:0;text-align:right;font-vari
 .compare table{border-collapse:collapse;width:100%;margin-top:8px;font-size:14px} .compare th,.compare td{border-top:1px solid var(--line);padding:6px 0;text-align:left;vertical-align:top} .compare th{padding-right:10px;font-weight:400}
 #demo.sheet{position:fixed;left:12px;right:12px;bottom:calc(20px + var(--dock,52px));max-width:560px;max-height:42%;margin:0 auto;padding:12px var(--pad);overflow:auto;background:var(--panel);border:1px solid var(--line)}
 body.bare #demo.sheet,.panel.open~#demo.sheet{display:none}
+/* Real events, see CMS/js/events */
+#events [hidden]{display:none} #events p{margin:8px 0 0;font-size:14px} #events p.sub{color:var(--muted)} #events h3{font-size:14px;font-weight:600;margin:16px 0 0} #events label{display:block;margin:12px 0 4px;font-size:14px}
+#events>.btn,#events select{width:100%;margin-top:8px} #events select{margin-top:0;background:var(--raise);color:var(--text);border:1px solid var(--line);padding:6px 8px;font:inherit;font-size:14px}
+#events .head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px} #events .head .btn{flex:none;padding:4px 8px} #events div>.btn{margin-top:8px} #events .acts .btn{margin:0}
+#event svg{display:block;width:100%;max-width:360px;margin:8px auto 0} #event .floor{fill:none;stroke:var(--line)} #event .axis{stroke:var(--muted)} #event svg text{font-size:12px;fill:var(--text)} #event svg .name{fill:var(--muted)}
+#event .way{stroke:var(--text);stroke-width:2.5} #event .tip{fill:var(--text)} #event .m1 .way{stroke:var(--accent)} #event .m1 .tip,#event svg text.m1{fill:var(--accent)} #event .m2 .way{stroke-dasharray:6 3} #event .shadow{stroke:var(--muted);stroke-dasharray:2 3;opacity:.7}
+#event .wide{overflow-x:auto;margin-top:8px} #event table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums} #event caption{text-align:left;color:var(--muted);padding-bottom:4px} #event th,#event td{border-top:1px solid var(--line);padding:4px 0 4px 8px;text-align:right;font-weight:400;white-space:nowrap} #event tr>:first-child{text-align:left;padding-left:0} #event thead th{font-weight:600} #event th.m1{color:var(--accent)}
+#event .mass dt{white-space:normal;color:var(--text)} #event .mass dd{white-space:nowrap} @media (max-width:1000px){#events{scroll-margin-top:64px} #events select{min-height:44px}} #event .kind{color:var(--muted);font-size:12px} #event .sums{margin:4px 0 0;padding-left:20px;font-size:14px;font-variant-numeric:tabular-nums}
 #dock{position:fixed;left:0;right:0;bottom:12px;width:fit-content;margin:0 auto;padding:8px;background:var(--panel);border:1px solid var(--line);max-width:calc(100% - 2*var(--side) - 56px)}
 #modes{display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:center;align-items:center;margin-bottom:4px}
 #modes .seg{flex:none} #modes .seg button{padding:6px 10px}

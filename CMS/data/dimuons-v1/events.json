@@ -1,0 +1,426 @@
+{
+ "sample": "dimuons-v1",
+ "record": 700,
+ "events": [
+  {
+   "id": "cms700-146436-90830792",
+   "sourceRow": 1,
+   "run": "146436",
+   "event": "90830792",
+   "muons": [
+    {
+     "type": "G",
+     "charge": 1,
+     "energyGeV": 19.1712,
+     "pGeVc": [
+      3.81713,
+      9.04323,
+      -16.4673
+     ],
+     "ptGeVc": 9.81583,
+     "eta": -1.28942,
+     "phiRad": 1.17139
+    },
+    {
+     "type": "T",
+     "charge": 1,
+     "energyGeV": 5.43984,
+     "pGeVc": [
+      -0.362592,
+      2.62699,
+      -4.74849
+     ],
+     "ptGeVc": 2.65189,
+     "eta": -1.34587,
+     "phiRad": 1.70796
+    }
+   ],
+   "massPublishedGeV": 2.73205
+  },
+  {
+   "id": "cms700-146436-90862225",
+   "sourceRow": 2,
+   "run": "146436",
+   "event": "90862225",
+   "muons": [
+    {
+     "type": "G",
+     "charge": -1,
+     "energyGeV": 12.9435,
+     "pGeVc": [
+      5.12579,
+      -3.98369,
+      -11.1973
+     ],
+     "ptGeVc": 6.4918,
+     "eta": -1.31335,
+     "phiRad": -0.660674
+    },
+    {
+     "type": "G",
+     "charge": 1,
+     "energyGeV": 11.8636,
+     "pGeVc": [
+      4.78984,
+      -6.26222,
+      -8.86434
+     ],
+     "ptGeVc": 7.88403,
+     "eta": -0.966622,
+     "phiRad": -0.917841
+    }
+   ],
+   "massPublishedGeV": 3.10256
+  },
+  {
+   "id": "cms700-146436-90692451",
+   "sourceRow": 6,
+   "run": "146436",
+   "event": "90692451",
+   "muons": [
+    {
+     "type": "G",
+     "charge": 1,
+     "energyGeV": 11.3415,
+     "pGeVc": [
+      0.816445,
+      4.98596,
+      10.1534
+     ],
+     "ptGeVc": 5.05236,
+     "eta": 1.44794,
+     "phiRad": 1.40849
+    },
+    {
+     "type": "G",
+     "charge": -1,
+     "energyGeV": 7.86621,
+     "pGeVc": [
+      0.602823,
+      5.05381,
+      5.99681
+     ],
+     "ptGeVc": 5.08964,
+     "eta": 1.00197,
+     "phiRad": 1.45208
+    }
+   ],
+   "massPublishedGeV": 2.30104
+  },
+  {
+   "id": "cms700-146436-90749620",
+   "sourceRow": 8,
+   "run": "146436",
+   "event": "90749620",
+   "muons": [
+    {
+     "type": "G",
+     "charge": -1,
+     "energyGeV": 15.8762,
+     "pGeVc": [
+      1.5928,
+      3.01336,
+      15.5057
+     ],
+     "ptGeVc": 3.40842,
+     "eta": 2.21997,
+     "phiRad": 1.08455
+    },
+    {
+     "type": "G",
+     "charge": 1,
+     "energyGeV": 7.74866,
+     "pGeVc": [
+      -1.91338,
+      2.42923,
+      7.10411
+     ],
+     "ptGeVc": 3.09228,
+     "eta": 1.56923,
+     "phiRad": 2.23796
+    }
+   ],
+   "massPublishedGeV": 4.14828
+  },
+  {
+   "id": "cms700-146436-90644850",
+   "sourceRow": 3,
+   "run": "146436",
+   "event": "90644850",
+   "muons": [
+    {
+     "type": "G",
+     "charge": 1,
+     "energyGeV": 12.3999,
+     "pGeVc": [
+      -0.849742,
+      9.4011,
+      8.04015
+     ],
+     "ptGeVc": 9.43943,
+     "eta": 0.77258,
+     "phiRad": 1.66094
+    },
+    {
+     "type": "G",
+     "charge": -1,
+     "energyGeV": 8.55532,
+     "pGeVc": [
+      -4.85155,
+      6.97696,
+      -0.983229
+     ],
+     "ptGeVc": 8.49797,
+     "eta": -0.115445,
+     "phiRad": 2.17841
+    }
+   ],
+   "massPublishedGeV": 9.41149
+  },
+  {
+   "id": "cms700-146436-90686690",
+   "sourceRow": 5,
+   "run": "146436",
+   "event": "90686690",
+   "muons": [
+    {
+     "type": "G",
+     "charge": 1,
+     "energyGeV": 7.95664,
+     "pGeVc": [
+      7.097,
+      -1.31646,
+      3.34613
+     ],
+     "ptGeVc": 7.21806,
+     "eta": 0.448399,
+     "phiRad": -0.183411
+    },
+    {
+     "type": "T",
+     "charge": -1,
+     "energyGeV": 5.44467,
+     "pGeVc": [
+      -1.34176,
+      1.38647,
+      5.09025
+     ],
+     "ptGeVc": 1.92941,
+     "eta": 1.69738,
+     "phiRad": 2.33981
+    }
+   ],
+   "massPublishedGeV": 8.67727
+  },
+  {
+   "id": "cms700-146436-90725500",
+   "sourceRow": 7,
+   "run": "146436",
+   "event": "90725500",
+   "muons": [
+    {
+     "type": "G",
+     "charge": -1,
+     "energyGeV": 18.1293,
+     "pGeVc": [
+      9.77963,
+      7.17648,
+      13.4728
+     ],
+     "ptGeVc": 12.1303,
+     "eta": 0.957512,
+     "phiRad": 0.633065
+    },
+    {
+     "type": "T",
+     "charge": 1,
+     "energyGeV": 4.48788,
+     "pGeVc": [
+      -1.39991,
+      0.374027,
+      4.24621
+     ],
+     "ptGeVc": 1.44902,
+     "eta": 1.79621,
+     "phiRad": 2.88051
+    }
+   ],
+   "massPublishedGeV": 8.38705
+  },
+  {
+   "id": "cms700-146436-90733245",
+   "sourceRow": 12,
+   "run": "146436",
+   "event": "90733245",
+   "muons": [
+    {
+     "type": "G",
+     "charge": 1,
+     "energyGeV": 5.94088,
+     "pGeVc": [
+      1.89526,
+      0.200522,
+      5.6259
+     ],
+     "ptGeVc": 1.90584,
+     "eta": 1.80313,
+     "phiRad": 0.105409
+    },
+    {
+     "type": "T",
+     "charge": 1,
+     "energyGeV": 5.51003,
+     "pGeVc": [
+      -4.81074,
+      -2.4305,
+      1.13959
+     ],
+     "ptGeVc": 5.38986,
+     "eta": 0.209888,
+     "phiRad": -2.67378
+    }
+   ],
+   "massPublishedGeV": 8.47813
+  },
+  {
+   "id": "cms700-146436-91602896",
+   "sourceRow": 39,
+   "run": "146436",
+   "event": "91602896",
+   "muons": [
+    {
+     "type": "G",
+     "charge": 1,
+     "energyGeV": 42.2877,
+     "pGeVc": [
+      17.6286,
+      37.9225,
+      6.27366
+     ],
+     "ptGeVc": 41.8196,
+     "eta": 0.14946,
+     "phiRad": 1.13565
+    },
+    {
+     "type": "G",
+     "charge": -1,
+     "energyGeV": 43.2511,
+     "pGeVc": [
+      -18.0261,
+      -38.7869,
+      -6.42546
+     ],
+     "ptGeVc": 42.771,
+     "eta": -0.14967,
+     "phiRad": -2.00585
+    }
+   ],
+   "massPublishedGeV": 85.5334
+  },
+  {
+   "id": "cms700-146436-92391568",
+   "sourceRow": 85,
+   "run": "146436",
+   "event": "92391568",
+   "muons": [
+    {
+     "type": "G",
+     "charge": 1,
+     "energyGeV": 31.2122,
+     "pGeVc": [
+      -24.6531,
+      -16.7206,
+      9.31861
+     ],
+     "ptGeVc": 29.7885,
+     "eta": 0.307936,
+     "phiRad": -2.54562
+    },
+    {
+     "type": "G",
+     "charge": -1,
+     "energyGeV": 31.0581,
+     "pGeVc": [
+      24.5334,
+      16.6307,
+      -9.28055
+     ],
+     "ptGeVc": 29.6389,
+     "eta": -0.308217,
+     "phiRad": 0.595724
+    }
+   ],
+   "massPublishedGeV": 62.2701
+  },
+  {
+   "id": "cms700-146436-92390210",
+   "sourceRow": 90,
+   "run": "146436",
+   "event": "92390210",
+   "muons": [
+    {
+     "type": "G",
+     "charge": 1,
+     "energyGeV": 35.8456,
+     "pGeVc": [
+      -34.7452,
+      -5.69783,
+      6.72308
+     ],
+     "ptGeVc": 35.2093,
+     "eta": 0.189804,
+     "phiRad": -2.97905
+    },
+    {
+     "type": "T",
+     "charge": -1,
+     "energyGeV": 35.555,
+     "pGeVc": [
+      34.2443,
+      5.60492,
+      -7.74994
+     ],
+     "ptGeVc": 34.7,
+     "eta": -0.221525,
+     "phiRad": 0.162236
+    }
+   ],
+   "massPublishedGeV": 71.3914
+  },
+  {
+   "id": "cms700-146436-92629842",
+   "sourceRow": 102,
+   "run": "146436",
+   "event": "92629842",
+   "muons": [
+    {
+     "type": "G",
+     "charge": -1,
+     "energyGeV": 33.5639,
+     "pGeVc": [
+      -6.23909,
+      -29.7117,
+      -14.3111
+     ],
+     "ptGeVc": 30.3597,
+     "eta": -0.455472,
+     "phiRad": -1.77778
+    },
+    {
+     "type": "G",
+     "charge": 1,
+     "energyGeV": 33.034,
+     "pGeVc": [
+      6.14688,
+      29.1973,
+      14.1762
+     ],
+     "ptGeVc": 29.8373,
+     "eta": 0.458846,
+     "phiRad": 1.3633
+    }
+   ],
+   "massPublishedGeV": 66.5957
+  }
+ ]
+}

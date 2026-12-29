@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url)), VERSION = '0.170.0', CDN = `https://cdn.jsdelivr.net/npm/three@${VERSION}/`, VENDOR = 'vendor/three/', MARK = 'manifest.json';
 export const DETECTORS = ['ATLAS', 'CMS', 'ALICE', 'LHCb'], PAGES = ['index.html', ...DETECTORS.map(d => `${d}/index.html`)];
-const COPY = ['index.html', 'favicon.svg', 'LICENSE', 'css', 'js', 'shared', 'text', ...DETECTORS.flatMap(d => [`${d}/index.html`, `${d}/js`, `${d}/assets`])];
+const COPY = ['index.html', 'favicon.svg', 'LICENSE', 'css', 'js', 'shared', 'text', ...DETECTORS.flatMap(d => [`${d}/index.html`, `${d}/js`, `${d}/assets`]), 'CMS/data/dimuons-v1/events.json', 'CMS/data/dimuons-v1/manifest.json'];
 /* The licence is not loaded by the pages, so its hash stands here */
 const LICENCE = { file: 'LICENSE', hash: 'sha384-d/5eMf7VkNLIRIO17qKcFHDhUwA3MQdLazNPHOaru4g5EY3f7OKtLvVHCY90jcYo' };
 const sri = data => `sha384-${createHash('sha384').update(data).digest('base64')}`, sha = data => createHash('sha256').update(data).digest('hex');
@@ -25,7 +25,9 @@ export function check(dir) {
     for (const [tag] of html.matchAll(/<(?:link|script|img|source|iframe)\b[^>]*>/g)) { if (/rel="canonical"/.test(tag)) continue; const url = /\b(?:href|src)="([^"]*)"/.exec(tag)?.[1]; if (url && (/^(?:[a-z]+:)?\/\//.test(url) || !has(local(page, url)))) bad.push(`${page}: ${url}`); const hash = /integrity="([^"]*)"/.exec(tag)?.[1]; if (hash && sri(readFileSync(join(dir, local(page, url)))) !== hash) bad.push(`${page}: hash of ${url}`); }
     for (const [url, hash] of Object.entries(map.integrity)) if (!has(local(page, url)) || sri(readFileSync(join(dir, local(page, url)))) !== hash) bad.push(`${page}: ${url} in the import map`);
     const seen = new Set(), visit = file => { if (seen.has(file)) return; seen.add(file); if (!has(file)) { bad.push(`${page}: ${file} is missing`); return; } const code = readFileSync(join(dir, file), 'utf8');
-      if (!file.startsWith(VENDOR) && /\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|EventSource|importScripts/.test(code)) bad.push(`${file}: a request of its own`);
+      /* Data next to the code: const FILE = new URL('../x.json', import.meta.url), then fetch(FILE) */
+      const data = new Map([...code.matchAll(/(\w+) = new URL\('(\.[^'\n]+)', import\.meta\.url\)/g)].map(m => [m[1], local(file, m[2])])); for (const f of data.values()) if (!has(f)) bad.push(`${page}: ${f} is missing`);
+      if (!file.startsWith(VENDOR) && /\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|EventSource|importScripts/.test(code.replace(/\bfetch\((\w+), /g, (all, name) => data.has(name) ? '' : all))) bad.push(`${file}: a request of its own`);
       for (const to of importsOf(code)) if (/^\.\.?\//.test(to)) visit(local(file, to)); else { const url = three(to); if (!url || /:\/\//.test(url)) bad.push(`${file}: ${to}`); else visit(local(page, url)); } };
     visit(local(page, 'js/main.js'));
   }
