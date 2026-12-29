@@ -52,14 +52,14 @@ groups.alice = make('alice', POINT(2), [-8, 18, 10.4], -8.6, [22.5, 112.5], ({ a
 });
 PARTS.alice = [['L3 magnet',-7.2,3.2,2],['Time projection chamber',1.8,1.7,1.5],['Time of flight',-1.2,3.8,3.7],['Dipole magnet',0,4.5,9.9],['Muon chambers',0,3.3,17.1]];
 
-groups.cms = make('cms', POINT(5), [-11, 11, 9.2], -8.4, [15, 105], ({ add, tube, shell }) => {
+groups.cms = make('cms', POINT(5), [-11, 11, 9.2], -8.8, [15, 105], ({ add, tube, shell }) => {
   add(tube(.04,1.15,-2.8,2.8), 0x5b93c9); add(tube(1.29,1.75,-3,3), 0x9fc6b8); both(d => add(tube(.35,1.7,3.15*d,3.7*d), 0x9fc6b8));
   add(tube(1.8,2.9,-4.3,4.3), 0xc79a4a); both(d => add(tube(.4,2.6,3.9*d,5.6*d), 0xb98a3c)); add(tube(2.98,3.6,-6.25,6.25), 0xc3c8cb, .7, .35);
   const iron = S(), ch = S(); for (let w = -2; w <= 2; w++) { const z0 = w*2.68-1.27, z1 = w*2.68+1.27;
-    for (const [a, b] of [[4.65,4.95],[5.3,5.95],[6.35,7]]) iron.add(shell(12,0,a,b,z0,z1), new THREE.Matrix4()); for (const [a, b] of [[4.1,4.5],[5,5.25],[6,6.3],[7.05,7.4]]) ch.add(shell(12,0,a,b,z0+.1,z1-.1), new THREE.Matrix4()); }
+    for (const [a, b] of [[4.62,4.9],[5.35,5.97],[6.38,7]]) iron.add(shell(12,0,a,b,z0,z1), new THREE.Matrix4()); for (const [a, b] of [[4.14,4.49],[5,5.3],[6.02,6.34],[7.04,7.37]]) ch.add(shell(12,0,a,b,z0+.1,z1-.1), new THREE.Matrix4()); }
   add(iron, 0xb0392e); add(ch, 0xb9bec2, .5, .45);
-  both(d => { for (const [a, b] of [[7,7.6],[8.35,8.95],[9.75,10]]) add(shell(12,0,1.1,7,a*d,b*d), 0xb0392e); for (const z of [6.85,7.85,9.2,10.2]) add(tube(1.2,6.9,(z-.1)*d,(z+.1)*d), 0xb9bec2, .5, .45); });
-  add(S().box(-6,-3.5,-8.4,-6.6,-6.4,6.4).box(3.5,6,-8.4,-6.6,-6.4,6.4), 0x868c90);
+  both(d => { for (const [a, b] of [[7.27,7.86],[8.52,9.12],[9.78,10.01]]) add(shell(12,0,1.1,7,a*d,b*d), 0xb0392e); for (const z of [7,8.27,9.37,10.27]) add(tube(1.2,6.9,(z-.1)*d,(z+.1)*d), 0xb9bec2, .5, .45); });
+  add(S().box(-5,-2.7,-8.8,-6.3,-6.6,6.6).box(2.7,5,-8.8,-6.3,-6.6,6.6), 0x868c90);
 });
 PARTS.cms = [['Tracker',-.2,.75,-1.5],['Calorimeters',2.3,.62,2.5],['Solenoid',-.85,3.2,5],['Iron yoke',-1.8,6.7,2.5],['Muon chambers',-1.4,5.15,-3]];
 
