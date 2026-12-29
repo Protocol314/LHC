@@ -24,7 +24,7 @@ export function buildTree() {
   }
 }
 function syncTree() {
-  for (const s of Object.values(SYS)) { const [r, c] = rowUI[s.id]; c.checked = s.on; r.classList.toggle('off', !s.on); r.classList.toggle('on', state.selected === s.id); }
+  for (const s of Object.values(SYS)) { const [r, c] = rowUI[s.id]; c.checked = s.on; r.classList.toggle('off', !s.on); r.classList.toggle('clear', s.on && !s.opacity); r.title = s.on && !s.opacity ? 'Switched on, but its opacity is 0%' : ''; r.classList.toggle('on', state.selected === s.id); }
   for (const [cb, list] of Object.values(grpUI)) { const n = list.filter(s => s.on).length; cb.checked = n === list.length; cb.indeterminate = n > 0 && n < list.length; }
 }
 const slider = (label, lo, hi, step, val, fmt, on) => {
@@ -48,13 +48,12 @@ export function select(id, pulse = true) {
     : 'Click the model or a name in the list to see its specifications and opacity. Double-click the model to orbit around that point.' })); syncTree(); return; }
   const dl = el('dl'); s.spec.forEach(([k, v]) => dl.append(el('dt', { textContent: k }), el('dd', { textContent: v })));
   box.append(el('h2', { textContent: s.name }), el('p', { textContent: s.text }), dl,
-    slider('Opacity', 0, 100, 1, Math.round(s.opacity*100), v => `${v}%`, v => { s.opacity = v/100; applySys(s); }));
+    slider('Opacity', 0, 100, 1, Math.round(s.opacity*100), v => `${v}%`, v => { s.opacity = v/100; applySys(s); syncTree(); }));
   if (!s.fixed) { const c = el('input', { type: 'checkbox', checked: !s.clip }); c.onchange = () => { s.clip = !c.checked; applySys(s); }; box.append(el('label', { className: 'chk' }, c, 'Keep this part uncut')); }
-  const iso = el('button', { type: 'button', className: 'btn', textContent: 'Show only this' }), go = el('button', { type: 'button', className: 'btn', textContent: 'Zoom to part' });
-  const alone = () => Object.values(SYS).every(t => t.on === (t === s || t.id === 'cavern'));
-  iso.textContent = alone() ? 'Show all' : 'Show only this';
-  iso.onclick = () => { const all = alone(); Object.values(SYS).forEach(t => { t.on = all || t === s || t.id === 'cavern'; applySys(t); }); iso.textContent = all ? 'Show only this' : 'Show all'; syncTree(); };
-  go.onclick = () => showPart(s); box.append(el('div', { className: 'acts' }, go, iso));
+  const only = el('button', { type: 'button', className: 'btn', textContent: 'Show only this' }), all = el('button', { type: 'button', className: 'btn', textContent: 'Show all' }), go = el('button', { type: 'button', className: 'btn', textContent: 'Zoom to part' });
+  const show = test => { Object.values(SYS).forEach(t => { t.on = test(t); applySys(t); }); syncTree(); };
+  only.onclick = () => show(t => t === s || t.id === 'cavern'); all.onclick = () => show(() => true);
+  go.onclick = () => showPart(s); box.append(el('div', { className: 'acts' }, go, only, all));
   if (pulse) { s.pulse.value = .5; wake(60); }
   syncTree();
 }

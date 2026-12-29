@@ -8,8 +8,10 @@ import { ringLine, circleLine } from './machine.js';
 import { tunnel, stepTunnel, prepareTunnel, SPOT } from './tunnel.js';
 import { stepStraights } from './straights.js';
 import { setLineSize } from './lines.js';
-import { STAGES, MODES, BUNCHES, cycle, machine, goTo, setMode, hits, stepBeams, setReach } from './beams.js';
-import { STEPS, PER_SHOT, relay, readings } from './relay.js';
+import { STAGES, MODES, cycle, goTo, setMode, seek as seekTo, getSnapshot, hits, stepBeams, setReach } from './beams.js';
+import { STEPS } from './relay.js';
+import { sampleChain, PER_SHOT, TOP } from './physics/chain.js';
+import { sampleFill, PROFILE, E1, EVENTS } from './physics/fill.js';
 import { groups, PARTS, stepTracks } from './previews.js';
 import { injectors, PATHS } from './injectors.js';
 import { stepWorks } from './works.js';
@@ -176,44 +178,60 @@ function placeLabels(mpp, near, inside) {
 for (const L of labels) if (L.lead) L.line.style.display = L.dot.style.display = 'none';
 
 /* ---------- simulated fill ---------- */
-/* Two simulations share the panel: a fill of the LHC, and one shot through the injectors */
-const RUNS = { fill: ['LHC fill', STAGES, [['max 6.8 TeV', (i, t) => machine(i, t).energy/6800], ['max 2,460', (i, t) => machine(i, t).bunches/BUNCHES]]],
-  chain: ['Injector chain', STEPS, [['log, 450 GeV', (i, t) => Math.log(relay(i, t).kinetic/4.5e-5)/Math.log(1e7)], ['max 144', (i, t) => relay(i, t).bunches/PER_SHOT]]] };
+/* Two simulations share the panel: a fill of the LHC with the total energy E, and one shot through the injectors with the kinetic energy T.
+   A curve is a list of [step, how far through it, height 0..1]. null breaks the line where a value does not exist */
+const even = n => Array.from({ length: n+1 }, (_, j) => j/n), sampled = (value, n = 40) => STAGES.flatMap((_, i) => even(n).map(t => [i, t, value(i, t)]));
+const filling = b => [...Array.from({ length: EVENTS }, (_, k) => (k+1)/(EVENTS+1)).flatMap(t => [[0, t, sampleFill(0, t-1e-9)], [0, t, sampleFill(0, t)]]), [2, 1, sampleFill(2, 1)], ...even(80).map(t => [3, t, sampleFill(3, t)]), [4, 1, sampleFill(4, 1)]].map(([i, t, o]) => [i, t, o.bunchesByBeam[b]/PROFILE.bunches]);
+const counts = sampled((i, t) => (sampleChain(i, t).bunches ?? 0)/PER_SHOT, 200), RUNS = {
+  fill: ['LHC fill', STAGES, [['Energy E', 'max 6.8 TeV', [sampled((i, t) => { const E = sampleFill(i, t).totalGeV; return E === null ? null : E/E1; })]], ['Bunches', 'max 2,460', [[[0, 0, 0], ...filling(0)], [[0, 0, 0], ...filling(1)]]]]],
+  chain: ['Injector chain', STEPS, [['Energy T', 'log, 449 GeV', [sampled((i, t) => Math.log(sampleChain(i, t).kineticGeV/4.5e-5)/Math.log(TOP/4.5e-5))]], ['Bunches', 'max 144', [counts]]]] };
+const curve = points => points.reduce((d, [i, t, v], k) => v === null ? d : `${d}${k && points[k-1][2] !== null ? 'L' : 'M'}${((i+t)*100).toFixed(2)} ${(38-34*v).toFixed(1)}`, '');
 stack($('stagetext'), [...STAGES, ...STEPS].map(s => el('p', { textContent: s[4] })));
 const tabsOf = Object.entries(RUNS).map(([mode, [name]]) => { const b = el('button', { type: 'button', textContent: name, onclick: () => run(mode) }); $('modes').append(b); return [mode, b]; });
-function run(mode) {
-  setMode(mode); follow = mode === 'chain'; for (const [m, b] of tabsOf) b.setAttribute('aria-pressed', m === mode); const [, steps, curves] = RUNS[mode]; shownStage = '';
+let shownMode = '';
+/* Buttons and curves of the simulation that is played */
+function showMode(mode) {
+  shownMode = mode; shownStage = ''; for (const [m, b] of tabsOf) b.setAttribute('aria-pressed', m === mode); const [, steps, curves] = RUNS[mode];
   $('stages').replaceChildren(...steps.map(([name, time], i) => el('button', { type: 'button', onclick: () => { goTo(i); follow = mode === 'chain'; shownStage = ''; } }, name, el('small', { textContent: time }))));
-  curves.forEach(([top, value], k) => { draws[k][0].lastChild.textContent = top; draws[k][1].firstChild.setAttribute('d', 'M'+steps.flatMap((_, i) => Array.from({ length: 41 }, (_, j) => `${(i+j/40)*100} ${(38-34*value(i, min(j/40, .9999))).toFixed(1)}`)).join('L')); });
-  put('tN', mode === 'chain' ? 'Bunches' : 'Bunches per beam'); wake();
+  curves.forEach(([name, top, lines], k) => { const [label, g] = draws[k]; label.firstChild.textContent = name; label.lastChild.textContent = top; [...g.children].forEach((p, j) => p.setAttribute('d', lines[j] ? curve(lines[j]) : '')); g.classList.toggle('two', lines.length > 1); });
 }
+function run(mode) { setMode(mode); follow = mode === 'chain'; showMode(mode); wake(); }
+/** Stop at exactly this moment without moving the view: { mode: 'fill' | 'chain', stageIndex: 0..4, t: 0..1, shot: 0 | 1 } */
+export function seek(to) { follow = false; return seekTo(to); }
 /* What the view shows in each step of the injector chain */
 const WATCH = [['linac4', 'lt', 'booster'], ['booster', 'btp'], ['ps', 'btp'], ['sps', 'tt10'], ['sps']];
 function goAlong(i, shot) {
   const [p, t] = ringPose(HOME.ring, [...WATCH[i], ...(i === 4 ? [shot ? 'ti8' : 'ti2'] : [])].flatMap(id => PATHS[id]).map(q => V(q.x, q.y, q.z))); flyTo(p, t);
   selected = STEPS[i][3]; showInfo(); history.replaceState(null, '', location.pathname); document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-pressed', false));
 }
-const setPlay = on => { state.playing = on; $('play').textContent = on ? 'Pause' : 'Play'; wake(); };
+const setPlay = on => { state.playing = on; wake(); };
 $('play').onclick = () => setPlay(!state.playing);
 /* Energy and bunches over the whole fill. Every stage has the same width */
 const draws = ['Energy', 'Bunches'].map(name => {
-  const g = document.createElementNS(svg, 'svg'); g.setAttribute('viewBox', '0 0 500 40'); g.setAttribute('preserveAspectRatio', 'none'); g.append(document.createElementNS(svg, 'path')); return [el('span', {}, name, el('small')), g];
+  const g = document.createElementNS(svg, 'svg'); g.setAttribute('viewBox', '0 0 500 40'); g.setAttribute('preserveAspectRatio', 'none'); g.append(document.createElementNS(svg, 'path'), document.createElementNS(svg, 'path')); return [el('span', {}, name, el('small')), g];
 });
-const cursor = el('i'); $('plots').append(...draws.flat(), cursor);
-/* Beam status, with the names used on the real LHC status screen */
-const FLAGS = [['Global Beam Permit', m => m.stage < 3], ['Beam Presence', (m, b) => m.stage < 3 && m.n[b] > 0 || m.stage === 3 && m.bunches > 0], ['Moveable Devices Allowed In', m => m.stage === 2], ['Stable Beams', m => m.stage === 2]];
+const cursor = el('i'); $('plots').append(...draws.flat(), cursor, el('p', { className: 'axis', textContent: 'Width shows progress, not time' }));
+/* Beam status, with the names used on the real LHC status screen. there: is this beam in the ring? */
+const FLAGS = [['Global Beam Permit', i => i < 3], ['Beam Presence', (i, there) => there], ['Moveable Devices Allowed In', i => i === 2], ['Stable Beams', i => i === 2]];
 const flags = FLAGS.map(([name, test]) => { const cells = [0, 1].map(() => el('td', { textContent: 'false' })); $('flags').tBodies[0].append(el('tr', {}, el('th', { scope: 'row', textContent: name }), ...cells)); return { test, cells }; });
 const put = (id, text) => { const n = $(id); if (n.textContent !== text) n.textContent = text; };
+/* Three digits after the point, or none if they are all zero */
+const digits = v => num(v, Math.abs(v-Math.round(v)) < 5e-4 ? 0 : 3), energyText = v => v < .01 ? `${num(v*1000, 2)} MeV` : v < 1 ? `${num(v*1000)} MeV` : v < 1000 ? `${digits(v)} GeV` : `${num(v/1000, 3)} TeV`;
+const WHERE = { linac4: 'Linac4', lt: 'Line to Booster', booster: 'Booster', btp: 'Line to PS', ps: 'PS', tt10: 'TT10', sps: 'SPS', ti2: 'TI 2', ti8: 'TI 8', lhc: 'LHC' };
 let shownStage = '';
 function readouts(mpp) {
-  const c = cycle, chained = c.mode === 'chain', now = `${c.mode} ${c.stage} ${c.shot}`;
-  if (shownStage !== now) { [...$('stages').children].forEach((b, i) => b.setAttribute('aria-pressed', i === c.stage)); shownStage = now; showOnly($('stagetext'), c.stage+(chained ? STAGES.length : 0)); put('modename', MODES[chained ? 0 : c.stage]); if (chained && follow) goAlong(c.stage, c.shot); }
-  $('plots').style.setProperty('--at', ((c.stage+c.t)/STAGES.length).toFixed(4));
-  for (const { test, cells } of flags) cells.forEach((n, b) => { const on = `${chained ? test({ stage: 0, n: c.n }, b) : test(c, b)}`; if (n.textContent !== on) n.textContent = on; n.className = on; });
-  const energy = !c.energy ? 'No beam' : c.energy < .01 ? `${num(c.energy*1000, 2)} MeV` : c.energy < 1 ? `${num(c.energy*1000)} MeV` : c.energy < 1000 ? `${num(c.energy, c.energy < 10 ? 1 : 0)} GeV` : `${num(c.energy/1000, 2)} TeV`;
-  put('rE', energy); put('rE1', energy); put('rV', c.energy ? num(c.speed*100, 7) : 'No beam'); put('rT', chained ? c.turns ? num(c.turns) : 'No ring' : c.energy ? num(c.speed*299792458/26658.883) : 'No beam');
-  put('rN', c.bunches || !chained ? num(c.bunches) : 'Long pulse'); put('rB', c.field || !chained ? `${num(c.field, 2)} T` : 'No ring');
-  const slow = c.slow, r = 10**Math.floor(Math.log10(slow)-1); put('slow', `${num(Math.round(slow/r)*r)} times`); put('dot', c.slots > 1 ? `${num(c.slots)} bunch slots` : c.slots ? '1 bunch' : c.stage ? 'Part of a bunch' : 'Part of a pulse');
+  const c = cycle, o = c.now, chained = c.mode === 'chain', step = `${c.mode} ${c.stage} ${c.shot}`; if (shownMode !== c.mode) showMode(c.mode);
+  if (shownStage !== step) { [...$('stages').children].forEach((b, i) => b.setAttribute('aria-pressed', i === c.stage)); shownStage = step; showOnly($('stagetext'), c.stage+(chained ? STAGES.length : 0)); put('modename', MODES[chained ? 0 : c.stage]); if (chained && follow) goAlong(c.stage, c.shot); }
+  put('play', state.playing ? 'Pause' : 'Play'); $('plots').style.setProperty('--at', ((c.stage+c.t)/STAGES.length).toFixed(4));
+  const there = chained ? [0, 1].map(b => b === c.shot && o.enteredLhc > 0) : o.bunchesByBeam.map(n => n > 0);
+  for (const { test, cells } of flags) cells.forEach((n, b) => { const on = `${test(chained ? 0 : c.stage, there[b])}`; if (n.textContent !== on) n.textContent = on; n.className = on; });
+  /* The injectors are described by the kinetic energy T, the LHC by the total energy E. The other one is given below */
+  const T = o.kineticGeV === null ? 'No beam' : energyText(o.kineticGeV), E = o.totalGeV === null ? chained ? 'Not given for ions' : 'No beam' : energyText(o.totalGeV), [first, second] = chained ? [T, E] : [E, T], names = chained ? ['T', 'Kinetic energy T', 'Total energy E'] : ['E', 'Total energy E', 'Kinetic energy T'];
+  put('eN', names[0]); put('rE1', first); put('rE2', `${names[2]}: ${second}`); put('rEn', names[1]); put('rE', first); put('rFn', names[2]); put('rF', second);
+  put('rV', o.beta === null ? 'No beam' : (o.betaApproximate ? '≈ ' : '')+num(o.beta*100, 7)); put('rT', o.turnsHz === null ? chained ? 'Not in a ring' : 'No beam' : num(o.turnsHz)); put('rB', o.fieldT === null ? 'Not in a ring' : `${num(o.fieldT, 2)} T`);
+  put('tN', chained ? 'Bunches' : 'Bunches, B1 | B2'); put('rN', !chained ? o.bunchesByBeam.map(n => num(n)).join(' | ') : o.bunches === null ? 'Long pulse' : c.stage === 4 ? `${o.enteredLhc} of ${o.bunches} in LHC` : num(o.bunches));
+  put('where', WHERE[o.segmentId]); put('state', chained ? o.species === 'H-' ? 'H⁻ ions' : o.segmentId === 'lhc' ? o.arrival === 'complete' ? 'whole train' : 'first bunches' : `for beam ${c.shot+1}` : o.quantityContext === 'setpoint' ? 'empty, settings' : there[0] && there[1] ? 'both beams' : there[0] ? 'beam 1 only' : 'beam 2 only');
+  const slow = c.slow, r = 10**Math.floor(Math.log10(slow)-1); put('slow', `${num(Math.round(slow/r)*r)} times`); put('dot', c.fine ? `${num(c.fine)} or ${num(c.slots)} slots` : c.slots > 1 ? `${num(c.slots)} bunch slots` : c.slots ? '1 bunch' : 'Sketch, no count');
   let n = 10**Math.floor(Math.log10(mpp*120)); n *= mpp*120/n >= 5 ? 5 : mpp*120/n >= 2 ? 2 : 1; $('scale').firstElementChild.style.width = `${(n/mpp).toFixed(0)}px`; put('scaleText', n >= 1000 ? `${num(n/1000)} km` : n >= 1 ? `${num(n)} m` : `${num(n*100)} cm`);
   $('north').firstElementChild.setAttribute('transform', `rotate(${(controls.getAzimuthalAngle()*180/Math.PI).toFixed(1)})`);
 }
@@ -232,6 +250,8 @@ function closePanels(keep) { for (const t of tabs) if (t !== keep) { t.setAttrib
 for (const t of tabs) t.onclick = () => { closePanels(t); t.setAttribute('aria-expanded', $(t.dataset.p).classList.toggle('open')); };
 
 /* ---------- frame loop ---------- */
+/* Path position in the LHC closest to a place */
+const pathAt = (x, z) => ring.reduce((b, p) => hypot(p.x-x, p.z-z) < hypot(b.x-x, b.z-z) ? p : b).s;
 const ramp = (x, lo, hi) => { const t = min(1, max(0, (x-lo)/(hi-lo))); return t*t*(3-2*t); };
 let before = 0;
 export function loop(now) {
@@ -240,7 +260,7 @@ export function loop(now) {
   const t = controls.target; let mpp = metresPerPixel(); const high = t.y > HIGH, near = mpp < .25 && !high ? DETECTORS.find(id => { const p = groups[id].position; return hypot(p.x-t.x, p.z-t.z) < 40; }) : undefined;
   const far = ramp(mpp, .7, 1.4);
   const reach = camera.position.distanceTo(t); tunnel.visible = mpp < .9 && !(high && reach < 170); setLens(near ? FOV : FOV+22*(1-ramp(reach, 11, 32)));
-  stepStraights(t, reach); const inside = [stepTunnel(t, reach), stepChain(t, reach, mpp)].some(Boolean), close = mpp < .9 && !near && reach < 170; setReach(close, inside, close && high); const { clock, colliding } = stepBeams(dt, { close: reach < 40, inside }); ringLine.u.alpha.value = ramp(mpp, .12, .4); ringLine.visible = ringLine.u.alpha.value > 0;
+  stepStraights(t, reach); const inside = [stepTunnel(t, reach), stepChain(t, reach, mpp)].some(Boolean), close = mpp < .9 && !near && reach < 170; setReach(close, inside, close && high); const { clock, colliding } = stepBeams(dt, { close: reach < 40, inside, get at() { return pathAt(t.x, t.z); } }); ringLine.u.alpha.value = ramp(mpp, .12, .4); ringLine.visible = ringLine.u.alpha.value > 0;
   for (const id of DETECTORS) groups[id].visible = mpp < 1.4;
   stepWorks(t, mpp, !!near || !high && reach < 45); // a viewer in the tunnel would look at the back of the cavern walls
   stepIons(t, mpp); halls.visible = !near && mpp > .4 && mpp < 9;
@@ -258,5 +278,5 @@ const wanted = () => { const k = location.hash.slice(1); return [...VIEWS, ...PL
 addEventListener('hashchange', () => select(wanted()));
 run('fill'); size(); setPlay(state.playing); circleLine.visible = false;
 { const [p, t2] = pose(wanted()); camera.position.copy(p); controls.target.copy(t2); select(wanted(), false); }
-window.LHC = { THREE, scene, camera, controls, renderer, state, cycle, goTo, run, select, loop, metresPerPixel };
+window.LHC = { THREE, scene, camera, controls, renderer, state, cycle, goTo, run, seek, getSnapshot, select, loop, metresPerPixel };
 requestAnimationFrame(t => { before = t; loop(t); $('load').remove(); setTimeout(prepareTunnel, 300, ...chain); });

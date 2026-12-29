@@ -39,8 +39,8 @@ You need a browser with WebGL 2 and an internet connection, because Three.js 0.1
 
 - **True shape.** The ring is not a circle. It is built magnet by magnet from the published lattice: eight arcs joined by eight 528 m straight sections. **Compare with a perfect circle** in the right panel shows the difference.
 - **The injectors.** Linac4, the Booster, the PS and the SPS lie at their true places and heights, joined by the lines that carry the protons, including TI 2 and TI 8 down to the LHC. Pick one in the list on the left to stand in its tunnel, next to its magnets or cavities. The transfer lines are still drawn as lines.
-- **A fill of the machine.** Follow protons through injection, ramp, collisions, dump and ramp down, with their energy, speed and the dipole field. Select a stage to jump to it.
-- **From Linac4 to the LHC.** Choose **Injector chain** at the bottom and the view follows one shot of protons from machine to machine. Three bunches from the Booster become 36 in the PS, four such batches meet in the SPS, and 144 bunches leave for the LHC, first for beam 1, then for beam 2. Drag or zoom to look around on your own.
+- **A fill of the machine.** Follow protons through injection, ramp, collisions, dump and ramp down, with their energy, speed and the dipole field. The dots show which of the 3,564 places for bunches are taken. Cavities speed the protons up, dipoles bend their way, and quadrupoles keep the beam narrow. Select a stage to jump to it.
+- **From Linac4 to the LHC.** Choose **Injector chain** at the bottom and the view follows one shot of protons from machine to machine. Three bunches from the Booster become 36 in the PS, four such batches meet in the SPS, and 144 bunches leave for the LHC, first for beam 1, then for beam 2. The first step is run by hydrogen ions, which lose their electrons on the way into the Booster. Drag or zoom to look around on your own.
 - **Laid out like a control room screen.** The panels follow the public [LHC status display](https://op-webtools.web.cern.ch/vistar/?usr=LHC1): beam mode at the top, energy and bunches over the fill, comments, and a beam status table for both beams. All values are simulated.
 - **The tunnel at eye height.** **Tunnel** puts you beside the magnets: dipoles and quadrupoles, the bellows between them, the helium line with its valves and connections, cable trays, pipes, lamps and concrete. Everything sits where the published cross-section of the tunnel shows it, all the way round. Zoom out to see the tunnel cut open.
 - **The straight sections.** Select a point on the left to stand next to its equipment: injection magnets at Points 2 and 8, collimators at Points 3 and 7, accelerating cavities at Point 4, and the extraction magnets and dump blocks of Point 6. The two beam pipes move apart and together as they do in the machine.
@@ -82,6 +82,7 @@ index.html, js/, css/   Ring page
   js/areas.js           Lines and halls of the other experiments
   js/relay.js           One shot of protons on its way through the injectors
   js/beams.js           Beams and the stages of a fill
+  js/physics/           Energy, speed, field, distances and bunch slots as plain functions, without any drawing
   js/previews.js        Simplified detectors
   js/text.js            Descriptions and facts
 ATLAS/ CMS/ ALICE/ LHCb/
@@ -90,6 +91,8 @@ ATLAS/ CMS/ ALICE/ LHCb/
   js/patterns.js        GLSL patterns for internal structure
   js/detector/          One file per detector group
 shared/                 Code and styles used by every detector page
+tests/                  Tests of the calculations and of the drawn bunches
+docs/qa/                What was checked, how, and what was not
 ```
 
 The ring page also uses `shared/css/style.css` and a few helpers from `shared/js/`. The [ATLAS README](ATLAS/README.md#project-structure) describes each file in `shared/`.
@@ -100,7 +103,11 @@ The ring follows the lattice in the LHC design paper. It is drawn level, while t
 
 The magnets, cavities, kickers and septa of the SPS, the PS and the Booster stand where CERN's sequence files put them, and those of Linac4 follow its design report. The tunnel of the SPS and the section of Linac4 use published dimensions. For the PS only the height of the beam is published, so the room around it is estimated from a drawing, and the Booster tunnel is an estimate as well. The shapes are simplified from photographs and drawings, and the colours are approximate. Small instruments are left out, and the walls have no openings where the transfer lines enter.
 
-The injector simulation shows the standard beam of recent years: three bunches per Booster shot, split into 36 in the PS, with four batches per SPS cycle as in 2025. The distances between bunches and batches are the real ones, and energy, speed, turns per second and dipole field are calculated from each other. The number of laps is far lower than in reality, and each step has its own pace on screen. How the energy rises within a step is simplified. Next to the magnets the beam is drawn as a steady stream at walking pace.
+The injector simulation shows the standard beam of recent years: three bunches per Booster shot, split into 36 in the PS, with four batches per SPS cycle as in 2025. The distances between bunches and batches are the real ones, and energy, speed, turns per second and dipole field are calculated from each other. The number of laps is far lower than in reality, and each step has its own pace on screen. How the energy rises within a step is simplified. Next to the magnets the beam is drawn as a steady stream at walking pace, which does not show the number of bunches.
+
+The injectors are described by the kinetic energy T, the LHC by the total energy E = T + 0.938 GeV, as is usual at CERN. The panel gives both. Turns per second and dipole field belong to a ring, so the transfer lines have none.
+
+The fill is an example for teaching. Each beam takes 17 trains of 144 bunches and one of 12, which makes the 2,460 bunches of 2025. The LHC reached that number with 20 injections in a different pattern. Energies follow Run 3 with 6.8 TeV per beam and collisions at 13.6 TeV, while the design value is 7 TeV per beam. The width of the graphs shows progress through each step, not time.
 
 The LHC tunnel follows the cross-section in the design paper, read off the drawing to within a few centimetres. Colours, cables, bolts and the spacing of lamps and brackets are representative. In the straight sections, the main magnets, cavities, collimators, kickers and septa stand where the Run 3 sequence files put them. The magnets at both ends are moved in by 4.8 m to fit the modelled arcs. The shapes follow published drawings and dimensions where these exist, and the rest is representative. That includes the colours, for example green for warm bending magnets. Beam instruments and small corrector magnets are left out, and so are the klystrons at Point 4. The dump lines run 10 cm higher than calculated, to clear the magnets below them. Beam motion is slowed down by the factor shown on screen.
 

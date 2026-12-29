@@ -36,7 +36,7 @@
   <div id="name"><h1>Large Hadron Collider</h1><p>Full-scale model, 1 unit = 1 m</p></div>
   <div id="toggles"><button type="button" data-p="left" aria-expanded="false">Points</button><button type="button" data-p="right" aria-expanded="false">Info</button></div>
   <p id="mode"><b>Proton physics: </b><span id="modename"></span></p>
-  <p id="energy">E: <output id="rE1"></output></p>
+  <p id="energy"><span id="eN">E</span><output id="rE1"></output><small id="rE2"></small></p>
 </header>
 <aside class="panel" id="left" aria-label="Points of the ring">
   <div class="scroll">
@@ -74,10 +74,11 @@
   <section>
     <h2>Machine</h2>
     <dl>
-      <dt class="small">Energy per proton</dt><dd class="small" id="rE"></dd>
+      <dt class="small" id="rEn">Total energy E</dt><dd class="small" id="rE"></dd>
+      <dt class="small" id="rFn">Kinetic energy T</dt><dd class="small" id="rF"></dd>
       <dt>Speed, % of light</dt><dd id="rV"></dd>
       <dt>Turns per second</dt><dd id="rT"></dd>
-      <dt id="tN">Bunches per beam</dt><dd id="rN"></dd>
+      <dt id="tN">Bunches</dt><dd id="rN"></dd>
       <dt>Dipole field</dt><dd id="rB"></dd>
       <dt>Slowed down</dt><dd id="slow"></dd>
       <dt>One dot shows</dt><dd id="dot"></dd>
@@ -93,7 +94,7 @@
 </aside>
 <section id="band" aria-label="Simulation">
   <div id="fill">
-    <div id="fillhead"><div id="modes" role="group" aria-label="Simulation"></div><button type="button" class="btn" id="play"></button></div>
+    <div id="fillhead"><div id="modes" role="group" aria-label="Simulation"></div><p id="beamat" role="status">Beam: <b id="where"></b><small id="state"></small></p><button type="button" class="btn" id="play"></button></div>
     <div id="stages"></div>
     <div id="plots" aria-hidden="true"></div>
   </div>
