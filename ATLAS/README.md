@@ -10,7 +10,7 @@ English | [한국어](README.KO.md)
 
 An interactive, full-scale 3D model of the ATLAS detector at CERN's Large Hadron Collider, built with Three.js. One scene unit is one metre. All geometry is generated in code from published dimensions, so there are no model files or textures to download.
 
-This is an independent project. It is not affiliated with or endorsed by CERN or the ATLAS Collaboration.
+This is an independent project. It is not affiliated with or endorsed by CERN or the ATLAS Collaboration. It is part of a [1:1 model of the whole LHC](../README.md).
 
 ## Run it
 
@@ -109,8 +109,9 @@ shared/                 Used by every detector page
     walk.js             Eye-level walk mode
     ui.js               Panels and view buttons
     labels.js           Labels and dimension lines
+    people.js           Human figures for scale
     postfx.js           Ambient occlusion and tone mapping
-    render.js           Resolution control and render loop
+    render.js           Shader preparation, resolution control and render loop
 ```
 
 To change a dimension, edit the matching file in `js/detector/`. The tile, LAr, EMEC and HEC patterns in `js/patterns.js` contain real dimensions too and must be changed with them. Label positions, views and walking obstacles are in `js/config.js`.
