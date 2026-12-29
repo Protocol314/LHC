@@ -3,6 +3,7 @@
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { tableOf } from '../js/table.js';
+import { SCENES } from '../js/text.js';
 
 const ROOT = new URL('../', import.meta.url), IDS = ['ATLAS', 'CMS', 'ALICE', 'LHCb'];
 const SAY = {
@@ -39,8 +40,8 @@ export async function textPage(lang) {
 <nav aria-label="${T.contents}"><ul>${toc.map(([id, name]) => `<li><a href="#${id}">${esc(name)}</a></li>`).join('')}</ul></nav>
 <main>
 <section id="way"><h2>${T.way}</h2><p>${esc(P.injectors.text)}</p><div class="wide" tabindex="0"><table><caption>${T.caption}</caption><thead><tr>${T.head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.join('\n')}</tbody></table></div></section>
-<section id="places"><h2>${T.places}</h2>${['linac4', 'booster', 'ps', 'sps', 'cavities', 'tt10', 'ti2', 'ti8'].map(place).join('\n')}</section>
-<section id="points"><h2>${T.points}</h2>${facts(P.ring.facts)}${['inject2', 'point3', 'point4', 'point6', 'dump', 'point7', 'inject8', 'tunnel'].map(place).join('\n')}</section>
+<section id="places"><h2>${T.places}</h2>${['linac4', 'booster', 'ps', 'sps', 'cavities', 'tt10', 'ti2', 'ti8', ...SCENES.filter(e => e.parent === 'areas').map(e => e.id)].map(place).join('\n')}</section>
+<section id="points"><h2>${T.points}</h2>${facts(P.ring.facts)}${['inject2', 'point3', 'point4', 'point6', 'dump', 'point7', 'inject8', ...SCENES.filter(e => e.parent === 'atlas').map(e => e.id), 'tunnel'].map(place).join('\n')}</section>
 ${IDS.map((id, i) => detector(id, pages[i])).join('\n')}
 <section id="words"><h2>${T.words}</h2><dl class="list">${Object.values(common.word).map(w => `<dt>${esc(w.name)}</dt><dd>${esc(w.text)}</dd>`).join('')}</dl></section>
 </main>

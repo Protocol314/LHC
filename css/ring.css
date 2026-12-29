@@ -60,6 +60,7 @@ body.simple #links,body.simple #flags{display:none} body.simple #band #notes{gri
 .stack{display:grid}
 .stack>*{grid-area:1/1;visibility:hidden}
 .stack>.shown{visibility:visible}
+#info.own>:not(.shown){display:none} /* the lesson follows right after the text */
 #scale,#north{position:absolute;bottom:12px;pointer-events:none}
 #scale{left:16px;display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
 #scale i{height:6px;border:1px solid var(--text);border-top:0}
@@ -142,3 +143,9 @@ body.bare{display:block} body.bare .panel{display:none!important} body.bare #top
 @media (max-width:600px){#mode small{display:none} #strip{line-height:24px;font-size:12px} #strip .example{display:inline} #strip .brief{flex:1 0 100%;border-left:0} #toggles{gap:4px!important} #toggles button{padding:6px 8px} #fill{grid-template-columns:72px minmax(0,1fr)} #play{order:-1;border-width:0 1px 1px 0} #modes{border-width:0 0 1px} #modes button{flex:1;padding:6px 4px} #stages{grid-column:1/-1} #tools{flex-wrap:wrap} #tools #go{order:-1;flex:1 0 100%;text-align:center}}
 @media (max-width:350px){#mode{display:none!important} #stages button{font-size:11px}}
 body.bare #north{bottom:56px}
+/* Lesson of a small experiment, below the text of the place */
+#experiment[hidden]{display:none} #experiment p{margin:8px 0 0;font-size:13px} #experiment p.sub{color:var(--muted)} #experiment p.q{font-weight:700;margin-top:14px} #experiment p[hidden]{display:none}
+#experiment svg{display:block;width:100%;margin-top:8px;background:var(--bg);border:1px solid var(--line)} #experiment .pick{margin-top:8px} #experiment .btn:disabled{opacity:.45;cursor:default} #experiment [role=status]>.btn{margin-top:6px}
+#experiment details{border-top:1px solid var(--line);margin-top:10px;padding-top:8px} #experiment details+details{margin-top:8px} #experiment summary{cursor:pointer;font-size:13px} #experiment .chip{margin:4px 0 0}
+#experiment text{fill:var(--text);font-size:12px;paint-order:stroke;stroke:var(--bg);stroke-width:3px} #experiment text.beam{fill:var(--accent)} #experiment .box{fill:var(--panel);stroke:var(--muted)} #experiment .spot,#experiment .electron{fill:var(--text)} #experiment .size{fill:none;stroke:var(--muted)}
+#experiment path.beam:not(.tip){fill:none;stroke:var(--accent);stroke-width:2.5} #experiment path.neutral:not(.tip){fill:none;stroke:var(--text);stroke-width:2;stroke-dasharray:6 4} #experiment .tip{fill:var(--text)} #experiment .tip.beam,#experiment .protons{fill:var(--accent)} #experiment .wave:not(text){fill:none;stroke:var(--muted);stroke-width:2}

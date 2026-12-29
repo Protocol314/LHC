@@ -21,6 +21,7 @@ export default {
   strip: { brief: '{name}: {value}. Bunches: {n}', example: 'Teaching simulation, Run 3 example', place: 'You look at: {name}', resume: 'Follow the beam again' },
   view: { ring: 'Ring', above: 'From above', injectors: 'Injectors', tunnel: 'Tunnel', atlas: 'ATLAS', alice: 'ALICE', cms: 'CMS', lhcb: 'LHCb', injectorsTitle: 'See all injectors at once' },
   go: {
+    lhcfPlus: 'LHCf, clockwise', lhcfMinus: 'LHCf, anticlockwise', lhcfOther: 'The other side', backToAtlas: 'Back to ATLAS', awake: 'AWAKE',
     open: 'Open full {name} model', full: 'Full {name} model', others: 'Other full models: ', preview: 'See {name} in the ring', inRing: 'In the ring', model: 'Full model', along: 'Places along {name}',
     cavities: 'See the cavities', magnets: 'Back to the magnets', tt10: 'TT10', ti2: 'TI 2', ti8: 'TI 8', ions: 'Lead ions', areas: 'Other experiments', injectors: 'Back to the injectors', back: 'Back', onToLhc: 'On to the LHC',
     seeTi2: 'See line TI 2', seeTi8: 'See line TI 8', aroundPs: 'Around the PS', aroundSps: 'Around the SPS', shafts: 'Shafts and halls', beams: 'Back to the beams', ring: 'Back to the ring',
@@ -51,12 +52,32 @@ export default {
     at: { linac4: 'Linac4', foil: 'Into the Booster', booster: 'Out of the Booster', sps: 'End of the SPS', line: 'In TI 2', lhc: 'In the LHC', low: 'Before the ramp', high: 'After the ramp', atlas: 'ATLAS', lhcb: 'LHCb', dump: 'Point 6', ps: 'PS: {n}', batches: 'SPS: {n}' },
   },
   evidence: {
+    lhcfDistance: 'CERN gives 140 m on either side of the ATLAS collision point. Read it as a round figure. The absorber that this model draws at 142.6 m does not tell the true gap between the two.',
+    lhcfPlace: 'The point of the ring model 140 m from the ATLAS collision point, measured along the straight section. It is not a survey of the detector.', lhcfHeight: 'No height was found. The mark sits on the beam line of the model. Its size on the screen is chosen so that you can see it.',
+    lhcfDrawing: 'Drawn to compare two ways. Lengths, angles and sizes are not to scale, and no measured collision is shown.', awakeCell: 'Length of the plasma cell given by CERN. It is the length of the cell, not of the hall.', awakeLine: 'Added up from the surveyed points of the beam line, 838 m, and rounded.',
+    awakeHall: 'The outline comes from the site map of CERN. The height of the floor was not found, so the model uses an assumed one. The mark shows the hall. Where the plasma cell stands inside is not known here.', awakeDrawing: 'Drawn to show the order of events. The shape of the wave, the sizes and the distances are not to scale.',
     ringLength: 'Ring circumference of 26,658.883 m, rounded here.', dipoles: 'Number of main bends.', dipoleLength: 'Length of main bends.',
     designEnergy: 'Energy per beam the LHC was designed for.', collision: 'Energy of two protons that meet head on, 2 × 6.8 TeV. The LHC was designed for 7 TeV per beam, which would give 14 TeV.', runEnergy: 'Energy per beam in Run 3. The design value is 7 TeV.',
     speed: 'v = pc²/E, from the energy shown above and the rest energy of the proton, 0.938 GeV. For H⁻ ions in Linac4 the value is approximate.', turns: 'Speed divided by the length of the ring, 26,659 m in the LHC. A line is passed once, so it has no value.', field: 'B = p/(e ρ), with the bending radius ρ of the main dipoles, 2,804 m in the LHC. It is the field that keeps protons of this momentum on their orbit.',
     slow: 'The beams would circle the LHC 11,245 times in a second. Here they are slowed down so that the eye can follow. The width of the beams and the time each step takes on screen are chosen as well.', dot: 'A dot stands for one or more places for bunches. Its size is not the size of a bunch.',
     depth: 'The point from which this depth is measured is not confirmed. It must not be compared with the height of the surface above the beams, which is about 75 m in this model.', ground: 'Height of the surface above the beam axis, 75.3 m. Worked out from the depths of the shafts. It has another starting point than the depth of 92.5 m given for ATLAS.',
     cavityLength: 'Length of one section with 11 cells.', cavityField: 'Frequency of the travelling wave cavities.', tunnelWidth: 'No published dimension was found for the room around the beam. The width was judged from a drawing and photographs.', tunnelWidthBooster: 'No published dimension was found. The width was judged from photographs.',
+  },
+  experiment: {
+    lhcf: {
+      title: 'Why look so far from ATLAS?', picture: 'Drawing of the way from the collision to LHCf. The proton beam, a solid line, bends at the magnets. Neutral particles, a dashed line, run straight on into the detector.',
+      collision: 'Collision', magnet: 'Magnets', protons: 'Proton beam', neutral: 'Neutral particles', caption: 'Enlarged drawing, not to scale. The beam that comes the other way is left out.',
+      ask: { q: 'A neutral particle leaves the collision along the beam. Which way does it go at the magnets?', bend: 'With the beam', straight: 'Straight on', yes: 'Yes. Magnets bend only charged particles. The protons follow the bend, and the neutral particle runs straight on into LHCf.', no: 'That is the way of the protons. Magnets bend charged particles, and this one has no charge. Try the other answer.' },
+      why: { q: 'What do these particles tell us?', a: 'Cosmic rays hit the air high above us and set off showers of particles. Collisions in the LHC send out similar particles nearly straight ahead. LHCf measures them, and physicists use the results to check their models of such showers.' },
+      both: { q: 'Why is there a detector on both sides?', a: 'Two beams meet head on in ATLAS, so particles fly on in both directions. Each detector sees one of them.' },
+    },
+    awake: {
+      title: 'Riding a wave in a plasma', cell: 'Plasma cell, 10 m', wave: 'Wave', back: 'Back', next: 'Next', count: 'Step {i} of {n}', caption: 'Enlarged drawing, not to scale. It explains an experiment with a plasma cell of 10 m, not how AWAKE is set up today.',
+      step: { 0: 'A bunch of protons (p⁺) from the SPS arrives at the plasma cell.', 1: 'The protons run through the plasma and leave a wave behind them, like a boat on water.', 2: 'Electrons (e⁻) that enter at the right place of the wave are pushed forward and gain energy.' },
+      again: { 1: 'See step 2 again', 2: 'See step 3 again' },
+      wave_: { q: 'Which particles make the wave?', protons: 'Protons', electrons: 'Electrons', yes: 'Yes. The bunch of protons from the SPS drives the wave.', no: 'Not these. Look at which bunch runs in front of the wave.' },
+      gain: { q: 'Which particles are accelerated?', protons: 'Protons', electrons: 'Electrons', yes: 'Yes. The electrons ride the wave and take energy from it.', no: 'Not these. They give energy to the wave. Look at which particles sit in it.' },
+    },
   },
   place: {
     atlas: {
@@ -232,6 +253,21 @@ export default {
       text: 'The Booster sends protons to ISOLDE, which makes radioactive nuclei. The PS serves the East Area, the neutron source n_TOF and a target that yields antiprotons. Two rings, AD and ELENA, slow those down.',
       facts: [['AD ring', '182 m around'], ['ELENA ring', '30 m around'], ['East Area hall', '113 × 43 m']],
     },
+    'lhcf-plus': {
+      name: 'LHCf, clockwise side',
+      text: 'LHCf is a small experiment with one detector on each side of ATLAS. It looks at particles that leave the collision almost straight along the beam. This is the detector you reach when you go clockwise from ATLAS, seen from above.',
+      facts: [['From the collision', '140 m'], ['Mark on the map', 'on the ring model'], ['Height', 'drawn at the beam']],
+    },
+    'lhcf-minus': {
+      name: 'LHCf, anticlockwise side',
+      text: 'The second detector of LHCf stands on the opposite side of the same collision point. This is the one you reach when you go anticlockwise from ATLAS, seen from above.',
+      facts: [['From the collision', '140 m'], ['Mark on the map', 'on the ring model'], ['Height', 'drawn at the beam']],
+    },
+    awake: {
+      name: 'AWAKE',
+      text: 'The SPS does not only fill the LHC. It has also sent protons to AWAKE, where they drive a wave through a plasma, and electrons gain energy on that wave. The mark shows the hall.',
+      facts: [['Plasma cell', '10 m'], ['Line from the SPS', '840 m'], ['Hall on the map', 'assumed height']],
+    },
     detectors: {
       name: 'The four experiments',
       text: 'Each one stands at a point where the beams cross. Look at a simplified model in its place in the ring, or open the full model and cut it open.',
@@ -305,6 +341,7 @@ export default {
     },
   },
   label: {
+    ipHere: 'ATLAS collision point', awakeLine: 'Protons from the SPS',
     tunnelOf: 'Tunnel of {name}', pipeOf: 'Beam pipe of {name}', ringTunnelOf: 'Tunnel of the {name}',
     injectionSeptum: 'Injection septum',
     lineTI2: 'Line TI 2',

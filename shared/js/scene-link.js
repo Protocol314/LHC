@@ -19,14 +19,14 @@ function pairs(hash) {
 /** The language asked for by a scene address, before the page knows anything else */
 export function sceneLanguage(hash) { try { const p = isScene(hash) && pairs(hash); return p && p.get('v') === VERSION && ['en', 'ko'].includes(p.get('lang')) ? p.get('lang') : null; } catch { return null; } }
 
-/** rules: { kind: 'ring' | 'detector', views: ids, first: id of the start view, and for a detector: parts: { id: can it be cut? }, bounds: { x: [lo, hi], z: [lo, hi] }, demos: ids, events: ids }.
+/** rules: { kind: 'ring' | 'detector', views: ids, first: id of the start view, moved: { view that is switched off: view shown instead }, and for a detector: parts: { id: can it be cut? }, bounds: { x: [lo, hi], z: [lo, hi] }, demos: ids, events: ids }.
     Returns { scene, ignored: names of fields that were left out } or { error } */
 export function decodeScene(hash, rules) {
   try {
     const p = pairs(hash), known = [...COMMON, ...FIELDS[rules.kind]], ignored = [...p.keys()].filter(k => !known.includes(k)); if (p.get('v') !== VERSION) refuse('version');
     const one = (key, list, otherwise) => !p.has(key) ? otherwise : list.includes(p.get(key)) ? p.get(key) : refuse(key), flag = (key, otherwise) => one(key, ['0', '1'], otherwise ? '1' : '0') === '1';
     const number = (key, lo, hi) => { const s = p.get(key) ?? '', n = NUMBER.test(s) ? Number(s) : NaN; return Number.isFinite(n) && n >= lo && n <= hi ? n : refuse(key); };
-    const scene = { lang: one('lang', ['en', 'ko'], null), view: one('view', rules.views, rules.first), labels: flag('labels', true) };
+    const scene = { lang: one('lang', ['en', 'ko'], null), view: Object.hasOwn(rules.moved ?? {}, p.get('view') ?? '') ? rules.moved[p.get('view')] : one('view', rules.views, rules.first), labels: flag('labels', true) };
     if (rules.kind === 'ring') {
       const mode = one('mode', ['fill', 'chain'], 'fill'); if (mode === 'fill' && (p.has('shot') || p.has('follow'))) refuse('shot and follow need mode=chain');
       return { scene: { ...scene, mode, stage: Number(one('stage', ['0', '1', '2', '3', '4'], '0')), t: p.has('t') ? number('t', 0, 1) : 0, shot: Number(one('shot', ['0', '1'], '0')), follow: flag('follow', false), circle: flag('circle', false) }, ignored };

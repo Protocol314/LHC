@@ -39,7 +39,7 @@ test('values, keys inside values, rows of a list, and the end of a subscription'
 test('every key used in the pages exists', async () => {
   const all = Object.assign({}, ...await Promise.all(PACKS.map(p => pack('en', p)))), missing = new Set(), look = (k, f) => { if (!(k in all)) missing.add(`${f}: ${k}`); };
   for (const f of ['index.html', 'ATLAS/index.html', 'CMS/index.html', 'ALICE/index.html', 'LHCb/index.html', 'shared/js/page.js']) for (const m of read(f).matchAll(/data-t(?:-title|-label)?="([^"]+)"/g)) look(m[1], f);
-  const files = ['js', 'js/injectors', 'js/transfers', 'shared/js'].flatMap(d => readdirSync(new URL(d, root)).filter(f => f.endsWith('.js')).map(f => `${d}/${f}`)), heads = new Set(Object.keys(all).map(k => k.split('.')[0]));
+  const files = ['js', 'js/injectors', 'js/transfers', 'js/experiments', 'shared/js'].flatMap(d => readdirSync(new URL(d, root)).filter(f => f.endsWith('.js')).map(f => `${d}/${f}`)), heads = new Set(Object.keys(all).map(k => k.split('.')[0]));
   for (const f of files) for (const m of read(f).matchAll(/'([a-z]+(?:\.[\w-]+)+)'/g)) if (heads.has(m[1].split('.')[0]) && !/\.js$/.test(m[1]) && !(m[1] in SOURCES) && !EVIDENCE.some(r => r.id === m[1])) look(m[1], f);
   for (const [key, n] of PLACES) { look(`place.${key}.name`, 'text.js'); look(`place.${key}.text`, 'text.js'); if (n) look(`place.${key}.short`, 'text.js'); }
   for (const s of GUIDE) { for (const k of ['name', 'q', 'a']) look(`guide.${s.id}.${k}`, 'guide.js'); for (const m of s.moments) if (m.at) look(`guide.at.${m.at}`, 'guide.js'); }

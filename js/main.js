@@ -34,7 +34,8 @@ import { SPS, PS, BOOSTER, LINAC4 } from './survey.js';
 import { lesson, setupLesson, stepLesson, openDevice, openBunches, closeLesson, leaveLesson } from './injectors/lesson.js';
 import { setupGuide, startGuide, endGuide, touring, showValues } from './guidecard.js';
 import { tableOf } from './table.js';
-import { PAGES, DETECTORS, INJECTORS, EXTRA, ALSO, SITE_OF, PLACES, PROOF } from './text.js';
+import { PAGES, DETECTORS, INJECTORS, EXTRA, ALSO, SITE_OF, PLACES, PROOF, MOVED } from './text.js';
+import { sceneOf, framing, showExperiment, added } from './experiments/overlay.js';
 
 await texts(en, () => import('../shared/locales/ko/ring.js'));
 for (const n of [$('name'), $('toggles')]) n.append(languageButtons()); $('words').append(wordList(), textLink('')); translatePage();
@@ -99,6 +100,7 @@ function pose(key) {
   if (DETAIL[key]) key += '.start';
   if (HOME[key]) return ringPose(HOME[key]);
   if (SHOWS[key]) return ringPose(HOME.ring, SHOWS[key]);
+  if (sceneOf(key)) return ringPose(HOME.ring, framing(sceneOf(key)));
   const k = fit();
   if (CLOSE[key]) { const s = spot[key] ?? SPOT, [t, c] = CLOSE[key], q = key === 'tunnel' ? 1 : k; return [from(s, t[0]+c[0]*q, t[1]+c[1]*q, t[2]+c[2]*q), from(s, ...t)]; }
   const [s, t, c] = GEAR[key] ?? SITE[key] ?? IONS; if (SITE[key]) return [from(s, ...t.map((v, i) => v+c[i]*k)), from(s, ...t)]; return [from(s, ...t.map((v, i) => v+(c[i]-v)*k)), from(s, ...t)];
@@ -128,18 +130,18 @@ const startBlock = () => el('div', { className: 'start' }, button('start.follow'
 /* The four experiments: what each one is for, the model in the ring and the page with the full model */
 const detectorRows = () => el('div', { className: 'four' }, ...DETECTORS.map(id => el('div', {}, el('p', {}, say(el('b'), nameKey(id)), say(el('span'), `place.${id}.short`)), el('div', { className: 'also' }, say(button('go.inRing', () => { select(id); closePanels(); }), 'go.preview', nameOf(id), 'tLabel'), say(modelLink(id, 'go.model', 'btn'), 'go.full', nameOf(id), 'tLabel')))));
 stack($('info'), PLACES.map(([key]) => {
-  const k = `place.${key}`, go = to => () => { select(to); closePanels(); }, count = t(`${k}.facts`).length, cell = (i, j) => say(el('span'), `${k}.facts.${i}.${j}`);
+  const k = `place.${key}`, go = to => () => { const covered = sheet.open; select(to); closePanels(); if (covered) covered.focus({ preventScroll: true }); else { const h = $('info').querySelector('.shown h2'); h.tabIndex = -1; h.focus({ preventScroll: true }); } }, count = t(`${k}.facts`).length, cell = (i, j) => say(el('span'), `${k}.facts.${i}.${j}`);
   const box = el('div', {}, say(el('h2'), nameKey(key)), ...key === 'ring' ? [startBlock()] : [], say(el('p'), `${k}.text`), count ? facts(Array.from({ length: count }, (_, i) => [cell(i, 0), cell(i, 1)]), PROOF[key]) : '');
   if (key === 'injectors') box.append(button('start.follow', followBeam)); if (key === 'detectors') box.append(detectorRows());
   if (DETAIL[key]) box.append(say(el('div', { className: 'also', role: 'group' }, ...STOPS.map(stop => { const b = button(`go.${stop}`, () => { visit(key, stop); closePanels(); }); b.dataset.stop = `${key}.${stop}`; b.setAttribute('aria-pressed', false); return b; })), 'go.along', nameOf(key), 'tLabel'));
-  const also = el('div', { className: 'also' }, ...(ALSO[key] ?? []).map(([to, text]) => button(`go.${text}`, go(to))), ...(LESSON[key] ?? []).map(([text, start]) => button(`go.${text}`, () => { closePanels(); endGuide(); start(); }))); if (also.firstChild) box.append(also); if (!PAGES[key]) return box;
+  const also = el('div', { className: 'also' }, ...(ALSO[key] ?? []).map(([to, text]) => button(`go.${text}`, go(to))), ...(LESSON[key] ?? []).map(([text, start]) => button(`go.${text}`, () => { closePanels(); endGuide(); start(); }))); if (also.firstChild) box.append(also); if (sceneOf(key)?.page) also.append(modelLink(sceneOf(key).page, 'go.full', 'btn')); if (!PAGES[key]) return box;
   const more = el('p', { className: 'sub' }, say(el('span'), 'go.others')); for (const id of DETECTORS) if (id !== key) more.append(modelLink(id, nameKey(id), ''), ' ');
   also.prepend(modelLink(key, 'go.full')); box.append(more); return box;
 }));
 function showInfo(key = selected) {
-  showOnly($('info'), PLACES.findIndex(p => p[0] === key));
+  showOnly($('info'), PLACES.findIndex(p => p[0] === key)); showExperiment(selected, list => notes(list.map(([text, position, to, show = () => true]) => [text, position, { key: to, show }]), 'scene')); const own = !!sceneOf(key); $('experiment').hidden = !own; $('info').classList.toggle('own', own);
   const go = $('go'); go.hidden = !PAGES[key]; if (PAGES[key]) setLink(say(go, 'go.open', nameOf(key)), PAGES[key]);
-  document.querySelectorAll('.row').forEach(r => { const on = r.dataset.key === (SITE_OF[key] ?? key); r.classList.toggle('on', on); r.firstChild.setAttribute('aria-pressed', on); });
+  document.querySelectorAll('.row').forEach(r => { const on = r.dataset.key === (sceneOf(key)?.parent ?? SITE_OF[key] ?? key); r.classList.toggle('on', on); r.firstChild.setAttribute('aria-pressed', on); });
 }
 for (const [key, n] of [...PLACES.filter(p => p[1]), ...INJECTORS.map(k => [k, 0])]) {
   const b = el('button', { type: 'button', onclick: () => { select(key); closePanels(); } }, el('b', { textContent: n ? `P${n}` : INJECTORS.indexOf(key)+1 }), say(el('span'), nameKey(key)), say(el('small'), `place.${key}.short`)), row = el('div', { className: 'row' }, say(b, 'panel.goTo', undefined, 'tTitle')); row.dataset.key = key; $(n ? 'points' : 'chain').append(row);
@@ -186,7 +188,7 @@ for (const [text, id, f, dx, dz, key, show] of [
 for (const [key, [s, , , parts]] of Object.entries(SITE)) for (const [text, out, up, on, other = s] of parts) label(text, 'fixed', from(other, out, up, on), { lead: true, show: m => selected === key && m > .1 && m < 3.5 });
 /* Experiments and the ion machines on the map: text, place, direction to push the label, selected view, range of scales */
 for (const [text, p, dx, dz, key, show] of [
-  ['northArea', HALL.ehn1, -1, -.2, 'areas', m => m > .4 && m < 9], ['muonBeam', HALL.ehn2, 1, .2, 'areas', m => m > .4 && m < 9], ['awake', HALL.awake, 1, -.6, 'areas', m => m > .4 && m < 9 && selected !== 'injectors'], ['hiRadMat', ENDS.hiradmat, -.6, -1, 'areas', m => m > .4 && m < 5],
+  ['northArea', HALL.ehn1, -1, -.2, 'areas', m => m > .4 && m < 9], ['muonBeam', HALL.ehn2, 1, .2, 'areas', m => m > .4 && m < 9], ['awake', HALL.awake, 1, -.6, sceneOf('awake') ? 'awake' : 'areas', m => m > .4 && m < 9 && selected !== 'injectors' || selected === 'awake'], ['hiRadMat', ENDS.hiradmat, -.6, -1, 'areas', m => m > .4 && m < 5],
   ['eastArea', HALL.east, 1, .3, 'meyrin', m => m > .2 && m < 2.6], ['antiprotons', HALL.ad, -1, -.2, 'meyrin', m => m > .2 && m < 2.6], ['nTOF', ENDS.ntof, -1, -.4, 'meyrin', m => m > .2 && m < 2.6], ['isolde', HALL.isolde, .5, -1, 'meyrin', m => m > .2 && m < 2.6], ['leadIons', HALL.leir, .2, 1, 'ions', m => m > .2 && m < 2.6]])
   label(text, 'small', p, { out: V(p.x+400*dx, p.y, p.z+400*dz), key, show: (m, near) => !near && show(m) });
 for (const [text, p, out, up, on] of [['ionSource', LINAC3.at(-4.7), 0, .5, 0], ['linac3', LINAC3.at(5.8), 0, .5, 0], ['loop', lineAt(17), 0, .4, 0], ['lineToLEIR', lineAt(58), 0, .1, 0], ['leir', LEIR.at(LEIR.L-55.5), 0, .7, 0], ['electronCooler', LEIR.at(LEIR.L-26.1), 0, 2.5, 1.7], ['acceleratingCavities', LEIR.at(LEIR.L-63.7), 0, 1, 0], ['powerSupplies', lineAt(62), 4.6, .7, 0]])
@@ -196,10 +198,10 @@ for (const id of DETECTORS) for (const [text, out, up, on] of PARTS[id]) label(t
 for (const [text, out, up, on, from_] of [['dipoleMagnet', -.33, .32, -2.2, 3], ['jointWithBellows', -.3, .4, .2, 3], ['quadrupoleMagnet', -.33, .32, 1.6, 3], ['heliumConnection', 0, .93, 3.24, 3], ['beamLossMonitor', -.56, .02, 3.2, 3], ['heliumSupplyLine', .72, -.29, -4, 2], ['cableTrays', .98, 1.24, -1.2, 3], ['coolingWater', -.44, 1.72, .6, 1]])
   label(text, 'fixed', from(SPOT, out, up, on), { lead: true, home: at(SPOT), show: (m, near, d, inside) => d < 60 && m < .05 && from_ & (inside ? 1 : 2) });
 for (const [s, , , parts] of Object.values(GEAR)) for (const [text, out, up, on] of parts) label(text, 'fixed', from(s, out, up, on), { lead: true, home: from(s, 0), show: (m, near, d) => !lesson.tab && d < 45 && m*view.h < 30 });
-/* Names of the parts of a model that is cut open. list: [text, place, is it an arrow?] */
-function notes(list) {
-  for (const L of labels.splice(0).reduce((o, L) => { if (L.note) { L.n.remove(); L.line.remove(); L.dot.remove(); } else o.push(L); return o; }, [])) labels.push(L);
-  for (const [text, position, arrow] of list) { label(text, arrow ? 'fixed arrow' : 'fixed', position, { lead: true, show: m => m < .03 }); const L = labels.at(-1); L.note = true; L.line.style.display = L.dot.style.display = 'none'; }
+/* Names that come and go: those of the parts of a model that is cut open, and those of a scene of js/experiments. list: [text, place, is it an arrow? or { key: view behind it, show }] */
+function notes(list, tag = 'part') {
+  for (const L of labels.splice(0).reduce((o, L) => { if (L.note === tag) { L.n.remove(); L.line.remove(); L.dot.remove(); } else o.push(L); return o; }, [])) labels.push(L);
+  for (const [text, position, more] of list) { label(text, more?.key ? 'small' : more === true ? 'fixed arrow' : 'fixed', position, { lead: true, key: more?.key, show: more?.show ?? (m => m < .03) }); const L = labels.at(-1); L.note = tag; L.line.style.display = L.dot.style.display = 'none'; }
 }
 const a = V(0, 0, 0), b = V(0, 0, 0);
 function placeLabels(mpp, near, inside) {
@@ -340,7 +342,7 @@ export function loop(now) {
   stepStraights(t, reach); const hosted = [stepTunnel(t, reach), stepChain(t, reach, mpp)].some(Boolean), way = stepTransfers(t, reach, mpp, hosted, selected === 'ions' && 'tt10'), // the ion loop shares the tunnel of TT10 and is shown without it
      inside = hosted || way.inside, close = mpp < .9 && !near && reach < 170; setReach(close, inside, close && high, way.id); const { clock, colliding } = stepBeams(dt, { close: reach < 40, inside, get at() { return pathAt(t.x, t.z); } }); ringLine.u.alpha.value = ramp(mpp, .12, .4); ringLine.visible = ringLine.u.alpha.value > 0;
   for (const id of DETECTORS) groups[id].visible = mpp < 1.4;
-  stepWorks(t, mpp, !!near || !high && reach < 45); // a viewer in the tunnel would look at the back of the cavern walls
+  stepWorks(t, mpp, !!near || !high && reach < 45 || sceneOf(selected)?.experiment === 'lhcf'); // a viewer in the tunnel would look at the back of the cavern walls, and the buildings above would cover LHCf
   stepIons(t, mpp, way.inside || selected === 'tt10'); halls.visible = !near && mpp > .4 && mpp < 9;
   injectors.visible = !near && mpp > .12; for (const l of injectors.children) l.u.alpha.value = ramp(mpp, .12, .4);
   for (const m of marks) { m.g.visible = far > 0; const on = hover === m.id; m.face.material.opacity = far*(on ? .55 : .3); m.edge.material.opacity = far; }
@@ -352,9 +354,9 @@ const size = () => { resize(); setLineSize(view.w, view.h, renderer.getPixelRati
 new ResizeObserver(size).observe($('view'));
 /* On narrower screens the comments and the beam status move into the panel with the readings */
 const narrow = matchMedia('(max-width:1240px)'), arrange = () => (narrow.matches ? $('right') : $('band')).append($('notes')); narrow.onchange = arrange; arrange();
-const wanted = () => { const k = location.hash.slice(1); return VIEWS.includes(k) || PLACES.some(v => v[0] === k) ? k : 'ring'; };
+const wanted = () => { const h = location.hash.slice(1), k = Object.hasOwn(MOVED, h) ? MOVED[h] : h; return VIEWS.includes(k) || PLACES.some(v => v[0] === k) ? k : 'ring'; };
 /* ---------- shared scenes ---------- */
-const RULES = { kind: 'ring', first: 'ring', views: [...new Set([...VIEWS, ...PLACES.map(p => p[0]), ...Object.keys(DETAIL).flatMap(id => STOPS.map(stop => `${id}.${stop}`))])] };
+const RULES = { kind: 'ring', first: 'ring', moved: MOVED, views: [...new Set([...VIEWS, ...PLACES.map(p => p[0]), ...Object.keys(DETAIL).flatMap(id => STOPS.map(stop => `${id}.${stop}`))])] };
 const sceneNow = () => encodeScene({ lang: getLocale(), view: named, mode: cycle.mode, stage: cycle.stage, t: cycle.t, shot: cycle.shot, follow, labels: $('oLab').checked, circle: $('oCircle').checked }, RULES);
 /* Put the view there at once, without a flight */
 const stand = ([p, target]) => { stopFlight(); camera.position.copy(p); controls.target.copy(target); controls.update(); };
@@ -367,7 +369,7 @@ function openScene(hash) {
   shownStage = ''; opening = false; if (error) { console.warn(`Scene refused: ${error}`); notice('share.refused'); } else notice(ignored.length ? 'share.ignored' : null); if (s?.lang && s.lang !== getLocale()) setLocale(s.lang, { keep: false }); wake();
 }
 $('oLab').closest('section').append(...shareBox(sceneNow));
-addEventListener('hashchange', () => isScene(location.hash) ? openScene(location.hash) : select(wanted()));
+addEventListener('hashchange', () => { if (isScene(location.hash)) return openScene(location.hash); notice(null); select(wanted()); });
 setupLesson({
   from, notes, fly: flyTo, ring: path => ringPose(HOME.ring, path.map(p => V(p.x, p.y, p.z))), hold: () => { follow = false; },
   mark: key => select(key, false),                     // the text on the right follows, the camera stays
@@ -383,5 +385,5 @@ setupGuide({
 });
 run('fill'); size(); setPlay(state.playing); circleLine.visible = false;
 if (isScene(location.hash)) openScene(location.hash); else { stand(pose(wanted())); select(wanted(), false); }
-window.LHC = { resolution, sceneNow, openScene, startGuide, endGuide, isFollowing: () => follow, visit, THREE, scene, camera, controls, renderer, state, cycle, goTo, run, seek, getSnapshot, select, openDevice, openBunches, closeLesson, lesson, loop, metresPerPixel };
+window.LHC = { resolution, sceneNow, openScene, startGuide, endGuide, isFollowing: () => follow, visit, THREE, scene, camera, controls, renderer, state, cycle, goTo, run, seek, getSnapshot, added, select, openDevice, openBunches, closeLesson, lesson, loop, metresPerPixel };
 requestAnimationFrame(t => { before = t; loop(t); $('load').remove(); setTimeout(prepareTunnel, 300, ...chain); });

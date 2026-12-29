@@ -26,6 +26,7 @@ test('the package is complete, and every fault in it is found', { skip: !online 
     /* A wrong file of Three.js: the earlier package stays, and nothing else is left */
     await assert.rejects(build(out, async url => url.endsWith('Line2.js') ? Buffer.from('export {}') : get(url)), /Line2\.js: the hash/); assert.deepEqual(check(out), []); assert.deepEqual(readdirSync(base), ['offline']);
     writeFileSync(join(out, 'vendor/three/examples/jsm/lines/Line2.js'), 'x'); assert.ok(check(out).some(b => /Line2/.test(b)));
+    for (const f of ['CMS/data/dimuons-v1/events.json', 'js/experiments/catalog.js', 'js/experiments/overlay.js', 'js/area-data.js']) assert.ok(existsSync(join(out, f)), f); unlinkSync(join(out, 'CMS/data/dimuons-v1/events.json')); assert.ok(check(out).some(b => /events\.json/.test(b)));
     unlinkSync(join(out, 'js/physics/slots.js')); assert.ok(check(out).some(b => b === 'index.html: js/physics/slots.js is missing'));
     const other = join(base, 'photos'); mkdirSync(other); writeFileSync(join(other, 'a.jpg'), ''); await assert.rejects(build(other, get), /holds something else/); assert.ok(existsSync(join(other, 'a.jpg')));
   } finally { await rm(base, { recursive: true, force: true }); }

@@ -1,4 +1,9 @@
 // Everything the visitor can select: the eight points and the views. Their names and descriptions are in shared/locales, place.<key>
+import { flatten } from '../shared/js/i18n.js';
+import { evidence } from '../shared/js/evidence.js';
+import en from '../shared/locales/en/ring.js';
+import { CATALOG, register } from './experiments/catalog.js';
+
 export const PAGES = { atlas: 'ATLAS/', alice: 'ALICE/', cms: 'CMS/', lhcb: 'LHCb/' };
 /** Second places of interest at a point, without a label of their own on the ring */
 export const EXTRA = ['inject2', 'dump', 'inject8'];
@@ -22,3 +27,7 @@ export const PLACES = Object.entries({
   injectors: 0, linac4: 0, booster: 0, ps: 0, sps: 0, cavities: 0, tt10: 0, ti2: 0, ti8: 0,
   site1: 0, site2: 0, site3: 0, site4: 0, site5: 0, site6: 0, site7: 0, site8: 0, ions: 0, areas: 0, meyrin: 0, detectors: 0, ring: 0, tunnel: 0,
 });
+/* Smaller experiments with a scene of their own. They are reached from their parent, not from the lists */
+const texts = flatten(en), known = register(CATALOG, { parents: PLACES.map(p => p[0]), evidence, has: key => key in texts });
+export const { scenes: SCENES, moved: MOVED } = known; if (known.bad.length) console.warn('Left out:', known.bad.map(b => `${b.id} (${b.field})`).join(', '));
+for (const e of SCENES) { PLACES.push([e.id, 0]); ALSO[e.parent] = [...ALSO[e.parent] ?? [], [e.id, e.entry]]; ALSO[e.id] = e.links; PROOF[e.id] = e.sources; }

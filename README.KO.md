@@ -64,6 +64,7 @@ node tools/build-offline.mjs
 - **직선 구간의 장비:** 왼쪽 목록에서 지점을 고르면 그곳의 장비 옆으로 갑니다. Point 2와 8에는 입사 자석, Point 3과 7에는 콜리메이터, Point 4에는 가속 공동, Point 6에는 빔을 빼내는 자석과 덤프 블록이 있습니다. 두 빔 파이프의 간격도 실제처럼 벌어지고 좁아집니다.
 - **땅 위와 땅속:** 지점 설명에서 **수직갱과 건물**를 누르면 그 주변 시설이 보입니다. 승강기가 있는 수직갱, 지하 공동, 터널 옆 갱도, 그리고 빔보다 43~135 m 위에 있는 지상 건물입니다.
 - **납 이온과 다른 실험:** 위쪽의 **입사 가속기**를 눌러 나오는 설명에서 납 이온이 출발하는 Linac3와 LEIR, 그리고 같은 가속기를 쓰는 다른 실험의 지도로 갈 수 있습니다. North Area, AWAKE, HiRadMat, East Area, n_TOF, ISOLDE, 반양성자 링이 나옵니다.
+- **작은 실험 두 곳:** ATLAS 설명에서는 충돌점 양쪽으로 140 m 떨어진 LHCf로, 다른 실험의 지도에서는 AWAKE로 갈 수 있습니다. 두 곳 모두 그림과 질문으로 된 짧은 수업이 있습니다. 표식은 지도 위의 위치만 나타냅니다. 검출기의 크기를 뜻하지 않으며, 높이는 가정한 값입니다.
 - **모든 배율:** 링 전체에서 볼트 하나까지 이어서 확대할 수 있습니다.
 - **간소화 보기:** 링크와 빔 상태표를 접어 링이 보이는 자리를 넓힙니다.
 
@@ -105,6 +106,7 @@ index.html, js/, css/   메인 링 페이지
   js/chain.js           입사 가속기의 터널, 자석, 가속 공동
   js/injectors/         자석과 가속 공동의 단면, 멈출 순간
   js/transfers/         TT10, TI 2, TI 8의 경로, 터널, 자석과 링에 이어지는 자리
+  js/experiments/       LHCf와 AWAKE의 장면 목록, 지도 표식, 수업
   js/tunnel.js          터널, 자석, 헬륨 공급관, 케이블, 조명
   js/layout.js          직선 구간의 장비 위치
   js/straights.js       가속 공동, 콜리메이터, 입사 장치, 빔 덤프 등 직선 구간의 장비
@@ -184,6 +186,7 @@ LEIR와 Linac3 이송선의 자석은 CERN 측량 파일의 위치에 있고, Li
 - [CERN: Exploring potential performance increases](https://home.cern/accelerator-report-exploring-potential-performance-increases), 2024: PS에서 번치를 나누는 방식
 - [LHC Programme Coordination: ramp-up in 2025](https://lpc.web.cern.ch/Run3/RampUpConditions_2025.html): 빔마다 번치 2,460개, 4 × 36개 묶음
 - [CERN: Accelerators](https://home.cern/science/accelerators): 입사 가속기의 에너지, 길이, 가동 연도
+- CERN: [LHCf](https://home.cern/science/experiments/lhcf), [LHCf continues to investigate cosmic rays](https://home.cern/lhcf-continues-investigate-cosmic-rays), [AWAKE](https://home.cern/science/accelerators/awake/)
 - LHC 설계 보고서 2권, [The site, buildings and underground structures](https://etpwww.etp.kit.edu/~rabbertz/Office/Physics_Talks/QNP06_200606/Publications/LHC_TDR_Vol_2_Chapter_2.pdf): 수직갱, 공동, 갱도, 건물, TI 2와 TI 8 터널의 폭
 - W. Riegler, [LEP와 LHC의 공동과 수직갱 치수](https://indico.cern.ch/event/1196927/contributions/5031783/attachments/2507604/4309124/LHC%20LEP%20Dimensions%20%28Caverns,%20Shafts%29.pdf), 2022
 - [CERN 부지 지도](https://indico.cern.ch/event/687144/attachments/1656434/2651770/CERN_site_maps_merged.pdf), 2017: Point 1의 건물과 실험 건물의 윤곽

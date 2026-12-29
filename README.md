@@ -62,6 +62,7 @@ If a browser cannot show the 3D models, the pages give the reason and link to a 
 - **The straight sections.** Select a point on the left to stand next to its equipment: injection magnets at Points 2 and 8, collimators at Points 3 and 7, accelerating cavities at Point 4, and the extraction magnets and dump blocks of Point 6. The two beam pipes move apart and together as they do in the machine.
 - **Above and below ground.** **Shafts and halls** in the description of a point shows what surrounds it: the shafts with their lifts, the caverns, the galleries beside the tunnel and the buildings on the surface, 43 to 135 m above the beams.
 - **Lead ions and other experiments.** The description of the injectors, opened with **Injectors** at the top, leads to Linac3 and LEIR, where the lead ions start, and to maps of the other experiments that share the machines: the North Area, AWAKE, HiRadMat, the East Area, n_TOF, ISOLDE and the antiproton rings.
+- **Two smaller experiments.** The description of ATLAS leads to LHCf, which has a detector 140 m away on each side of the collision point. The map of the other experiments leads to AWAKE. Each has a short lesson with a drawing and questions. The marks show where the places are on the map. They do not show the size of the detectors, and their heights are assumed.
 - **All scales.** Zoom from the whole ring down to a single bolt.
 - **Simple view.** Folds away the links and the beam status table, so that more of the screen is left for the ring.
 
@@ -103,6 +104,7 @@ index.html, js/, css/   Ring page
   js/chain.js           Tunnels, magnets and cavities of the injectors
   js/injectors/         Magnets and cavities cut open, and the moments to stop at
   js/transfers/         Way, tunnels and magnets of TT10, TI 2 and TI 8, and the places where they meet the rings
+  js/experiments/       LHCf and AWAKE: list of scenes, marks on the map and lessons
   js/tunnel.js          Tunnel, magnets, helium line, cables and lamps
   js/layout.js          What stands where in the straight sections
   js/straights.js       Cavities, collimators, injection, beam dump and other equipment
@@ -182,6 +184,7 @@ Each detector's README lists its sources and what is simplified.
 - [CERN: Exploring potential performance increases](https://home.cern/accelerator-report-exploring-potential-performance-increases), 2024: how the PS splits the bunches
 - [LHC Programme Coordination: ramp-up in 2025](https://lpc.web.cern.ch/Run3/RampUpConditions_2025.html): 2,460 bunches per beam in trains of 4 × 36
 - [CERN: Accelerators](https://home.cern/science/accelerators): energies, lengths and dates of the injectors
+- CERN: [LHCf](https://home.cern/science/experiments/lhcf), [LHCf continues to investigate cosmic rays](https://home.cern/lhcf-continues-investigate-cosmic-rays), [AWAKE](https://home.cern/science/accelerators/awake/)
 - LHC Design Report, volume 2, [The site, buildings and underground structures](https://etpwww.etp.kit.edu/~rabbertz/Office/Physics_Talks/QNP06_200606/Publications/LHC_TDR_Vol_2_Chapter_2.pdf): shafts, caverns, galleries, buildings and the width of the TI 2 and TI 8 tunnels
 - W. Riegler, [Dimensions of the LEP and LHC caverns and shafts](https://indico.cern.ch/event/1196927/contributions/5031783/attachments/2507604/4309124/LHC%20LEP%20Dimensions%20%28Caverns,%20Shafts%29.pdf), 2022
 - [CERN site maps](https://indico.cern.ch/event/687144/attachments/1656434/2651770/CERN_site_maps_merged.pdf), 2017: outlines of the buildings at Point 1 and of the experimental halls
