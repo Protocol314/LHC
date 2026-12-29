@@ -25,8 +25,6 @@ export const metresPerPixel = () => camera.position.distanceTo(controls.target)*
 export const view = { w: 1, h: 1 };
 /* Distance factor that fits a detector into the view */
 export const fit = () => max(1, 1.12*view.h/view.w);
-/** Distance factor that fits the ring and its labels. w, h: size of the ring in view heights at factor 1 */
-export const fitRing = (w, h) => max(w*view.h/(view.w-min(250, view.w*.36)), h*view.h/(view.h-min(110, view.h*.42)));
 
 export function resize() {
   view.w = max(1, $('view').clientWidth); view.h = max(1, $('view').clientHeight);

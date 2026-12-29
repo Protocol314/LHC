@@ -1,8 +1,8 @@
 // Entry point of the ring page: selection, views, labels, panels and the frame loop
 import * as THREE from 'three';
 import { $, el, min, max, hypot } from '../shared/js/util.js';
-import { renderer, scene, camera, controls, canvas, state, wake, unit, metresPerPixel, view, fit, fitRing, resize, flyTo, flying, stopFlight, stepFlight, draw, calm } from './view.js';
-import { POINT, LHCB, RADIUS, at } from './ring.js';
+import { renderer, scene, camera, controls, canvas, state, wake, unit, metresPerPixel, view, fit, resize, flyTo, flying, stopFlight, stepFlight, draw, calm } from './view.js';
+import { POINT, LHCB, RADIUS, ring, at } from './ring.js';
 import { tunnel, ringLine, circleLine, SPOT } from './machine.js';
 import { setLineSize } from './lines.js';
 import { STAGES, MODES, SPURS, cycle, machine, goTo, hits, stepBeams } from './beams.js';
@@ -19,9 +19,23 @@ const HOME = { ring: [0, 11500, 13500], above: [0, 19000, 1] };
 /* target offset [out, up, on] and camera offset [out, up, on] in metres */
 const CLOSE = { atlas: [[0, -4, 0], [47, 36, 52]], alice: [[0, -2.5, 4], [36, 26, 27]], cms: [[0, -2.4, 0], [31, 23, 27]], lhcb: [[0, -1, 9], [36, 16, -12]], tunnel: [[-.4, -.1, -1], [-9, 4.2, -7]] };
 const VIEWS = [['ring', 'Ring'], ['above', 'From above'], ['tunnel', 'Tunnel'], ['atlas', 'ATLAS'], ['alice', 'ALICE'], ['cms', 'CMS'], ['lhcb', 'LHCb']];
+/* Camera position and target that show the whole ring from this direction, with room for the labels on every side.
+   Perspective pushes the ring down and makes the near side larger, so the place is found by projecting the ring */
+const probe = new THREE.PerspectiveCamera(), outline = ring.filter((_, i) => i%40 === 0).map(p => V(p.x, 0, p.z));
+function ringPose(direction) {
+  const dir = V(...direction).normalize(), { w, h } = view, top = min(74, max(52, h*.12)), bottom = top+(h < 400 ? 6 : 15), side = min(125, w*.18), t = V(0, 0, 0), p = V(0, 0, 0); let d = 20000;
+  probe.fov = camera.fov; probe.aspect = w/h; probe.near = 1; probe.far = 1e5; probe.updateProjectionMatrix();
+  for (let i = 0; i < 12; i++) {
+    probe.position.copy(dir).multiplyScalar(d).add(t); probe.lookAt(t); probe.updateMatrixWorld(); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (const q of outline) { p.copy(q).project(probe); const x = (p.x+1)/2*w, y = (1-p.y)/2*h; x0 = min(x0, x); x1 = max(x1, x); y0 = min(y0, y); y1 = max(y1, y); }
+    const size = max((x1-x0)/(w-2*side), (y1-y0)/(h-top-bottom)), px = d*unit.value;
+    t.x += ((x0+x1-w)/2)*px; t.z += ((y0+y1-(h+top-bottom))/2)*px/dir.y; d = min(controls.maxDistance, d*size);
+  }
+  return [dir.multiplyScalar(d).add(t), t];
+}
 function pose(key) {
-  const k = HOME[key] ? key === 'above' ? fitRing(.8, .79) : fitRing(.86, .58) : fit();
-  if (HOME[key]) { const t = V(0, 0, (key === 'above' ? 0 : 420)*k); return [V(...HOME[key]).multiplyScalar(k).add(t), t]; }
+  if (HOME[key]) return ringPose(HOME[key]);
+  const k = fit();
   if (CLOSE[key]) { const s = spot[key] ?? SPOT, [t, c] = CLOSE[key], q = key === 'tunnel' ? min(k, 1.6) : k; return [from(s, t[0]+c[0]*q, t[1]+c[1]*q, t[2]+c[2]*q), from(s, ...t)]; }
   const s = POINT(place(key)[1]); return key === 'point6' ? [from(s, 900*k, 3000*k), from(s, -60)] : [from(s, 900*k, 1500*k), from(s, 0)];
 }
