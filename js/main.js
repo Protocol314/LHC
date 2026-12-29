@@ -7,13 +7,16 @@ import { middle } from './layout.js';
 import { ringLine, circleLine } from './machine.js';
 import { tunnel, stepTunnel, prepareTunnel, SPOT } from './tunnel.js';
 import { stepStraights } from './straights.js';
+import { stepTransfers } from './transfers/meshes.js';
+import { LINE_VIEWS, PARTS as STOPS } from './transfers/views.js';
+import { DETAIL } from './transfers/junctions.js';
 import { setLineSize } from './lines.js';
 import { STAGES, MODES, cycle, goTo, setMode, seek as seekTo, getSnapshot, hits, stepBeams, setReach } from './beams.js';
 import { STEPS } from './relay.js';
 import { sampleChain, PER_SHOT, TOP } from './physics/chain.js';
 import { sampleFill, PROFILE, E1, EVENTS } from './physics/fill.js';
 import { groups, PARTS, stepTracks } from './previews.js';
-import { injectors, PATHS } from './injectors.js';
+import { injectors, PATHS, markLine } from './injectors.js';
 import { stepWorks } from './works.js';
 import { LEIR, LINAC3, lineAt, stepIons } from './ions.js';
 import { halls, HALL, ENDS } from './areas.js';
@@ -33,7 +36,7 @@ const HOME = { ring: [0, 11500, 13500], above: [0, 19000, 1] };
 const CLOSE = { atlas: [[0, -4, 0], [47, 36, 52]], alice: [[0, -2.5, 4], [36, 26, 27]], cms: [[0, -2.4, 0], [31, 23, 27]], lhcb: [[0, -1, 9], [36, 16, -12]], tunnel: [[-.3, .05, 1.1], [-1.12, .62, -5.9]] };
 /* Equipment in the straight sections: path position or frame, target and camera [out, up, on], labels [text, out, up, on] */
 const GEAR = {
-  inject2: [middle(2)-216, [0, -.1, 1.5], [-3.8, 2, -4.2], [['Injection septum', -.2, .13, 3.2], ['Line TI 2', .28, -.02, -2.6], ['Beam pipes of the ring', -.097, .04, -1], ['Helium supply line', .93, -.2, .6]]],
+  inject2: [middle(2)-216, [0, -.1, 1.5], [-3.8, 2, -4.2], [['Injection septum', -.2, .13, 3.2], ['Line TI 2', .19, -.03, -2.6], ['Beam pipes of the ring', -.097, .04, -1], ['Helium supply line', .93, -.2, .6]]],
   point3: [middle(3)-177, [0, 0, 1.2], [-3.4, 1.7, -3.4], [['Collimator, beam 1', -.1, .11, .3], ['Stepping motors', -.18, -.32, -.3], ['Collimator, beam 2', .1, .11, -2], ['Fixed absorber', -.1, .24, 8.8], ['Bending magnet', -.2, .36, 12]]],
   point4: [middle(4)-12, [-.1, .2, 1.6], [-6, 3, -7], [['Superconducting cavities', -.45, .5, 1.3], ['Power coupler', -.21, 1.4, -.93], ['Waveguide', -.3, .9, -2.4], ['Helium safety valve', -.21, 1.4, .15], ['Pipe of beam 2', .21, .04, -4.8]]],
   point6: [middle(6)+30, [0, .1, 4.5], [-4.8, 2.4, 14], [['Septum magnets', -.23, .4, 0], ['Coil', -.3, .3, 6.7], ['Absorber', -.1, .19, 8.8], ['Pipe to the dump, beam 1', .17, .16, 10.7]]],
@@ -46,6 +49,7 @@ const GEAR = {
   sps: [SPS.at(104*SPS.L/216), [-.35, -.05, .6], [-1.72, .5, -6.6], [['Dipole magnet', -.38, .22, -4.4], ['Coil end', -.15, .15, -2.36], ['Quadrupole magnet', -.38, .38, .4], ['Sextupole magnet', -.2, .27, -1], ['Cable trays', .75, 1.3, 1.5]]],
   cavities: [SPS.at(2864.9), [-.3, 0, .5], [-1.85, .6, -8.6], [['Accelerating cavity', -.3, .3, -2], ['Coaxial power line', -.35, 1.1, -6.35], ['Support', -.3, -.45, -5.5]]],
 };
+Object.assign(GEAR, LINE_VIEWS);
 /* Shafts and buildings of the eight points, in the same form */
 const SITE = {
   site1: [POINT(1), [6, 32, 0], [-240, 52, 78], [['Shaft for large parts, 18 m', 0, 45, -14], ['Second shaft, 12.6 m', 0, 45, 17.8], ['ATLAS cavern', -8, 20, 24], ['Service cavern', 60, 3, 0], ['Lift shaft', -20, 30, 0], ['Assembly hall', 0, 93, 25]]],
@@ -77,6 +81,7 @@ function ringPose(direction, points = outline) {
   return [dir.multiplyScalar(d).add(t), t];
 }
 function pose(key) {
+  if (DETAIL[key]) key += '.start';
   if (HOME[key]) return ringPose(HOME[key]);
   if (SHOWS[key]) return ringPose(HOME.ring, SHOWS[key]);
   const k = fit();
@@ -86,10 +91,13 @@ function pose(key) {
 let selected = 'ring', follow = false;                // follow: the view goes along with the protons until the visitor moves it
 export function select(key, move = true) {
   const known = key === 'above' ? 'ring' : key;
-  if (move) { closeLesson(); follow = false; const [p, t] = pose(key); flyTo(p, t); }
+  if (move) { showStop(key, 'start'); closeLesson(); follow = false; const [p, t] = pose(key); flyTo(p, t); }
   if (known !== selected || !$('info').querySelector('.shown')) { selected = known; showInfo(); }
   document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.key === key)); history.replaceState(null, '', key === 'ring' ? location.pathname : '#'+key); wake();
 }
+/** Go to the start, the middle or the end of a transfer line */
+export function visit(key, stop) { select(key, false); showStop(key, stop); closeLesson(); follow = false; const [p, t] = pose(`${key}.${stop}`); flyTo(p, t); }
+const showStop = (key, stop) => document.querySelectorAll('[data-stop]').forEach(b => b.setAttribute('aria-pressed', b.dataset.stop === `${key}.${stop}`));
 const link = (id, text) => el('a', { className: 'btn go', href: PAGES[id], textContent: text });
 /* Ways into the lesson about the injectors */
 const LESSON = { ps: [['Look inside', () => openDevice('psMain')], ['Bunches', openBunches]], sps: [['Look inside', () => openDevice('spsBend')], ['Bunches', openBunches]], cavities: [['Look inside', () => openDevice('spsRf')]] };
@@ -100,6 +108,7 @@ stack($('info'), PLACES.map(([key, , name, , text, facts]) => {
   const dl = el('dl'); for (const [k, v] of facts) dl.append(el('dt', { textContent: k }), el('dd', { textContent: v }));
   const box = el('div', {}, el('h2', { textContent: name }), el('p', { textContent: text }), dl);
   if (key === 'injectors') box.append(el('button', { type: 'button', className: 'btn', textContent: 'Follow the protons', onclick: () => { run('chain'); setPlay(!calm.matches); closePanels(); } }));
+  if (DETAIL[key]) box.append(el('div', { className: 'also', role: 'group', ariaLabel: `Places along ${name}` }, ...STOPS.map(([stop, text]) => { const b = el('button', { type: 'button', className: 'btn', textContent: text, onclick: () => { visit(key, stop); closePanels(); } }); b.dataset.stop = `${key}.${stop}`; b.setAttribute('aria-pressed', false); return b; })));
   const also = el('div', { className: 'also' }, ...(ALSO[key] ?? []).map(([to, text]) => el('button', { type: 'button', className: 'btn', textContent: text, onclick: () => { select(to); closePanels(); } })), ...(LESSON[key] ?? []).map(([text, start]) => el('button', { type: 'button', className: 'btn', textContent: text, onclick: () => { closePanels(); start(); } }))); if (also.firstChild) box.append(also); if (!PAGES[key]) return box;
   const more = el('p', { className: 'sub' }, 'Other full models: '); for (const id of DETECTORS) if (id !== key) more.append(el('a', { href: PAGES[id], textContent: place(id)[2] }), ' ');
   also.prepend(link(key, `Full ${name} model`)); box.append(more); return box;
@@ -145,7 +154,7 @@ for (const [key, n, name] of PLACES) if (n && !EXTRA.includes(key)) { const d = 
 /* Names of the injectors: text, class, path, place along it (0 to 1), direction to push the label, selected view, range of scales */
 for (const [text, id, f, dx, dz, key, show] of [
   ['SPS', 'sps', .37, 0, -1, 'sps', m => m > .3], ['PS', 'ps', .85, .5, 1, 'ps', m => m > .12 && m < 14], ['Booster', 'booster', .45, -1, -.2, 'booster', m => m > .12 && m < 2.6], ['Linac4', 'linac4', .4, -1, .3, 'linac4', m => m > .12 && m < 2.6],
-  ['TI 2, beam 1', 'ti2', .5, -.5, 1, 'injectors', m => m > .9 && m < 14], ['TI 8, beam 2', 'ti8', .45, .5, -1, 'injectors', m => m > .9 && m < 14], ['TT10', 'tt10', .6, -1, 0, 'injectors', m => m > .3 && m < 5]]) {
+  ['TI 2, beam 1', 'ti2', .5, -.5, 1, 'ti2', m => m > .9 && m < 14], ['TI 8, beam 2', 'ti8', .45, .5, -1, 'ti8', m => m > .9 && m < 14], ['TT10', 'tt10', .6, -1, 0, 'tt10', m => m > .3 && m < 5]]) {
   const p = PATHS[id][Math.floor(f*(PATHS[id].length-1))]; label(text, 'small', V(p.x, p.y, p.z), { out: V(p.x+400*dx, p.y, p.z+400*dz), key, show: (m, near) => !near && show(m) });
 }
 for (const [key, [s, , , parts]] of Object.entries(SITE)) for (const [text, out, up, on, other = s] of parts) label(text, 'fixed', from(other, out, up, on), { lead: true, show: m => selected === key && m > .1 && m < 3.5 });
@@ -226,7 +235,7 @@ const put = (id, text) => { const n = $(id); if (n.textContent !== text) n.textC
 /* Three digits after the point, or none if they are all zero */
 const digits = v => num(v, Math.abs(v-Math.round(v)) < 5e-4 ? 0 : 3), energyText = v => v < .01 ? `${num(v*1000, 2)} MeV` : v < 1 ? `${num(v*1000)} MeV` : v < 1000 ? `${digits(v)} GeV` : `${num(v/1000, 3)} TeV`;
 const WHERE = { linac4: 'Linac4', lt: 'Line to Booster', booster: 'Booster', btp: 'Line to PS', ps: 'PS', tt10: 'TT10', sps: 'SPS', ti2: 'TI 2', ti8: 'TI 8', lhc: 'LHC' };
-let shownStage = '';
+let shownStage = '', marked = '';
 function readouts(mpp) {
   const c = cycle, o = c.now, chained = c.mode === 'chain', step = `${c.mode} ${c.stage} ${c.shot}`; if (shownMode !== c.mode) showMode(c.mode);
   if (shownStage !== step) { [...$('stages').children].forEach((b, i) => b.setAttribute('aria-pressed', i === c.stage)); shownStage = step; showOnly($('stagetext'), c.stage+(chained ? STAGES.length : 0)); put('modename', MODES[chained ? 0 : c.stage]); if (chained && follow) goAlong(c.stage, c.shot); }
@@ -238,6 +247,7 @@ function readouts(mpp) {
   put('eN', names[0]); put('rE1', first); put('rE2', `${names[2]}: ${second}`); put('rEn', names[1]); put('rE', first); put('rFn', names[2]); put('rF', second);
   put('rV', o.beta === null ? 'No beam' : (o.betaApproximate ? '≈ ' : '')+num(o.beta*100, 7)); put('rT', o.turnsHz === null ? chained ? 'Not in a ring' : 'No beam' : num(o.turnsHz)); put('rB', o.fieldT === null ? 'Not in a ring' : `${num(o.fieldT, 2)} T`);
   put('tN', chained ? 'Bunches' : 'Bunches, B1 | B2'); put('rN', !chained ? o.bunchesByBeam.map(n => num(n)).join(' | ') : o.bunches === null ? 'Long pulse' : c.stage === 4 ? `${o.enteredLhc} of ${o.bunches} in LHC` : num(o.bunches));
+  const current = chained ? o.segmentId : DETAIL[selected] ? selected : ''; if (current !== marked) markLine(marked = current); // the line in use stands out on the map
   put('where', WHERE[o.segmentId]); put('state', chained ? o.species === 'H-' ? 'H⁻ ions' : o.segmentId === 'lhc' ? o.arrival === 'complete' ? 'whole train' : 'first bunches' : `for beam ${c.shot+1}` : o.quantityContext === 'setpoint' ? 'empty, settings' : there[0] && there[1] ? 'both beams' : there[0] ? 'beam 1 only' : 'beam 2 only');
   const slow = c.slow, r = 10**Math.floor(Math.log10(slow)-1); put('slow', `${num(Math.round(slow/r)*r)} times`); put('dot', c.fine ? `${num(c.fine)} or ${num(c.slots)} slots` : c.slots > 1 ? `${num(c.slots)} bunch slots` : c.slots ? '1 bunch' : 'Sketch, no count');
   let n = 10**Math.floor(Math.log10(mpp*120)); n *= mpp*120/n >= 5 ? 5 : mpp*120/n >= 2 ? 2 : 1; if (lesson.tab === 'device' && mpp < .015) n = 1; $('scale').firstElementChild.style.width = `${(n/mpp).toFixed(0)}px`; put('scaleText', n >= 1000 ? `${num(n/1000)} km` : n >= 1 ? `${num(n)} m` : `${num(n*100)} cm`);
@@ -268,10 +278,11 @@ export function loop(now) {
   const t = controls.target; let mpp = metresPerPixel(); const high = t.y > HIGH, near = mpp < .25 && !high ? DETECTORS.find(id => { const p = groups[id].position; return hypot(p.x-t.x, p.z-t.z) < 40; }) : undefined;
   const far = ramp(mpp, .7, 1.4);
   const reach = camera.position.distanceTo(t); tunnel.visible = mpp < .9 && !(high && reach < 170); setLens(near ? FOV : lesson.tab === 'device' ? 40 : FOV+22*(1-ramp(reach, 11, 32)));
-  stepStraights(t, reach); const inside = [stepTunnel(t, reach), stepChain(t, reach, mpp)].some(Boolean), close = mpp < .9 && !near && reach < 170; setReach(close, inside, close && high); const { clock, colliding } = stepBeams(dt, { close: reach < 40, inside, get at() { return pathAt(t.x, t.z); } }); ringLine.u.alpha.value = ramp(mpp, .12, .4); ringLine.visible = ringLine.u.alpha.value > 0;
+  stepStraights(t, reach); const hosted = [stepTunnel(t, reach), stepChain(t, reach, mpp)].some(Boolean), way = stepTransfers(t, reach, mpp, hosted, selected === 'ions' && 'tt10'), // the ion loop shares the tunnel of TT10 and is shown without it
+     inside = hosted || way.inside, close = mpp < .9 && !near && reach < 170; setReach(close, inside, close && high, way.id); const { clock, colliding } = stepBeams(dt, { close: reach < 40, inside, get at() { return pathAt(t.x, t.z); } }); ringLine.u.alpha.value = ramp(mpp, .12, .4); ringLine.visible = ringLine.u.alpha.value > 0;
   for (const id of DETECTORS) groups[id].visible = mpp < 1.4;
   stepWorks(t, mpp, !!near || !high && reach < 45); // a viewer in the tunnel would look at the back of the cavern walls
-  stepIons(t, mpp); halls.visible = !near && mpp > .4 && mpp < 9;
+  stepIons(t, mpp, way.inside || selected === 'tt10'); halls.visible = !near && mpp > .4 && mpp < 9;
   injectors.visible = !near && mpp > .12; for (const l of injectors.children) l.u.alpha.value = ramp(mpp, .12, .4);
   for (const m of marks) { m.g.visible = far > 0; const on = hover === m.id; m.face.material.opacity = far*(on ? .55 : .3); m.edge.material.opacity = far; }
   for (const h of hits) h.visible &&= mpp > .3;
@@ -291,5 +302,5 @@ setupLesson({
 });
 run('fill'); size(); setPlay(state.playing); circleLine.visible = false;
 { const [p, t2] = pose(wanted()); camera.position.copy(p); controls.target.copy(t2); select(wanted(), false); }
-window.LHC = { THREE, scene, camera, controls, renderer, state, cycle, goTo, run, seek, getSnapshot, select, openDevice, openBunches, closeLesson, lesson, loop, metresPerPixel };
+window.LHC = { visit, THREE, scene, camera, controls, renderer, state, cycle, goTo, run, seek, getSnapshot, select, openDevice, openBunches, closeLesson, lesson, loop, metresPerPixel };
 requestAnimationFrame(t => { before = t; loop(t); $('load').remove(); setTimeout(prepareTunnel, 300, ...chain); });

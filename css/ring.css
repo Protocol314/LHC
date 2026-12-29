@@ -35,8 +35,9 @@ h1{font-size:16px} h2{font-size:13px;margin:0 0 6px}
 #tools{display:flex;gap:8px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line)}
 #tools .btn{flex:none}
 #info .btn:not(.go){margin-top:10px}
-#info .also{display:flex;gap:0 8px}
-#info .also .btn{flex:1 1 auto;padding:6px 4px}
+#info .also{display:flex;flex-wrap:wrap;gap:0 8px}
+#info .also .btn{flex:1 1 auto;padding:6px 8px;white-space:nowrap}
+#info .also .btn[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
 #views{flex:1;justify-content:flex-start;flex-wrap:nowrap;min-width:0}
 #views button{flex:none;border:1px solid transparent}
 #views button[aria-pressed=true]{background:var(--raise);border-color:var(--line);color:var(--accent)}

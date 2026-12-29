@@ -40,7 +40,7 @@ WebGL 2를 지원하는 브라우저와 인터넷 연결이 필요합니다. Thr
 ## 메인 링 페이지
 
 - **실제 모양:** 링은 완전한 원이 아닙니다. 공개된 자석 배열대로 자석을 하나씩 이어, 원호 8개와 528 m 직선 구간 8개로 만들었습니다. 오른쪽 패널의 **Compare with a perfect circle**을 켜면 원과 비교할 수 있습니다.
-- **입사 가속기:** Linac4, 부스터, PS, SPS가 실제 위치와 높이에 있습니다. LHC로 내려가는 TI 2와 TI 8을 포함해 양성자를 나르는 이송선도 이어져 있습니다. 왼쪽 목록에서 가속기를 고르면 그 터널 안으로 들어가 자석과 가속 공동을 바로 옆에서 봅니다. 이송선은 아직 선으로만 표시합니다.
+- **입사 가속기:** Linac4, 부스터, PS, SPS가 실제 위치와 높이에 있습니다. LHC로 내려가는 TI 2와 TI 8을 포함해 양성자를 나르는 이송선도 이어져 있습니다. 왼쪽 목록에서 가속기를 고르면 그 터널 안으로 들어가 자석과 가속 공동을 바로 옆에서 봅니다. TT10, TI 2, TI 8에는 저마다 터널이 있습니다. 지도에서 이름을 누르거나 **Injectors**에서 고르면, 가속기에서 갈라져 나오는 곳, 자석이 빔을 이끄는 가운데 구간, 다음 가속기로 들어가는 곳을 차례로 볼 수 있습니다.
 - **가속기 운전 한 주기:** 입사, 가속, 충돌, 빔 덤프, 감속까지 양성자를 따라가며 에너지, 속력, 쌍극자 자기장의 변화를 봅니다. 점은 번치가 들어갈 수 있는 자리 3,564곳 가운데 어디가 찼는지 보여 줍니다. 가속 공동은 양성자의 에너지를 높이고, 쌍극자 자석은 길을 휘게 하며, 사극자 자석은 빔을 모아 줍니다. 단계를 누르면 그 단계로 바로 이동합니다.
 - **Linac4에서 LHC까지:** 아래쪽에서 **Injector chain**을 고르면 한 번에 쏜 양성자를 따라 화면이 가속기 사이를 옮겨 갑니다. 부스터에서 나온 번치 3개가 PS에서 36개로 나뉘고, 이런 묶음 네 개가 SPS에 모여 번치 144개가 LHC로 내려갑니다. 빔 1 다음에는 빔 2 차례입니다. 첫 구간을 달리는 것은 수소 음이온(H⁻)이며, 부스터로 들어가면서 전자를 잃고 양성자가 됩니다. 화면을 끌거나 확대하면 자유롭게 둘러볼 수 있습니다.
 - **자석의 속:** PS나 SPS를 열고 **Look inside**를 누르면 PS 자석과 SPS의 쌍극자, 사극자, 가속 공동을 자른 모습이 나옵니다. 모두 같은 거리에서 1 m 눈금과 함께 보므로 크기를 비교할 수 있고, 각 장치가 빔에 하는 일은 화살표로 표시합니다. **Bunches**는 PS에서 번치가 나뉘는 순간과 SPS에 새 묶음이 들어오는 순간에 화면을 멈춥니다. 빔 1과 빔 2 중에서 고를 수 있습니다.
@@ -75,6 +75,7 @@ index.html, js/, css/   메인 링 페이지
   js/survey.js          입사 가속기의 자석과 가속 공동 위치
   js/chain.js           입사 가속기의 터널, 자석, 가속 공동
   js/injectors/         자석과 가속 공동의 단면, 멈출 순간, 설명문
+  js/transfers/         TT10, TI 2, TI 8의 경로, 터널, 자석과 링에 이어지는 자리
   js/tunnel.js          터널, 자석, 헬륨 공급관, 케이블, 조명
   js/layout.js          직선 구간의 장비 위치
   js/straights.js       가속 공동, 콜리메이터, 입사 장치, 빔 덤프 등 직선 구간의 장비
@@ -106,7 +107,9 @@ docs/qa/                무엇을 어떻게 확인했고 무엇을 확인하지 
 
 링 모양은 LHC 설계 논문의 자석 배열을 따릅니다. 실제 링은 1.4% 기울어 있지만 모델에서는 수평입니다. 네 실험의 위치는 실제와 45 m 안에서 일치합니다. 입사 가속기는 CERN이 공개한 빔 광학·측량 자료의 공통 좌표계를 따릅니다. TI 2와 TI 8의 끝은 모델의 링과 3 m 안에서 만나며, 이 차이는 각 선의 마지막 900 m에 나누어 맞췄습니다. PS 측량 파일은 부스터와 SPS로 이어지는 선에 맞도록 90° 돌려 썼습니다. Linac4와 부스터 사이의 굽은 구간은 근사입니다. 높이는 LHC 평면에서 잽니다.
 
-SPS, PS, 부스터의 자석, 가속 공동, 킥커, 셉텀은 CERN의 배열 파일에 나온 위치에 있고, Linac4는 설계 보고서를 따릅니다. SPS 터널과 Linac4 터널의 단면은 공개된 치수입니다. PS는 빔 높이만 공개되어 있어 터널 크기를 그림에서 어림했고, 부스터 터널도 추정한 크기입니다. 장비 모양은 사진과 도면을 단순화했으며 색은 실제와 조금 다를 수 있습니다. 작은 계측기는 넣지 않았고, 이송선이 들어오는 자리의 벽은 뚫려 있지 않습니다. 단면으로 보여 주는 자석의 속은 일부가 추정이며, 어떤 값이 추정인지는 [치수 목록](docs/geometry/ps-sps.md)에 적었습니다.
+SPS, PS, 부스터의 자석, 가속 공동, 킥커, 셉텀은 CERN의 배열 파일에 나온 위치에 있고, Linac4는 설계 보고서를 따릅니다. SPS 터널과 Linac4 터널의 단면은 공개된 치수입니다. PS는 빔 높이만 공개되어 있어 터널 크기를 그림에서 어림했고, 부스터 터널도 추정한 크기입니다. 장비 모양은 사진과 도면을 단순화했으며 색은 실제와 조금 다를 수 있습니다. 작은 계측기는 넣지 않았습니다. 단면으로 보여 주는 자석의 속은 일부가 추정이며, 어떤 값이 추정인지는 [치수 목록](docs/geometry/ps-sps.md)에 적었습니다.
+
+TT10, TI 2, TI 8도 같은 측량 파일과 배열 파일의 자석을 하나씩 따라갑니다. 링에 닿기 전 12~120 m 구간에서는 링의 빔 파이프에 이어지도록 최대 25 cm까지 옮겼습니다. TI 2와 TI 8 터널의 폭 3 m는 공개된 값입니다. TT10 터널의 폭, 여섯 접속부의 넓은 공간, 자석의 모양과 색은 추정입니다. 링 바로 옆의 좁은 구간에서는 작은 자석과 계측기 일부를 뺐습니다. CERN이 TT2라고 부르는 첫 구간도 이 모델에서는 TT10에 넣었습니다. 자세한 내용은 [이송선 자료](docs/geometry/transfers.md)에 있습니다.
 
 입사 과정은 최근 몇 년간 쓴 표준 빔을 따릅니다. 부스터가 한 번에 번치 3개를 보내고, PS가 이를 36개로 나누며, SPS는 2025년처럼 네 묶음을 모읍니다. 번치와 묶음 사이의 거리는 실제와 같고, 에너지, 속력, 초당 회전수, 쌍극자 자기장은 서로 맞게 계산한 값입니다. 도는 바퀴 수는 실제보다 훨씬 적고, 화면에서의 빠르기는 단계마다 다릅니다. 한 단계 안에서 에너지가 오르는 모양은 단순화했습니다. 자석 바로 옆에서는 빔이 걷는 속도로 계속 지나가는 모습으로 그리며, 이때 보이는 점의 수는 번치 수가 아닙니다.
 
@@ -141,7 +144,7 @@ LEIR와 Linac3 이송선의 자석은 CERN 측량 파일의 위치에 있고, Li
 - [CERN: Exploring potential performance increases](https://home.cern/accelerator-report-exploring-potential-performance-increases), 2024: PS에서 번치를 나누는 방식
 - [LHC Programme Coordination: ramp-up in 2025](https://lpc.web.cern.ch/Run3/RampUpConditions_2025.html): 빔마다 번치 2,460개, 4 × 36개 묶음
 - [CERN: Accelerators](https://home.cern/science/accelerators): 입사 가속기의 에너지, 길이, 가동 연도
-- LHC 설계 보고서 2권, [The site, buildings and underground structures](https://etpwww.etp.kit.edu/~rabbertz/Office/Physics_Talks/QNP06_200606/Publications/LHC_TDR_Vol_2_Chapter_2.pdf): 수직갱, 공동, 갱도, 건물
+- LHC 설계 보고서 2권, [The site, buildings and underground structures](https://etpwww.etp.kit.edu/~rabbertz/Office/Physics_Talks/QNP06_200606/Publications/LHC_TDR_Vol_2_Chapter_2.pdf): 수직갱, 공동, 갱도, 건물, TI 2와 TI 8 터널의 폭
 - W. Riegler, [LEP와 LHC의 공동과 수직갱 치수](https://indico.cern.ch/event/1196927/contributions/5031783/attachments/2507604/4309124/LHC%20LEP%20Dimensions%20%28Caverns,%20Shafts%29.pdf), 2022
 - [CERN 부지 지도](https://indico.cern.ch/event/687144/attachments/1656434/2651770/CERN_site_maps_merged.pdf), 2017: Point 1의 건물과 실험 건물의 윤곽
 - [LEIR in short](https://indico.cern.ch/event/685495/contributions/2811216/attachments/1568356/2718070/LEIR_in_short.pdf), [The Low Energy Ion Ring](https://home.cern/science/accelerators/low-energy-ion-ring), CERN: 납 이온의 에너지

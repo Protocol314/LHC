@@ -61,7 +61,7 @@ export function addFlash(position) {
 
 let phase = 0, clock = 0;                              // phase: path position of slot 0 (m)
 /** Close to the tunnel only the nearby part of the ring is drawn. Inside it the beams show through the magnets for a short way, not through the walls */
-export const setReach = (close, inside, away) => { for (const p of pairs) { p.front.visible = p.ghost.visible = !away; p.front.u.reach.value = close ? inside ? 150 : 900 : 0; p.ghost.u.reach.value = close ? inside ? 45 : 900 : 0; } for (const m of into) m.visible = !close && !away; };
+export const setReach = (close, inside, away, at) => { for (const p of pairs) { p.front.visible = p.ghost.visible = !away; p.front.u.reach.value = close ? inside ? 150 : 900 : 0; p.ghost.u.reach.value = close ? inside ? 45 : 900 : 0; } into.forEach((m, k) => { m.visible = !close || at === ['ti2', 'ti8'][k]; m.material.depthTest = !close; m.u.reach.value = close ? inside ? 60 : 150 : 0; }); };
 /* One shot through the injectors, while the LHC stays empty */
 function stepChain(dt, seen) {
   const c = cycle, mpp = metresPerPixel(), run = state.playing ? dt : 0; if (run) { c.t += run/STEPS[c.stage][2]; if (c.t >= 1) { c.t = 0; if (++c.stage === STEPS.length) { c.stage = 0; c.shot = 1-c.shot; } } }

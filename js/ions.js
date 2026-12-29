@@ -88,6 +88,6 @@ function build() {
   scene.add(g); return g;
 }
 /** Show the ion machines when the target is near them. They are built the first time */
-export function stepIons(target, mpp) {
-  const on = mpp < .35 && hypot(target.x+1433, target.z-4575) < 160; if (on) group ??= build(); if (group) group.visible = on; return on;
+export function stepIons(target, mpp, hide) {
+  const on = !hide && mpp < .35 && hypot(target.x+1433, target.z-4575) < 160; if (on) group ??= build(); if (group) group.visible = on; return on;
 }

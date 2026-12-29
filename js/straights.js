@@ -5,6 +5,7 @@ import { PI, D2R, sin, cos, abs, min, hypot } from '../shared/js/util.js';
 import { S, circle } from '../shared/js/solid.js';
 import { C, POINT, DUMP, at, dumpAt } from './ring.js';
 import { COLD, GEAR, girthAt, middle } from './layout.js';
+import { DETAIL } from './transfers/junctions.js';
 import { FLOOR, BORE, VESSEL, LAMP, STEP, paint, Kit, putAt, instanced } from './surface.js';
 import { tunnel, P, along, turned, moved, band, bolts, folds, jack, saddle, jointKit } from './tunnel.js';
 
@@ -182,8 +183,8 @@ for (let k = 1; k <= 8; k++) {
 }
 
 /* ---------- the way into the ring ---------- */
-/* The end of the injection lines, from the wall of the tunnel to the first septum. The beam arrives from outside, 12 mrad from the direction of the ring */
-for (const [k, e, start] of [[2, -1, 192.9], [8, 1, 192.9]]) {
+/* The end of the injection lines, only for a line without its own tunnel (see transfers/meshes.js), from the wall of the tunnel to the first septum. The beam arrives from outside, 12 mrad from the direction of the ring */
+for (const [k, e, start] of [...(DETAIL.ti2 ? [] : [[2, -1, 192.9]]), ...(DETAIL.ti8 ? [] : [[8, 1, 192.9]])]) {
   const list = []; for (let d = start+5; d < 320; d += 3) list.push({ ...at(middle(k)+e*d), r: -.2, line: true }); const from = middle(k);
   const out = s => { const d = abs(s-from), a = Math.max(0, d-264-(k === 8 ? -11.25 : 0)); return .23+.012*(d-215)+a*a/8472; }; if (e < 0) list.reverse();
   along([{ line: circle(.035, 12), paint: P.bright, round: [0, 0, 1], when: s => abs(s-from) > 215 && out(s) < 1.7, shift: s => [out(s), -.055] }], list, tunnel);

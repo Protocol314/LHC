@@ -7,6 +7,7 @@ import { rtS, fsTri, aoMat, outMat } from '../shared/js/postfx.js';
 import { C, POINT, LHCB, ring, at, magnets, apart } from './ring.js';
 import { girthAt, coldAt } from './layout.js';
 import { figure } from './machine.js';
+import { opened, withEnds } from './transfers/junctions.js';
 import { FLOOR, BORE, VESSEL, QRL, LAMP, STEP, paint, surface, swept, turnTo, Kit, putAt, instanced } from './surface.js';
 
 export const tunnel = new THREE.Group(); scene.add(tunnel);
@@ -35,15 +36,14 @@ export const P = {
     An open profile is visible from one side only. Closed ones get end faces. when(s): where the profile exists, shift(s): moves it to [outward, up] */
 function sweep(profiles, group) {
   for (let k = 0; k < 8; k++) {
-    const list = []; let last = -1e9; const push = s => { list.push(inHall(s) ? null : { ...at(s), ...beside(s) }); last = s; };
-    for (const p of ring) if (p.s >= k*C/8 && p.s <= (k+1)*C/8 && p.s-last > 5.9) push(p.s); push((k+1)*C/8-1e-6);
-    along(profiles, list, group);
+    const places = []; for (const p of ring) if (p.s >= k*C/8 && p.s <= (k+1)*C/8 && !(p.s-places.at(-1) <= 5.9)) places.push(p.s); places.push((k+1)*C/8-1e-6);
+    along(profiles, withEnds('lhc', places).map(s => inHall(s) ? null : { ...at(s), ...beside(s) }), group);
   }
 }
-/** The same along any list of frames as given by at(), with r and line as in putAt(). null leaves a gap */
+/** The same along any list of frames as given by at(), with r and line as in putAt(). null leaves a gap. Frames with up and h3 stand on the slope */
 export function along(profiles, list, group, material = swept) {
   const pos = [], nor = [], col = [], sur = [], loc = [], way = [], index = [];
-  const point = (q, e, nu, nv, nz, paint, by) => { if (by) e = [e[0]+by[0], e[1]+by[1]]; pos.push(q.x+q.ox*e[0], e[1]+(q.y ?? 0), q.z+q.oz*e[0]); nor.push(q.ox*nu+q.hx*nz, nv, q.oz*nu+q.hz*nz); col.push(...paint.c); sur.push(...paint.s); loc.push(e[0], e[1], q.s, q.r); way.push(q.ox, q.oz, q.line ? 1 : 0); };
+  const point = (q, e, nu, nv, nz, paint, by) => { if (by) e = [e[0]+by[0], e[1]+by[1]]; if (q.up) pos.push(q.x+q.ox*e[0]+q.up[0]*e[1], q.y+q.up[1]*e[1], q.z+q.oz*e[0]+q.up[2]*e[1]); else pos.push(q.x+q.ox*e[0], e[1]+(q.y ?? 0), q.z+q.oz*e[0]); if (q.up) { const [a, b, c] = q.up, [d, f, g] = q.h3; nor.push(q.ox*nu+a*nv+d*nz, b*nv+f*nz, q.oz*nu+c*nv+g*nz); } else nor.push(q.ox*nu+q.hx*nz, nv, q.oz*nu+q.hz*nz); col.push(...paint.c); sur.push(...paint.s); loc.push(e[0], e[1], q.s, q.r); way.push(q.ox, q.oz, q.line ? 1 : 0); };
   for (const { line, paint, open, round, when, shift } of profiles) {
     const runs = [[]]; for (const q of list) if (!q || when && !when(q.s)) { if (runs.at(-1).length) runs.push([]); } else runs.at(-1).push(q);
     const n = line.length; let area = 0; line.forEach((p, i) => { const q = line[(i+1)%n]; area += p[0]*q[1]-q[0]*p[1]; }); const f = area < 0 && !open ? line.slice().reverse() : line;
@@ -59,11 +59,12 @@ export function along(profiles, list, group, material = swept) {
   set('position', pos, 3); set('normal', nor, 3); set('color', col, 3); set('surf', sur, 4); set('loc', loc, 4); set('way', way, 3); g.setIndex(index); group.add(new THREE.Mesh(g, material));
 }
 const arc = (r, from, to, n) => Array.from({ length: n+1 }, (_, i) => { const a = (from+(to-from)*i/n)*D2R; return [BORE.x+r*cos(a), BORE.y+r*sin(a)]; });
+const walled = s => !opened('lhc', s);             // the outer wall is missing where the injection lines come in
 const OPEN = 84, LOW = Math.asin((FLOOR-BORE.y)/BORE.r)/D2R, EDGE = .51, DITCH = -1.41, foot = Math.asin((DITCH-BORE.y)/BORE.r)/D2R; // the lining is cut open from the top to the floor on the inner side
 {
   const lining = [...arc(BORE.r, OPEN, -180-LOW, 44), ...arc(BORE.r+.28, -180-LOW, OPEN, 30)];
   sweep([
-    { line: arc(BORE.r, OPEN, foot, 34), paint: P.lining, open: true, round: [BORE.x, BORE.y, -1] }, { line: lining.map(([x, y], i) => i <= 44 ? [BORE.x+(x-BORE.x)*1.004, BORE.y+(y-BORE.y)*1.004] : [x, y]), paint: P.cut },
+    { line: arc(BORE.r, OPEN, foot, 34), paint: P.lining, open: true, round: [BORE.x, BORE.y, -1], when: walled }, { line: lining.map(([x, y], i) => i <= 44 ? [BORE.x+(x-BORE.x)*1.004, BORE.y+(y-BORE.y)*1.004] : [x, y]), paint: P.cut, when: walled },
     { line: [[BORE.x-BORE.r*cos(LOW*D2R), FLOOR], [EDGE, FLOOR], [EDGE, DITCH], ...arc(BORE.r, foot, -180-LOW, 14)], paint: P.floor },
     { line: circle(QRL.r, 30, QRL.x, QRL.y), paint: P.qrl, round: [QRL.x, QRL.y, 1], when: hasLine },
     ...[-1, 1].map(e => ({ line: circle(.04, 12), paint: P.bright, round: [0, 0, 1], when: s => !inArc(s) && apart(s) > .13, shift: s => [e*apart(s)/2, 0] })), // two beam pipes through the straight sections
@@ -71,7 +72,7 @@ const OPEN = 84, LOW = Math.asin((FLOOR-BORE.y)/BORE.r)/D2R, EDGE = .51, DITCH =
   ], tunnel);
 }
 /* The rest of the lining and what hangs from it. Shown only to a viewer inside the tunnel */
-const inner = new THREE.Group(); tunnel.add(inner);
+export const inner = new THREE.Group(); tunnel.add(inner);
 sweep([{ line: arc(BORE.r, 180-LOW, OPEN, 30), paint: P.lining, open: true, round: [BORE.x, BORE.y, -1] }], inner);
 
 /* One instanced mesh per octant, so that parts out of sight are skipped. list: [path position, stretch] */
@@ -183,7 +184,7 @@ export const SPOT = magnets.dipole[70][0]+7.83; // where the tunnel view stops: 
 const cell = quads.findIndex(q => q[0] > SPOT) % 2, REACH = 230;
 const near = new THREE.Group(); tunnel.add(near);
 const steps = Array.from({ length: Math.round(C/STEP) }, (_, i) => (i+.5)*STEP).filter(s => !inHall(s-STEP/2) && !inHall(s+STEP/2));
-const small = [[dipoleKit, dipoles], [quadKit, quads.map(q => q[0])], [jumperKit, [...quads.filter((_, i) => i%2 === cell).map(q => q[0]), ...coldAt].sort((a, b) => a-b)], [jointKit, joints], [wallKit, steps], [lineKit, steps.filter(s => hasLine(s-STEP/2) && hasLine(s+STEP/2))], [roofKit, steps, inner], [figureKit, [SPOT]]].map(([kit, list, parent = near]) => {
+const small = [[dipoleKit, dipoles], [quadKit, quads.map(q => q[0])], [jumperKit, [...quads.filter((_, i) => i%2 === cell).map(q => q[0]), ...coldAt].sort((a, b) => a-b)], [jointKit, joints], [wallKit, steps.filter(walled)], [lineKit, steps.filter(s => hasLine(s-STEP/2) && hasLine(s+STEP/2))], [roofKit, steps, inner], [figureKit, [SPOT]]].map(([kit, list, parent = near]) => {
   const pitch = list.length > 1 ? Math.min(...list.slice(1).map((s, i) => s-list[i])) : 1e9, m = instanced(kit.geo(), Math.min(list.length, Math.ceil(2*REACH/pitch)+2)); m.frustumCulled = false; m.count = 0; parent.add(m); return { m, list, max: m.instanceMatrix.count };
 });
 

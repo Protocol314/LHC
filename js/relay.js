@@ -4,7 +4,7 @@ import { max, min } from '../shared/js/util.js';
 import { scene, wake } from './view.js';
 import { C } from './ring.js';
 import { beamPath } from './machine.js';
-import { injection } from './injectors.js';
+import { injection, course } from './injectors.js';
 import { PATHS, LAPS, legs, late, speed, SECONDS, APART as A, BATCH } from './physics/paths.js';
 import { SLOT } from './physics/slots.js';
 import { sampleChain, pulse } from './physics/chain.js';
@@ -60,10 +60,10 @@ function beam(id, geometry, { gap = 0, dir = 1, only = -1, k = -1, width = 7 } =
 }
 beam('linac4', strip([0, 25, 50, LINAC4.L].map(s => ({ ...LINAC4.at(s), s })))); beam('lt', strip(PATHS.lt));
 for (const only of [0, 1, 2]) beam('booster', strip(LAPS.booster.map(p => ({ ...p, y: p.y+[0, -.36, .36][only] }))), { only });
-beam('btp', strip(PATHS.btp)); beam('ps', strip(LAPS.ps)); beam('tt10', strip(PATHS.tt10)); beam('sps', strip(LAPS.sps));
-const joins = ['ti2', 'ti8'].map((id, k) => { const dir = k ? -1 : 1, g = injection(id, dir), s = g.attributes.along.array; beam(id, strip(PATHS[id]), { k }); beam('lhc', strip(beamPath.map(p => ({ ...p, lane: dir*(p.lane ?? 0), half: dir*(p.half ?? 0) }))), { k, dir, gap: 7 }); return s[s.length-1]*dir; });
+beam('btp', strip(PATHS.btp)); beam('ps', strip(LAPS.ps)); beam('tt10', strip(course('tt10'))); beam('sps', strip(LAPS.sps));
+const joins = ['ti2', 'ti8'].map((id, k) => { const dir = k ? -1 : 1, g = injection(id, dir), s = g.attributes.along.array; beam(id, strip(course(id)), { k }); beam('lhc', strip(beamPath.map(p => ({ ...p, lane: dir*(p.lane ?? 0), half: dir*(p.half ?? 0) }))), { k, dir, gap: 7 }); return s[s.length-1]*dir; });
 
-const SIGHT = { booster: 15, ps: 26 };             // metres: inside a small ring the beam must not show through the inner wall
+const WAY = ['tt10', 'ti2', 'ti8'], SIGHT = { booster: 15, ps: 26 };             // metres: inside a small ring the beam must not show through the inner wall
 let phase = 0;
 export const hideRelay = () => { for (const b of beams) b.m.visible = false; };
 /** Draw step i at time t. close: seen from next to the magnets, where a steady stream passes by at walking pace; reach: how far it is drawn there */
@@ -71,7 +71,7 @@ export function drawRelay(o, i, t, k, { close, inside, run, mpp }) {
   const g = legs[k]; phase = (phase+pace(0, t, k, close, mpp)*run) % 1e4;
   for (const { id, m, u, only, k: own } of beams) {
     m.visible = false; if (own >= 0 && own !== k) continue; let on = false; const leg = g[id];
-    u.color.value.set(COLORS[k]); u.alpha.value = 1; u.near.value = 0; u.split.value = o.split; u.phase.value = phase; u.reach.value = close ? inside ? SIGHT[id] ?? 60 : 400 : 0;
+    u.color.value.set(COLORS[k]); u.alpha.value = 1; u.near.value = 0; u.split.value = o.split; u.phase.value = phase; u.reach.value = close ? inside ? SIGHT[id] ?? 60 : WAY.includes(id) ? 150 : 400 : 0;
     if (id === 'linac4' || id === 'lt') {
       const from = id === 'lt' ? LINAC4.L : 0; on = i === 0 && o.head > from && o.tail < (from || LINAC4.L)+(from ? end(PATHS.lt) : 0); u.trail.value = 1; u.head.value = o.head-from; u.lower.value = o.tail-from; u.pitch.value = close ? 2 : max(6, mpp*16); u.long_.value = u.pitch.value*.22;
     } else if (id === 'booster') {
