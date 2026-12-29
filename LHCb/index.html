@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LHCb Detector, 1:1 Model</title>
+<meta name="description" content="Interactive full-scale 3D model of the LHCb detector at CERN's Large Hadron Collider, with section cuts and specifications for every subsystem.">
+<link rel="canonical" href="https://protocol314.github.io/LHC/LHCb/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LHCb Detector, 1:1 Model">
+<meta property="og:title" content="LHCb Detector, 1:1 Model">
+<meta property="og:description" content="Walk around, cut open and explore a full-scale 3D model of the LHCb detector at CERN's Large Hadron Collider.">
+<meta property="og:url" content="https://protocol314.github.io/LHC/LHCb/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="../shared/css/style.css">
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"},
+ "integrity":{
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js":"sha384-GY5FqjttLCFRt/McQbyaVdCk2O1IQtOeX8Py6NfD89BIAsIyJFRl4UgSXrk2vXAk",
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js":"sha384-aJoe4qqS/DgF2jh9njAuvA6QIveJYoCuYOfYjdFY8P3eawzmc9bEQ40jq2TvOyuP"}}
+</script>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="3D model of the LHCb detector. Drag to rotate, scroll to zoom, right-drag to pan"></canvas>
+<aside class="panel" id="left" aria-label="Components">
+  <section><h1>LHCb Detector</h1><p class="sub">21 m long, 10 m high, 5,600 t<br>1 unit = 1 m, full scale</p><p class="sub"><a href="../#lhcb">Back to the LHC ring</a></p></section>
+</aside>
+<div id="load" role="status"><p id="loadmsg">Building the detector</p></div>
+<script src="../shared/js/boot.js"></script>
+<script type="module" src="js/main.js" onerror="bootFail()"></script>
+</body>
+</html>

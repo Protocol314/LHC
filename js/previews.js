@@ -63,15 +63,16 @@ groups.cms = make('cms', POINT(5), [-11, 11, 9.2], -8.8, [15, 105], ({ add, tube
 });
 PARTS.cms = [['Tracker',-.2,.75,-1.5],['Calorimeters',2.3,.62,2.5],['Solenoid',-.85,3.2,5],['Iron yoke',-1.8,6.7,2.5],['Muon chambers',-1.4,5.15,-3]];
 
-groups.lhcb = make('lhcb', LHCB, [-3, 20, 8.6], -5.6, null, ({ add }) => {
+groups.lhcb = make('lhcb', LHCB, [-3, 20, 8.6], -6.3, null, ({ add }) => {
   const wall = (x, y, z0, z1, hole = .15) => S().extrude([[-x,-y],[x,-y],[x,y],[-x,y]], z0, z1, 'z', [[[-hole,-hole],[hole,-hole],[hole,hole],[-hole,hole]]]);
-  add(S().ring(.06,.5,-.4,.8,48), 0x6f9ccc); add(wall(1,2,.99,2.19,.12), 0x8fa9bd); add(wall(.76,.67,2.3,2.7,.1), 0x5b93c9);
-  add(S().extrude([[-5.5,-4],[5.5,-4],[5.5,4],[-5.5,4]], 3.9, 6.6, 'z', [[[-2.2,-1.7],[2.2,-1.7],[2.2,1.7],[-2.2,1.7]]]), 0x3f6ea5);
-  const coil = S(); for (const y of [1.75, -2.55]) coil.extrude([[-4.4,3.3],[4.4,3.3],[4.4,7.2],[-4.4,7.2]], y, y+.8, 'y', [[[-3.2,4.1],[3.2,4.1],[3.2,6.4],[-3.2,6.4]]]); add(coil, 0xc0713f);
-  for (const z of [7.85,8.55,9.25]) add(wall(3.2,2.45,z-.12,z+.12), 0x9fc6b8);
-  add(wall(3.6,3.6,9.6,11.9,.2), 0x8fa9bd); add(wall(3.9,3.15,12.5,13.3,.3), 0xd3a23f); add(wall(4.2,3.4,13.35,15,.3), 0x5f8f74);
-  [[15.2,4.8,4],[16.4,5.2,4.3],[17.6,5.6,4.65],[18.8,6,5]].forEach(([z, x, y], i) => { add(wall(x,y,z-.15,z+.15,.3), 0xc8ccce, .4, .5); if (i < 3) add(wall(x+.1,y+.1,z+.25,z+1.05,.3), 0x7a4b3c); });
-  add(S().box(-4.6,4.6,-5.6,-4,4,6.5).box(-3,3,-5.6,-3.65,9.8,11.7).box(-3.6,3.6,-5.6,-3.45,12.6,14.9).box(-.7,.7,-5.6,-2.05,1.1,2.1), 0x868c90);
+  add(S().ring(.06,.5,-.5,.95,48), 0x6f9ccc); add(wall(1.02,2,.99,2.17,.12), 0x8fa9bd); add(wall(1.02,.98,2.27,2.7,.06), 0x5b93c9);
+  /* Magnet: sloping yoke blocks above and below, pillars at the sides. extrude along x takes [y, z] */
+  const yoke = S(); for (const q of [-1, 1]) { yoke.extrude([[1.129,3.838],[1.797,6.454],[4.006,5.89],[4.006,3.103]].map(([y, z]) => [q*y, z]), -5.5, 5.5, 'x'); yoke.box(Math.min(q*3.3,q*5.5), Math.max(q*3.3,q*5.5), -1.12, 1.12, 3.5, 6.59); } add(yoke, 0x3f6ea5);
+  const coil = S(); for (const q of [-1, 1]) for (const [y, z] of [[1.75,2.95],[2.65,6.7]]) coil.box(-2.9, 2.9, Math.min(q*(y-.42),q*(y+.42)), Math.max(q*(y-.42),q*(y+.42)), z, z+.75); add(coil, 0xc9c0a8);
+  for (const z of [7.931,8.613,9.298]) add(wall(3.18,2.43,z-.13,z+.13), 0x9fc6b8);
+  add(wall(3.7,3.18,9.48,11.84,.2), 0x8fa9bd); add(wall(3.9,3.17,12.52,13.34,.24), 0x5f9e6e); add(wall(4.2,3.41,13.39,15.05,.26), 0xb08a4e);
+  [[15.27,4.9,4.1],[16.47,5.3,4.45],[17.67,5.3,4.75],[18.87,6.15,5]].forEach(([z, x, y], i) => { add(wall(x,y,z-.17,z+.17,.25), 0xc7a24a); if (i < 3) add(wall(5.69,4.95,z+.2,z+1,.2), 0x6b7077); });
+  add(S().box(-5,5,-4.2,-3.9,7.14,11.87).box(-5,5,-6.3,-4.2,7.14,7.74).box(-4.2,4.2,-6.3,-4.02,3.45,5.55).box(-4.2,4.2,-6.3,-3.42,12.6,15).box(-1.5,1.5,-6.3,-2.1,.3,2.15), 0x868c90);
 });
 PARTS.lhcb = [['Vertex locator',0,.5,.2],['Dipole magnet',0,4,5.2],['Tracker',0,2.45,8.55],['Calorimeters',0,3.4,14],['Muon chambers',0,5,18.8]];
 
