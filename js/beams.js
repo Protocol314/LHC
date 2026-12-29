@@ -2,15 +2,16 @@
 import * as THREE from 'three';
 import { max, min } from '../shared/js/util.js';
 import { scene, state, metresPerPixel, wake, unit } from './view.js';
-import { C, POINT, at } from './ring.js';
+import { C, POINT, DUMP, dumpAt } from './ring.js';
 import { beamPath } from './machine.js';
+import { injection } from './injectors.js';
 import { strip, line, SLOT, density } from './lines.js';
 
 const E0 = 450, E1 = 6800, PROTON = .9382720813, LIGHT = 299792458;    // GeV, GeV, GeV, m/s
 export const BUNCHES = 2500;                                           // per beam in recent running
 /* Stage: name, real duration, seconds on screen, points that are active, text */
 export const STAGES = [
-  ['Injection', '16+ min', 12, [2, 8], 'The Super Proton Synchrotron sends in protons at 450 GeV. Beam 1 enters near Point 2, beam 2 near Point 8, in twelve batches each.'],
+  ['Injection', '16+ min', 12, [2, 8], 'The Super Proton Synchrotron sends in protons at 450 GeV. Beam 1 comes down line TI 2 to Point 2, beam 2 down line TI 8 to Point 8, in twelve batches each.'],
   ['Ramp', '~20 min', 14, [4], 'Radio-frequency cavities at Point 4 push the protons once per turn, by about 0.5 MeV. The dipole field rises in step to keep them on the same path. Their speed hardly changes, because they already move at almost the speed of light.'],
   ['Collisions', 'hours', 16, [1, 2, 5, 8], 'The beams cross inside the four experiments. They swap sides there, so both travel the same distance per turn.'],
   ['Dump', '89 µs', 7, [6], 'Fast magnets at Point 6 steer both beams out of the ring within a single turn, into blocks at the end of straight tunnels.'],
@@ -23,18 +24,16 @@ export const goTo = i => { cycle.stage = i; cycle.t = 0; wake(); };
 
 const geo = strip(beamPath), B1 = 0x6fb1f0, B2 = 0xf0705c, pairs = [];
 for (const [dir, color, way] of [[1, B1, 1], [-1, B2, -1]]) {
-  const g = dir > 0 ? geo : geo.clone(); if (dir < 0) g.setAttribute('lane', new THREE.Float32BufferAttribute(geo.attributes.lane.array.map(v => -v), 1));
+  const g = dir > 0 ? geo : geo.clone(); if (dir < 0) for (const k of ['lane', 'half_']) g.setAttribute(k, new THREE.Float32BufferAttribute(geo.attributes[k].array.map(v => -v), 1));
   const base = { color, width: 7, gap: 7, dots: .8, dir: way, order: 4 }, front = line(g, base), ghost = line(g, { ...base, alpha: .4, over: true, order: 5 }); // the second one shows through magnets and detectors
   pairs.push({ way, front, ghost, all: [front, ghost] }); scene.add(front, ghost);
 }
-/* Straight lines into and out of the ring */
-function spur(s, dir, from, to, opts) {
-  const p = at(s), n = 40, pts = Array.from({ length: n+1 }, (_, i) => { const d = (from+(to-from)*i/n)*dir; return { s: s+d, x: p.x+p.hx*d, z: p.z+p.hz*d, hx: p.hx, hz: p.hz }; });
-  const m = line(strip(pts), { width: 7, dots: .8, gap: 0, dir, order: 3, ...opts }); scene.add(m); return m;
+/* Lines into and out of the ring */
+function dump(dir, color) {
+  const m = line(strip(Array.from({ length: 41 }, (_, i) => dumpAt(dir, i/40*DUMP))), { width: 7, dots: .8, gap: 0, dir, order: 3, color, from: POINT(6) }); scene.add(m); return m;
 }
-const into = [spur(POINT(2)-150, 1, -950, 0, { color: B1 }), spur(POINT(8)+160, -1, -950, 0, { color: B2 })];
-const out = [spur(POINT(6), 1, 0, 795, { color: B1, from: POINT(6) }), spur(POINT(6), -1, 0, 795, { color: B2, from: POINT(6) })];
-export const SPURS = { sps: [POINT(2)-150, -950, POINT(8)+160, 950], dump: [POINT(6), 795] };
+const into = [['ti2', 1, B1], ['ti8', -1, B2]].map(([id, dir, color]) => { const m = line(injection(id, dir), { color, width: 7, dots: .8, dir, order: 3 }); scene.add(m); return m; });
+const out = [dump(1, B1), dump(-1, B2)];
 
 /* Flashes at the collision points */
 export const hits = [];
@@ -56,6 +55,8 @@ export function machine(i, t) {
   const field = (stage === 'Ramp down' ? E1+(E0-E1)*smooth(t) : energy)/(.299792458*2803.98), speed = energy ? Math.sqrt(1-1/(gamma*gamma)) : 0;
   return { n, energy, field, speed, gone, bunches: Math.round(BUNCHES*n[0]/12*max(0, 1-gone/C)) };
 }
+/** Close to the tunnel only the nearby part of the ring is drawn. Inside it the beams show through the magnets for a short way, not through the walls */
+export const setReach = (close, inside) => { for (const p of pairs) { p.front.u.reach.value = close ? inside ? 150 : 900 : 0; p.ghost.u.reach.value = close ? inside ? 45 : 900 : 0; } for (const m of into) m.visible = !close; };
 export function stepBeams(dt) {
   const mpp = metresPerPixel(), need = 20*mpp; let i = FACTORS.findIndex(f => f*SLOT >= need); if (i < 0) i = FACTORS.length-1;
   density.coarse.value = FACTORS[i]; density.fine.value = FACTORS[max(0, i-1)]; density.mix.value = i ? min(1, max(0, (FACTORS[i-1]*SLOT/need-.65)/.35)) : 0; cycle.slots = FACTORS[i];

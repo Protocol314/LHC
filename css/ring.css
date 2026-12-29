@@ -16,7 +16,7 @@ h1{font-size:16px} h2{font-size:13px;margin:0 0 6px}
 #left{grid-area:left;display:flex;flex-direction:column;overflow:hidden}
 #left .scroll{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 #right{grid-area:right;scrollbar-gutter:stable}
-.row{padding-left:0} .row button{padding:5px 6px}
+.row{padding-left:0} .row button{padding:3px 6px}
 .row b{font-weight:400;color:var(--muted);min-width:20px}
 .row small{text-align:right;white-space:nowrap}
 .row.on b,.row.on button{color:var(--accent)}

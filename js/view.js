@@ -1,7 +1,8 @@
 // Renderer, camera, lights and camera flights across very different scales
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { $, min, max, D2R } from '../shared/js/util.js';
+import { $, abs, min, max, D2R } from '../shared/js/util.js';
+import { rtS, rtA, fsCam, fsScene, fsTri, aoMat, outMat } from '../shared/js/postfx.js';
 
 export const canvas = $('c');
 export let renderer;
@@ -9,7 +10,9 @@ try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPrefere
 catch (e) { window.bootFail('WebGL 2 is not available in this browser. Turn on hardware acceleration and try again.'); throw e; }
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
 export const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0d1014);
-export const camera = new THREE.PerspectiveCamera(32, 1, 1, 90000);
+const SKY = scene.background.clone(), SKY_CLOSE = new THREE.Color(0x1e2126); // the second one ends up the same after the tone mapping of close-ups
+export const FOV = 32;                                 // vertical field of view (degrees), wider inside the tunnel
+export const camera = new THREE.PerspectiveCamera(FOV, 1, 1, 90000);
 export const controls = new OrbitControls(camera, canvas);
 Object.assign(controls, { enableDamping: true, dampingFactor: .09, zoomToCursor: true, screenSpacePanning: false, minDistance: 3, maxDistance: 45000, zoomSpeed: 2.6, maxPolarAngle: 1.5 });
 scene.add(new THREE.HemisphereLight(0xe6edf3, 0x4d4842, 1.7));
@@ -26,9 +29,16 @@ export const view = { w: 1, h: 1 };
 /* Distance factor that fits a detector into the view */
 export const fit = () => max(1, 1.12*view.h/view.w);
 
+export function setLens(fov) { if (abs(fov-camera.fov) > .01) { camera.fov = fov; camera.updateProjectionMatrix(); unit.value = 2*Math.tan(fov*D2R/2)/view.h; wake(); } }
+/* Resolution of the close-up picture, lowered in steps if the computer cannot keep up */
+const LEVELS = [1, .8, .62, .48]; let level = 0, pace = 0;
+function sizeClose() {
+  const pr = renderer.getPixelRatio(), k = min(1, 1.5/pr)*LEVELS[level], w = Math.round(view.w*pr*k), h = Math.round(view.h*pr*k);
+  rtS.setSize(w, h); rtA.setSize(w, h); aoMat.uniforms.res.value.set(w, h); outMat.uniforms.res.value.set(w, h);
+}
 export function resize() {
   view.w = max(1, $('view').clientWidth); view.h = max(1, $('view').clientHeight);
-  renderer.setPixelRatio(min(devicePixelRatio || 1, 2)); renderer.setSize(view.w, view.h, false);
+  renderer.setPixelRatio(min(devicePixelRatio || 1, 2)); renderer.setSize(view.w, view.h, false); level = pace = 0; sizeClose();
   camera.aspect = view.w/view.h; camera.updateProjectionMatrix(); unit.value = 2*Math.tan(camera.fov*D2R/2)/view.h; wake();
 }
 controls.addEventListener('change', () => wake());
@@ -52,6 +62,15 @@ export function stepFlight(dt) {
   controls.target.lerpVectors(fly.t0, fly.t1, end ? 1 : min(1, fly.u(s)));
   camera.position.copy(controls.target).addScaledVector(fly.d0.clone().lerp(fly.d1, k).normalize(), end ? fly.w1 : fly.w(s)); wake(); if (end) fly = null;
 }
-export function draw() {
-  const d = camera.position.distanceTo(controls.target); fill.position.copy(camera.position).sub(controls.target).normalize(); camera.near = max(.05, min(150, d*.01)); camera.updateProjectionMatrix(); renderer.render(scene, camera);
+/** Draw a frame. Close-ups get contact shadows (screen-space ambient occlusion). ms: time since the last frame */
+export function draw(close, ms) {
+  const d = camera.position.distanceTo(controls.target); fill.position.copy(camera.position).sub(controls.target).normalize();
+  camera.near = max(.05, min(150, d*.01)); camera.far = close ? 6000 : 90000; camera.updateProjectionMatrix();
+  scene.background = close ? SKY_CLOSE : SKY;
+  if (!close) { renderer.render(scene, camera); return; }
+  if (ms > 0 && ms < 250) { pace = pace ? pace*.9+ms*.1 : ms; if (pace > 34 && level < LEVELS.length-1) { level++; pace = 0; sizeClose(); } }
+  renderer.setRenderTarget(rtS); renderer.render(scene, camera);
+  aoMat.uniforms.PI_.value.copy(camera.projectionMatrixInverse); aoMat.uniforms.PM.value.copy(camera.projectionMatrix);
+  fsTri.material = aoMat; renderer.setRenderTarget(rtA); renderer.render(fsScene, fsCam);
+  fsTri.material = outMat; renderer.setRenderTarget(null); renderer.render(fsScene, fsCam);
 }
