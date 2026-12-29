@@ -72,6 +72,22 @@ summary{cursor:pointer;font-size:14px;padding:4px 0}
 dl{display:grid;align-items:baseline;grid-template-columns:auto 1fr;gap:4px 12px;margin:8px 0 0;font-size:14px}
 dt{color:var(--muted);white-space:nowrap} dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 #info p{margin:4px 0 0;font-size:14px;color:var(--text)}
+/* Signals by particle. On a narrow screen the lesson leaves the panel and stands above the dock */
+#lessons .seg+*{margin-top:8px}
+#lessons>.btn{width:100%} #lessons [hidden],#demo [hidden],#demo[hidden]{display:none}
+#demo p{margin:8px 0 0;font-size:14px} #demo p.sub{color:var(--muted)}
+#demo{margin-top:12px}
+#demo .head{display:flex;align-items:center;gap:8px;flex-wrap:wrap} #demo h2{margin:0} #demo .head .btn{flex:none;margin-left:auto;padding:4px 8px}
+.badge{border:1px solid var(--muted);color:var(--muted);padding:0 6px;font-size:12px;line-height:18px}
+#demo .at b{font-weight:600} #demo .at span{color:var(--muted)}
+.sign{width:16px;height:16px;margin-right:6px;vertical-align:-3px} .sign path{fill:#ff8a1f;stroke:#fff;stroke-width:.14}
+#demo .steps{display:flex;align-items:center;gap:8px;margin:10px 0 0} #demo .steps span{flex:none;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+#demo>.btn{width:100%;margin-top:8px} #demo .gone{border-left:2px solid var(--accent);padding-left:8px} #demo .gone .btn{margin-top:4px;padding:4px 8px}
+.figure svg{display:block;width:100%;margin-top:8px} .figure .gas{fill:var(--raise)} .figure .plate{stroke:var(--text);stroke-width:3} .figure .middle{stroke:var(--muted);stroke-dasharray:4 3} .figure .track{stroke:#ffd84d;stroke-width:3} .figure .way{stroke:var(--muted)} .figure .free{fill:var(--beam1)}
+.figure text{fill:var(--text);font-size:11.5px}
+.compare table{border-collapse:collapse;width:100%;margin-top:8px;font-size:14px} .compare th,.compare td{border-top:1px solid var(--line);padding:6px 0;text-align:left;vertical-align:top} .compare th{padding-right:10px;font-weight:400}
+#demo.sheet{position:fixed;left:12px;right:12px;bottom:calc(20px + var(--dock,52px));max-width:560px;max-height:42%;margin:0 auto;padding:12px var(--pad);overflow:auto;background:var(--panel);border:1px solid var(--line)}
+body.bare #demo.sheet{display:none}
 #dock{position:fixed;left:0;right:0;bottom:12px;width:fit-content;margin:0 auto;padding:8px;background:var(--panel);border:1px solid var(--line);max-width:calc(100% - 2*var(--side) - 56px)}
 #modes{display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:center;align-items:center;margin-bottom:4px}
 #modes .seg{flex:none} #modes .seg button{padding:6px 10px}

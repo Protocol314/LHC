@@ -141,4 +141,22 @@ export default {
       spec: [['Modules', '7'], ['Active area', '10 m²'], ['Radiator', 'liquid C₆F₁₄, 15 mm'], ['Photocathode', 'caesium iodide'], ['Channels', '161,280']],
     },
   },
+  signal: {
+    electron: {
+      its: 'Seven layers of silicon pixels record the start of the track, very close to the collision.',
+      tpc: 'The electron frees many electrons in the gas. They drift to the nearer end plate, and their place and time of arrival give the whole track. The marks stand for a few of up to 152 points.',
+      emcal: 'The electron makes a shower between lead and scintillator plates and stops. The light gives the energy. The calorimeter covers only a part of the circle.',
+      via: 'The large red L3 magnet surrounds everything here. Its field is weaker than in ATLAS and CMS, so slow particles can be followed, too. On the way the electron passes two more detectors that help to identify it.',
+    },
+    photon: {
+      emcal: 'The first and only signal: a shower in one of the calorimeter modules, with no track that leads to it. Between the modules there are gaps.',
+      via: 'The photon passes the silicon, the gas and two more detectors without a signal of its own.',
+    },
+    muon: {
+      mft: 'Five silicon discs in front of the absorber see the muon close to the collision, together with all other charged particles.',
+      mch: 'Behind the absorber mostly muons are left. Five stations of chambers follow them before, inside and behind the dipole.',
+      mid: 'Two stations behind an iron wall. What still arrives here is very likely a muon.',
+      via: 'Muons are measured on one side only. The front absorber stops most other particles, the dipole bends the muons, and the iron filter stops the rest.',
+    },
+  },
 };

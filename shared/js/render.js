@@ -6,7 +6,7 @@ import { renderer, scene, camera, controls, head } from './scene.js';
 import { site } from './site.js';
 import { SYS } from './systems.js';
 import { rtS, rtA, fsCam, fsScene, fsTri, aoMat, outMat } from './postfx.js';
-import { state, wake } from './state.js';
+import { state, wake, onDraw } from './state.js';
 import { updateLabels } from './labels.js';
 import { FOV, calm } from './camera.js';
 import { stepWalk } from './walk.js';
@@ -26,7 +26,7 @@ const dir = new THREE.Vector3(), vPl = new THREE.Plane(); let active = false, re
 export function draw() {
   const dT = camera.position.distanceTo(controls.target); camera.near = min(.25, max(.002, dT*.012)); camera.far = 260; camera.updateProjectionMatrix();
   camera.getWorldDirection(dir); head.position.copy(camera.position); head.target.position.copy(camera.position).add(dir); head.target.updateMatrixWorld();
-  site.frame?.(camera, state.walk);
+  site.frame?.(camera, state.walk); for (const f of onDraw) f();
   renderer.info.reset();
   renderer.setRenderTarget(rtS); renderer.render(scene, camera);
   aoMat.uniforms.PI_.value.copy(camera.projectionMatrixInverse); aoMat.uniforms.PM.value.copy(camera.projectionMatrix);

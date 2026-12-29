@@ -135,4 +135,24 @@ export default {
       spec: [['Discs', '9 per side'], ['Petals', '16 per disc'], ['Module rings', 'up to 7'], ['Radius', '0.23–1.10 m'], ['Modules', '6,400']],
     },
   },
+  signal: {
+    electron: {
+      pixel: 'Four layers of silicon pixels give the first points of the track, close to the collision.',
+      tib: 'Four layers of silicon strips continue the track. It is already bent by the strong field of the solenoid.',
+      tob: 'Six more layers of strips give a long track, and with it the momentum.',
+      eb: 'The electron stops in a crystal, and the crystal lights up. The light gives the energy. A track that points to this deposit is the sign of an electron.',
+      via: 'The solenoid lies outside the calorimeters. Its field fills the whole tracker, so the track bends from the start.',
+    },
+    photon: {
+      eb: 'The first and only signal: light in the crystals, with no track that leads to them. It looks like the deposit of an electron.',
+      via: 'The photon passes all layers of the tracker without a signal and flies straight on through the field.',
+    },
+    muon: {
+      pixel: 'The muon leaves its first points in the pixel layers, like any charged particle.',
+      tib: 'The inner strips follow the bend inside the solenoid.',
+      tob: 'The outer strips complete the track inside the coil. It is the most precise measurement of the momentum for most muons.',
+      dt: 'Four stations of drift tubes lie between the iron layers. The field in the iron points the other way, so the muon bends back, and the path looks like a stretched S.',
+      via: 'The muon crosses the crystals, the brass and the coil. The iron yoke leads the field of the solenoid back, in the opposite direction.',
+    },
+  },
 };

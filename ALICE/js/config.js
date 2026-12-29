@@ -2,6 +2,7 @@
 import { PI, abs } from '../../shared/js/util.js';
 import { SYS } from '../../shared/js/systems.js';
 import { FLOOR, PITZ, DECKS, GAL } from './dims.js';
+import { lessons } from './lessons.js';
 
 const Z0 = -19.6, full = { mode: 'wedge', a: 10, w: 80, z0: Z0 }; // 10 and 90 degrees are the middle of a sector
 /* name, orbit camera (position, target), cut, eye-level stop (x, level, z, target, field of view) */
@@ -40,7 +41,7 @@ function frame(camera, walking) {
 }
 
 export const config = {
-  id: 'ALICE', views, labels, dims, outer, extent, phiZ, walk, frame, oneSided: true,
+  id: 'ALICE', views, lessons, labels, dims, outer, extent, phiZ, walk, frame, oneSided: true,
   groups: ['trk', 'pid', 'cal', 'mu', 'mag', 'inf'],
   cut: { mode: 'wedge', a: 10, w: 80, z0: Z0, x: 0, z: 0 }, bounds: { x: [-8, 8], z: [Z0, 18] },
 };

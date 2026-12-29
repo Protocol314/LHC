@@ -3,6 +3,7 @@
 //   labels, dims, outer, extent, phiZ   labels and dimension lines
 //   walk                                floor, walkways and obstacles for eye-level mode
 //   proof                               optional, rows of the specifications with their records in evidence.js
+//   lessons                             optional, signals by particle, see lessons/model.js
 //   oneSided                            optional, true when the two ends differ, so labels do not follow the camera to the other end
 //   frame(camera, walking)              optional, shows or hides parts before each frame
 export const site = {};

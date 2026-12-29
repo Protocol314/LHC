@@ -13,6 +13,7 @@ left.insertAdjacentHTML('beforeend', '<section id="tree"></section>');
 
 left.insertAdjacentHTML('afterend', `
 <aside class="panel" id="right" data-t-label="part.panelLabel">
+  <section id="lessons" hidden></section>
   <section>
     <h2 data-t="part.section"></h2>
     <div class="seg" id="mode" role="group" data-t-label="part.cutType">

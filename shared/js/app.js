@@ -12,6 +12,7 @@ import { fit, flyTo } from './camera.js';
 import { buildOverlay } from './labels.js';
 import { resize, prepare, prepareUncut, draw, loop } from './render.js';
 import './picking.js';
+import { setupLessons } from './lessons/controller.js';
 
 /** config: see site.js. texts: loads the locale files. Import the detector's own patterns and parts before calling this */
 export async function start(config, texts) {
@@ -22,7 +23,7 @@ export async function start(config, texts) {
     say($('loadmsg'), 'ui.shaders'); await new Promise(r => setTimeout(r));
     for (const s of Object.values(SYS)) s.clip0 = s.clip;
     const pose = site.views[0][1];
-    buildTree(); buildCut(); buildViews(); buildOverlay(); select(null); updateCut(); applyAll(); resize();
+    buildTree(); buildCut(); buildViews(); buildOverlay(); setupLessons(); select(null); updateCut(); applyAll(); resize();
     controls.target.set(...pose.slice(3)); camera.position.set(...pose.slice(0,3)).sub(controls.target).multiplyScalar(fit()).add(controls.target);
     controls.update(); await prepare(); draw(); $('load').remove(); requestAnimationFrame(loop);
     window[site.id] = { THREE, SYS, cut, setCut, flyTo, camera, controls, renderer, draw, select, state };

@@ -270,9 +270,9 @@ function showTable(mode) {
 /* A line over the picture: the place the view shows, which is not always where the beam is, and the way back to the beam */
 const strip = { width: 0, height: 0, text: '', place: el('span'), tracks: say(el('span', { className: 'sketch' }), 'sketch.tracks'), resume: button('strip.resume', () => { follow = true; closeLesson(); goAlong(cycle.stage, cycle.shot); wake(); }) };
 $('strip').append(say(el('span', { className: 'example' }), 'strip.example'), strip.place, strip.tracks, strip.resume);
-function showStrip(near) {
-  const back = cycle.mode === 'chain' && !follow && !touring() && !lesson.tab, now = [selected, !!near, back].join(); if (now === strip.text) return; strip.text = now;
-  say(strip.place, 'strip.place', nameOf(selected)); strip.tracks.hidden = !near; if (!back && document.activeElement === strip.resume) canvas.focus({ preventScroll: true }); strip.resume.hidden = !back; strip.width = $('strip').offsetWidth; strip.height = $('strip').offsetHeight;
+function showStrip(sketched) {
+  const back = cycle.mode === 'chain' && !follow && !touring() && !lesson.tab, now = [selected, sketched, back].join(); if (now === strip.text) return; strip.text = now;
+  say(strip.place, 'strip.place', nameOf(selected)); strip.tracks.hidden = !sketched; if (!back && document.activeElement === strip.resume) canvas.focus({ preventScroll: true }); strip.resume.hidden = !back; strip.width = $('strip').offsetWidth; strip.height = $('strip').offsetHeight;
 }
 /* Values on request, as one sentence for a screen reader and for everybody else */
 $('now').onclick = () => { const c = cycle, chain = c.mode === 'chain', plain = id => $(id).textContent; $('sentence').textContent = t('read.sentence', { stage: `@${stageKey(c.mode, c.stage)}.name`, where: plain('where'), state: plain('state'), first: plain('rEn'), a: plain('rE'), second: plain('rFn'), b: plain('rF'), speed: plain('rV'), turns: plain('rT'), field: plain('rB'), bunches: chain || c.now.bunchesByBeam[0] !== c.now.bunchesByBeam[1] ? plain('rN') : t('table.perBeam', { n: num(c.now.bunchesByBeam[0]) }) }); };
@@ -338,7 +338,7 @@ export function loop(now) {
   for (const m of marks) { m.g.visible = far > 0; const on = hover === m.id; m.face.material.opacity = far*(on ? .55 : .3); m.edge.material.opacity = far; }
   for (const h of hits) h.visible &&= mpp > .3;
   stepLesson(); stepTracks(near, clock, colliding); if (near && near !== selected && !flying()) select(near, false);
-  camera.updateMatrixWorld(); showStrip(near); placeLabels(mpp, near, inside); readouts(mpp); draw(close, state.playing ? dt*1000 : 0);
+  camera.updateMatrixWorld(); showStrip(!!near && colliding); placeLabels(mpp, near, inside); readouts(mpp); draw(close, state.playing ? dt*1000 : 0);
 }
 const size = () => { resize(); setLineSize(view.w, view.h, renderer.getPixelRatio()); };
 new ResizeObserver(size).observe($('view'));

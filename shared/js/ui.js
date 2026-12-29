@@ -2,7 +2,7 @@
 import { $, el } from './util.js';
 import { site } from './site.js';
 import { SYS } from './systems.js';
-import { cut, state, wake, updateCut, applySys, applyAll } from './state.js';
+import { cut, state, wake, updateCut, applySys, applyAll, setMode } from './state.js';
 import { calm, flyTo } from './camera.js';
 import { t, say, onLocaleChange } from './i18n.js';
 import { typing } from './keys.js';
@@ -26,7 +26,7 @@ export function buildTree() {
     root.append(box);
   }
 }
-function syncTree() {
+export function syncTree() {
   for (const s of Object.values(SYS)) { const [r, c] = rowUI[s.id]; c.checked = s.on; r.classList.toggle('off', !s.on); r.classList.toggle('clear', s.on && !s.opacity); r.title = s.on && !s.opacity ? t('part.clear') : ''; r.classList.toggle('on', state.selected === s.id); }
   for (const [cb, list] of Object.values(grpUI)) { const n = list.filter(s => s.on).length; cb.checked = n === list.length; cb.indeterminate = n > 0 && n < list.length; }
 }
@@ -71,8 +71,8 @@ export function buildViews() {
 }
 
 const orbitB = $('orbit'), walkB = $('walk');
-function setWalk(on) {
-  if (on === state.walk) return;
+export function setWalk(on) {
+  if (on === state.walk) return; if (on) setMode('none', null, 'walk');
   if (on) enterWalk(last[3]); else if (!exitWalk()) flyTo(last[1]);
   $('walkbar').hidden = !on; walkB.ariaPressed = String(on); orbitB.ariaPressed = String(!on); applyAll(); if (!state.selected) select(null);
 }
@@ -86,7 +86,7 @@ addEventListener('keydown', e => {
 function hideUI(on) { state.bare = on; document.body.classList.toggle('bare', on); if (state.walk) $('c').focus({ preventScroll: true }); else $(on ? 'show' : 'hide').focus(); wake(); }
 $('hide').onclick = () => hideUI(true); $('show').onclick = () => hideUI(false);
 $('reset').onclick = () => {
-  setWalk(false); last = site.views[0];
+  setMode('none', null, 'reset'); setWalk(false); last = site.views[0];
   for (const s of Object.values(SYS)) Object.assign(s, { on: true, opacity: 1, clip: s.clip0 });
   $('oLab').checked = true; for (const id of ['oDim', 'oHi']) if ($(id).checked) $(id).click();
   setCut(site.cut); select(null); flyTo(last[1]);
@@ -96,5 +96,5 @@ const toggles = [...document.querySelectorAll('#toggles [data-p]')];
 toggles.forEach(b => b.onclick = () => { const o = $(b.dataset.p).classList.toggle('open'); b.ariaExpanded = String(o);
   if (o) toggles.forEach(q => { if (q !== b) { $(q.dataset.p).classList.remove('open'); q.ariaExpanded = 'false'; } }); });
 /* On a narrow screen Esc closes the open panel, and the focus goes back to the button that opened it */
-function closePanels() { const b = toggles.find(q => q.ariaExpanded === 'true' && q.offsetParent); if (!b) return false; b.click(); b.focus(); return true; }
+export function closePanels() { const b = toggles.find(q => q.ariaExpanded === 'true' && q.offsetParent); if (!b) return false; b.click(); b.focus(); return true; }
 onLocaleChange(() => { if ($('count').textContent) { buildCut(); select(state.selected, false); } });

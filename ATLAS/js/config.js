@@ -2,6 +2,7 @@
 import { PI, OCT, abs } from '../../shared/js/util.js';
 import { SYS } from '../../shared/js/systems.js';
 import { FLOOR, DECKS } from './dims.js';
+import { lessons } from './lessons.js';
 
 const full = { mode: 'wedge', a: 0, w: 90, z0: -23 };
 /* name, orbit camera (position, target), cut, eye-level stop (x, level, z, target, field of view) */
@@ -41,7 +42,7 @@ function frame(camera, walking) {
 
 export const config = {
   proof: { pixel: { 2: ['atlas.pixel.disc1', 'atlas.pixel.disc2', 'atlas.pixel.disc3'] } }, // rows of the specifications with evidence
-  id: 'ATLAS', views, labels, dims, outer, extent, phiZ, walk, frame,
+  id: 'ATLAS', views, lessons, labels, dims, outer, extent, phiZ, walk, frame,
   groups: ['id', 'mag', 'cal', 'mu', 'inf'],
   cut: { mode: 'wedge', a: 0, w: 90, z0: -23, x: 0, z: 0 }, bounds: { x: [-12.5, 12.5], z: [-23, 23] },
 };

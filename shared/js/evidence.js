@@ -15,6 +15,14 @@ export const SOURCES = {
   'model-sites': { title: 'js/sites.js', url: 'https://github.com/Protocol314/LHC/blob/main/js/sites.js' },
   'model-previews': { title: 'js/previews.js', url: 'https://github.com/Protocol314/LHC/blob/main/js/previews.js' },
   'model-rooms': { title: 'docs/geometry/ps-sps.md', url: 'https://github.com/Protocol314/LHC/blob/main/docs/geometry/ps-sps.md' },
+  'cern-detector': { title: 'CERN, How a detector works', url: 'https://home.cern/science/experiments/how-detector-works/' },
+  'cms-egamma': { title: 'CMS, Finding electrons and photons', url: 'https://cms.cern/news/finding-electrons-and-photons-cms-detector/' },
+  'cms-jinst': { title: 'The CMS experiment at the CERN LHC, JINST 3 (2008) S08004, chapter 7', url: 'https://jinst.sissa.it/LHC/CMS/ch07.pdf' },
+  'atlas-magnets': { title: 'ATLAS, Magnet system', url: 'https://atlas.cern/Discover/Detector/Magnet-System' },
+  'alice-jinst': { title: 'The ALICE experiment at the CERN LHC, JINST 3 (2008) S08002, chapter 1', url: 'https://jinst.sissa.it/LHC/ALICE/ch01.pdf' },
+  'alice-tpc': { title: 'JINST 3 (2008) S08002, chapter 3', url: 'https://jinst.sissa.it/LHC/ALICE/ch03.pdf' },
+  'lhcb-cern': { title: 'CERN, LHCb', url: 'https://home.cern/science/experiments/LHCb/' },
+  'lhcb-rich': { title: 'LHCb, RICH detectors', url: 'https://lhcb-outreach.web.cern.ch/detector/ring-imaging-cherenkov-rich-detectors/' },
   'atlas-readme': { title: 'ATLAS/README.md, Accuracy', url: 'https://github.com/Protocol314/LHC/blob/main/ATLAS/README.md#accuracy' },
 };
 const A1 = { sourceKind: 'published', sourceRef: 'cern-2020-010', revision: '2020', locator: 'Table A-1, p. 345' }, own = (sourceKind, sourceRef, more) => ({ sourceKind, sourceRef, revision: 'M4', locator: '', ...more });

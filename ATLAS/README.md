@@ -49,6 +49,10 @@ Cut faces are filled and show the internal structure, such as the accordion abso
 
 Choose **Hide UI** in the bottom panel, or press **H**, to hide all panels and see only the model. **Show UI** or **H** brings them back.
 
+### Signals by particle
+
+Pick **Electron**, **Photon** or **Muon** at the top of the right panel. The view moves to a section where the path can be followed, and **Next** goes from signal to signal. **End** brings back the camera, section cut, visibility and opacity from before. Each path was drawn once with a simplified magnetic field and checked against the parts of the model. It is a teaching example, not a recorded particle. The other three detector pages have the same lessons.
+
 ### Walk mode
 
 Choose **Walk** in the bottom panel to see the cavern from eye height (1.65 m) on the floor or on one of the six walkway levels along each side. The view buttons still work: each one sets its section cut and takes you to a spot on the floor or a walkway where you can see it at full size.
@@ -103,6 +107,7 @@ shared/                 Used by every detector page
     material.js         PBR material and filled section caps
     scene.js            Renderer, camera, controls, lights
     i18n.js             Languages, texts from shared/locales/
+    lessons/            Signals by particle: data rules, drawing, panel
     evidence.js         Where the numbers come from
     words.js            Short explanations of eight terms
     keys.js             Which key presses belong to the page

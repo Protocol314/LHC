@@ -31,3 +31,10 @@ export function applySys(s) {
 }
 export const applyAll = () => Object.values(SYS).forEach(applySys);
 export const isRemoved = p => cut.mode !== 'none' && PLANES.every(k => k.distanceToPoint(p) < 0);
+
+/** Called before each picture is drawn */
+export const onDraw = [];
+/** What is shown on top of the model: 'none', 'demo' (a lesson) or 'event' (recorded data). Only one at a time. The one that leaves is told why: 'close', 'switch', 'walk' or 'reset' */
+let overlay = { name: 'none' };
+export const overlayMode = () => overlay.name;
+export function setMode(name, end, why = name === 'none' ? 'close' : 'switch') { const old = overlay; if (old.name === name) return; overlay = { name, end }; old.end?.(why); wake(); }

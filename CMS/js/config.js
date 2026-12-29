@@ -2,6 +2,7 @@
 import { PI, abs } from '../../shared/js/util.js';
 import { SYS } from '../../shared/js/systems.js';
 import { FLOOR, DECKS, GAL } from './dims.js';
+import { lessons } from './lessons.js';
 
 const full = { mode: 'wedge', a: 0, w: 90, z0: -14.4 };
 /* name, orbit camera (position, target), cut, eye-level stop (x, level, z, target, field of view) */
@@ -41,7 +42,7 @@ function frame(camera, walking) {
 }
 
 export const config = {
-  id: 'CMS', views, labels, dims, outer, extent, phiZ, walk, frame,
+  id: 'CMS', views, lessons, labels, dims, outer, extent, phiZ, walk, frame,
   groups: ['trk', 'cal', 'mag', 'mu', 'inf'],
   cut: { mode: 'wedge', a: 0, w: 90, z0: -14.4, x: 0, z: 0 }, bounds: { x: [-7.5, 7.5], z: [-14.4, 14.4] },
 };

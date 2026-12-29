@@ -145,4 +145,24 @@ export default {
       spec: [['Wheel z', '±13.44 / 14.73 / 15.15 m'], ['Outer radius', '10.68 / 11.92 / 11.92 m'], ['Wire pitch', '1.8 mm'], ['Coverage', '1.05 < |η| < 2.7']],
     },
   },
+  signal: {
+    electron: {
+      pixel: 'Four layers of silicon pixels record where the electron passed. The first is only a few centimetres from the collision, so the start of the track is well known.',
+      sct: 'Four double layers of silicon strips add precise points further out. The track bends in the field of the solenoid.',
+      trt: 'Many thin straw tubes follow the track. Electrons also give off X-rays between the straws, and these stronger signals help to recognise them.',
+      emb: 'The electron starts a shower of particles in the lead and stops. The liquid argon measures the energy. A track that points to this deposit is the sign of an electron.',
+      via: 'The central solenoid bends the track inside it. The toroids are further out, and the electron does not reach them.',
+    },
+    photon: {
+      emb: 'The first and only signal: a shower in the lead and liquid argon, with no track that leads to it.',
+      via: 'The photon passes the three trackers without a signal, and the field of the solenoid does not bend it.',
+    },
+    muon: {
+      pixel: 'The muon leaves points in the pixel layers, like any charged particle.',
+      sct: 'The strips follow it through the field of the solenoid.',
+      trt: 'The straw tubes add many points. The momentum is measured here for the first time.',
+      mdtb: 'Three layers of drift tubes lie in the field of the barrel toroid. It bends the muon a second time, now along the beam direction, so its momentum is measured again.',
+      via: 'Two separate fields act on the muon. The solenoid bends it around the beam axis, the eight coils of the barrel toroid bend it along the axis. In between it crosses both calorimeters.',
+    },
+  },
 };

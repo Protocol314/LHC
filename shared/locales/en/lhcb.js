@@ -116,4 +116,24 @@ export default {
       spec: [['Main vessel', '1.44 m long, 0.96 m across'], ['Exit window', '2 mm aluminium, curved'], ['Pressure inside', 'about 10⁻⁹ mbar around the beam']],
     },
   },
+  signal: {
+    electron: {
+      velo: 'Thin silicon modules stand a few millimetres from the beam. They show where the track begins.',
+      ut: 'Four layers of silicon strips record the track in front of the magnet.',
+      scifi: 'Three stations of thin fibres record the track behind the magnet. The change of direction gives the momentum.',
+      ecal: 'The electron makes a shower between lead and scintillator plates and stops. A track that points to this deposit is the sign of an electron.',
+      via: 'The dipole bends the electron sideways. RICH 1 and RICH 2 measure rings of light whose size depends on the speed. With the momentum they tell charged particles apart, above all pions, kaons and protons. No measured rings are shown here.',
+    },
+    photon: {
+      ecal: 'The first and only signal: a shower in the calorimeter, with no track that leads to it.',
+      via: 'The photon passes the trackers without a signal and is not bent by the dipole. It gives no ring in RICH 1 and RICH 2, because only charged particles do.',
+    },
+    muon: {
+      velo: 'The silicon modules next to the beam record the start of the track.',
+      ut: 'The strips follow the muon to the front of the magnet.',
+      scifi: 'The fibres record it behind the magnet. As with the electron, the bend gives the momentum.',
+      muon: 'Four stations stand between thick iron walls. Only a muon passes through all of them.',
+      via: 'The dipole bends the muon sideways. RICH 1 and RICH 2 help to identify charged particles, but no measured rings are shown here. The muon then crosses both calorimeters and the iron walls.',
+    },
+  },
 };
