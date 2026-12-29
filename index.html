@@ -77,7 +77,7 @@
       <dt class="small">Energy per proton</dt><dd class="small" id="rE"></dd>
       <dt>Speed, % of light</dt><dd id="rV"></dd>
       <dt>Turns per second</dt><dd id="rT"></dd>
-      <dt>Bunches per beam</dt><dd id="rN"></dd>
+      <dt id="tN">Bunches per beam</dt><dd id="rN"></dd>
       <dt>Dipole field</dt><dd id="rB"></dd>
       <dt>Slowed down</dt><dd id="slow"></dd>
       <dt>One dot shows</dt><dd id="dot"></dd>
@@ -91,9 +91,9 @@
     <div class="acts"><button type="button" class="btn" id="reset">Reset view and simulation</button></div>
   </section>
 </aside>
-<section id="band" aria-label="Simulated fill">
+<section id="band" aria-label="Simulation">
   <div id="fill">
-    <div id="fillhead"><h2>Simulated fill</h2><button type="button" class="btn" id="play"></button></div>
+    <div id="fillhead"><div id="modes" role="group" aria-label="Simulation"></div><button type="button" class="btn" id="play"></button></div>
     <div id="stages"></div>
     <div id="plots" aria-hidden="true"></div>
   </div>

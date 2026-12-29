@@ -41,7 +41,7 @@ function sweep(profiles, group) {
   }
 }
 /** The same along any list of frames as given by at(), with r and line as in putAt(). null leaves a gap */
-export function along(profiles, list, group) {
+export function along(profiles, list, group, material = swept) {
   const pos = [], nor = [], col = [], sur = [], loc = [], way = [], index = [];
   const point = (q, e, nu, nv, nz, paint, by) => { if (by) e = [e[0]+by[0], e[1]+by[1]]; pos.push(q.x+q.ox*e[0], e[1]+(q.y ?? 0), q.z+q.oz*e[0]); nor.push(q.ox*nu+q.hx*nz, nv, q.oz*nu+q.hz*nz); col.push(...paint.c); sur.push(...paint.s); loc.push(e[0], e[1], q.s, q.r); way.push(q.ox, q.oz, q.line ? 1 : 0); };
   for (const { line, paint, open, round, when, shift } of profiles) {
@@ -56,7 +56,7 @@ export function along(profiles, list, group) {
     }
   }
   const g = new THREE.BufferGeometry(), set = (name, a, n) => g.setAttribute(name, new THREE.Float32BufferAttribute(a, n));
-  set('position', pos, 3); set('normal', nor, 3); set('color', col, 3); set('surf', sur, 4); set('loc', loc, 4); set('way', way, 3); g.setIndex(index); group.add(new THREE.Mesh(g, swept));
+  set('position', pos, 3); set('normal', nor, 3); set('color', col, 3); set('surf', sur, 4); set('loc', loc, 4); set('way', way, 3); g.setIndex(index); group.add(new THREE.Mesh(g, material));
 }
 const arc = (r, from, to, n) => Array.from({ length: n+1 }, (_, i) => { const a = (from+(to-from)*i/n)*D2R; return [BORE.x+r*cos(a), BORE.y+r*sin(a)]; });
 const OPEN = 84, LOW = Math.asin((FLOOR-BORE.y)/BORE.r)/D2R, EDGE = .51, DITCH = -1.41, foot = Math.asin((DITCH-BORE.y)/BORE.r)/D2R; // the lining is cut open from the top to the floor on the inner side
@@ -143,7 +143,7 @@ const dipoleKit = new Kit(), quadKit = new Kit(), jumperKit = new Kit(), wallKit
 }
 /* Open cable tray, with y towards the open side */
 let seed = 7; const chance = () => (seed = seed*16807%2147483647)/2147483647;
-function tray(kit, w, h, m, cables, ends = [-STEP/2, STEP/2]) {
+export function tray(kit, w, h, m, cables, ends = [-STEP/2, STEP/2]) {
   const [a, b] = ends, put = (o, p) => kit.add(S().add(o, m), p);
   put(S().box(-w/2, w/2, -.004, 0, a, b).box(-w/2-.003, -w/2, -.004, h, a, b).box(w/2, w/2+.003, -.004, h, a, b), P.zinc);
   for (let x = -w/2+.025, i = 0; x < w/2-.02; i++) { const r = .007+.01*chance(), c = chance(), p = c < .68 ? P.black : c < .9 ? P.grey : c < .96 ? P.orange : P.blue; if (i < cables) put(S().rod([x+r, r, a], [x+r, r, b], r, 7), p); if (i < cables && chance() > .45) put(S().rod([x+r*.4, r*2.7, a], [x+r*.4, r*2.7, b], r*.8, 7), chance() > .7 ? P.grey : P.black); x += 2.2*r; }
@@ -206,10 +206,10 @@ export function stepTunnel(target, distance) {
   return inside;
 }
 /** Compile the shaders and send the shapes to the graphics card in small steps after the start. Otherwise the first flight into the tunnel would stop for a moment */
-export async function prepareTunnel() {
-  const post = [aoMat, outMat].map(m => new THREE.Mesh(fsTri.geometry, m)), all = new THREE.Group(); all.children = [...post, ...tunnel.children, inner];
+export async function prepareTunnel(...more) {
+  const post = [aoMat, outMat].map(m => new THREE.Mesh(fsTri.geometry, m)), all = new THREE.Group(); all.children = [...post, ...tunnel.children, inner, ...more];
   for (const target of [rtS, null]) { renderer.setRenderTarget(target); const job = renderer.compileAsync(all, camera, scene); renderer.setRenderTarget(null); await job; }
-  const spot = new THREE.WebGLRenderTarget(1, 1), list = []; tunnel.traverse(o => { if (o.isMesh) list.push(o); });
+  const spot = new THREE.WebGLRenderTarget(1, 1), list = []; for (const g of [tunnel, ...more]) g.traverse(o => { if (o.isMesh) list.push(o); });
   for (const o of list) {
     await new Promise(r => setTimeout(r, 25)); if (tunnel.visible) continue;
     const { frustumCulled } = o; o.frustumCulled = false; renderer.setRenderTarget(spot); renderer.render(o, camera); renderer.setRenderTarget(null); o.frustumCulled = frustumCulled;

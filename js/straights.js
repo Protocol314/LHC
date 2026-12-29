@@ -8,15 +8,15 @@ import { COLD, GEAR, girthAt, middle } from './layout.js';
 import { FLOOR, BORE, VESSEL, LAMP, STEP, paint, Kit, putAt, instanced } from './surface.js';
 import { tunnel, P, along, turned, moved, band, bolts, folds, jack, saddle, jointKit } from './tunnel.js';
 
-const Q = {
+export const Q = {
   teal: paint(0x3d6b5c, .05, .5), ochre: paint(0xb58a34, .05, .5), coil: paint(0x8a4a2c, .1, .55), copper: paint(0xb8734a, .9, .35), graphite: paint(0x2e3033, .2, .55), sheets: paint(0x474a4e, .15, .7), dump: paint(0x3b6a4b, .05, .6),
   concrete: paint(0xa5a197, 0, .92), slab: paint(0x8d8c86, 0, .75), ceramic: paint(0xe4dfd2, 0, .4), foil: paint(0xcfd2d4, .8, .38), plate: paint(0xb9bdbf, .75, .5), tube: paint(0xc9953a, .1, .45), lineBlue: paint(0x2c6b96, .05, .45),
 };
 const kits = {}, kit = name => kits[name] ??= new Kit();
 /* Box with cut corners (c), and a stand of two posts with a cross-beam at height y */
-const chamfer = (w, h, c, dx = 0, dy = 0) => [[-w+c, -h], [w-c, -h], [w, -h+c], [w, h-c], [w-c, h], [-w+c, h], [-w, h-c], [-w, -h+c]].map(([x, y]) => [x+dx, y+dy]);
-const flange = (r, z, x = 0, y = 0, w = .024) => S().add(S().ring(r*.6, r, z-w/2, z+w/2, 24), moved(x, y, 0));
-const ends = (L, f) => { const o = S(); for (const e of [-1, 1]) f(o, e, z => e*(L/2+z)); return o; };
+export const chamfer = (w, h, c, dx = 0, dy = 0) => [[-w+c, -h], [w-c, -h], [w, -h+c], [w, h-c], [w-c, h], [-w+c, h], [-w, h-c], [-w, -h+c]].map(([x, y]) => [x+dx, y+dy]);
+export const flange = (r, z, x = 0, y = 0, w = .024) => S().add(S().ring(r*.6, r, z-w/2, z+w/2, 24), moved(x, y, 0));
+export const ends = (L, f) => { const o = S(); for (const e of [-1, 1]) f(o, e, z => e*(L/2+z)); return o; };
 const span = (a, b) => [min(a, b), Math.max(a, b)];
 /* Ion pump: a grey box under the pipe with a neck */
 const ionPump = (k, x, y, z) => k.add(S().rod([x, -.03, z], [x, y+.16, z], .05, 16).rod([x, y+.15, z], [x, y+.175, z], .078, 18), P.steel).add(S().box(x-.15, x+.15, y-.16, y+.15, z-.13, z+.13), P.steel).add(S().box(x-.19, x-.15, y-.13, y+.12, z-.1, z+.1).box(x+.15, x+.19, y-.13, y+.12, z-.1, z+.1), P.black);

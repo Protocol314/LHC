@@ -40,11 +40,14 @@ WebGL 2를 지원하는 브라우저와 인터넷 연결이 필요합니다. Thr
 ## 메인 링 페이지
 
 - **실제 모양:** 링은 완전한 원이 아닙니다. 공개된 자석 배열대로 자석을 하나씩 이어, 원호 8개와 528 m 직선 구간 8개로 만들었습니다. 오른쪽 패널의 **Compare with a perfect circle**을 켜면 원과 비교할 수 있습니다.
-- **입사 가속기:** Linac4, 부스터, PS, SPS가 실제 위치와 높이에 있습니다. LHC로 내려가는 TI 2와 TI 8을 포함해 양성자를 나르는 이송선도 이어져 있습니다. 지금은 선으로만 표시합니다.
+- **입사 가속기:** Linac4, 부스터, PS, SPS가 실제 위치와 높이에 있습니다. LHC로 내려가는 TI 2와 TI 8을 포함해 양성자를 나르는 이송선도 이어져 있습니다. 왼쪽 목록에서 가속기를 고르면 그 터널 안으로 들어가 자석과 가속 공동을 바로 옆에서 봅니다. 이송선은 아직 선으로만 표시합니다.
 - **가속기 운전 한 주기:** 입사, 가속, 충돌, 빔 덤프, 감속까지 양성자를 따라가며 에너지, 속력, 쌍극자 자기장의 변화를 봅니다. 단계를 누르면 그 단계로 바로 이동합니다.
+- **Linac4에서 LHC까지:** 아래쪽에서 **Injector chain**을 고르면 한 번에 쏜 양성자를 따라 화면이 가속기 사이를 옮겨 갑니다. 부스터에서 나온 번치 3개가 PS에서 36개로 나뉘고, 이런 묶음 네 개가 SPS에 모여 번치 144개가 LHC로 내려갑니다. 빔 1 다음에는 빔 2 차례입니다. 화면을 끌거나 확대하면 자유롭게 둘러볼 수 있습니다.
 - **제어실 화면 같은 구성:** 실제로 공개되는 [LHC 상태 화면](https://op-webtools.web.cern.ch/vistar/?usr=LHC1)의 배치를 따랐습니다. 위쪽에 빔 모드가, 아래쪽에 에너지와 번치 수 그래프, 설명, 두 빔의 상태표가 있습니다. 값은 모두 시뮬레이션입니다.
 - **눈높이로 보는 터널:** **Tunnel**을 누르면 자석 옆에 서게 됩니다. 이극·사극 자석과 그 사이의 벨로스, 밸브와 연결관이 달린 헬륨 공급관, 케이블 선반, 배관, 조명, 콘크리트 벽을 볼 수 있습니다. 모든 장비는 공개된 터널 단면도의 위치에 놓였고 링 전체에 이어집니다. 축소하면 터널을 잘라 낸 모습이 보입니다.
 - **직선 구간의 장비:** 왼쪽 목록에서 지점을 고르면 그곳의 장비 옆으로 갑니다. Point 2와 8에는 입사 자석, Point 3과 7에는 콜리메이터, Point 4에는 가속 공동, Point 6에는 빔을 빼내는 자석과 덤프 블록이 있습니다. 두 빔 파이프의 간격도 실제처럼 벌어지고 좁아집니다.
+- **땅 위와 땅속:** 지점 설명에서 **Shafts and halls**를 누르면 그 주변 시설이 보입니다. 승강기가 있는 수직갱, 지하 공동, 터널 옆 갱도, 그리고 빔보다 43~135 m 위에 있는 지상 건물입니다.
+- **납 이온과 다른 실험:** 위쪽의 **Injectors**를 눌러 나오는 설명에서 납 이온이 출발하는 Linac3와 LEIR, 그리고 같은 가속기를 쓰는 다른 실험의 지도로 갈 수 있습니다. North Area, AWAKE, HiRadMat, East Area, n_TOF, ISOLDE, 반양성자 링이 나옵니다.
 - **모든 배율:** 링 전체에서 볼트 하나까지 이어서 확대할 수 있습니다.
 
 직사각형의 길이는 실제 직선 구간 528 m와 같지만 폭은 실제 비율이 아닙니다. 수십 m짜리 검출기는 27 km 링 옆에서 보이지 않기 때문입니다.
@@ -68,11 +71,18 @@ WebGL 2를 지원하는 브라우저와 인터넷 연결이 필요합니다. Thr
 index.html, js/, css/   메인 링 페이지
   js/ring.js            자석 배열로 계산한 링 모양
   js/injectors.js       Linac4, 부스터, PS, SPS와 이송선
+  js/survey.js          입사 가속기의 자석과 가속 공동 위치
+  js/chain.js           입사 가속기의 터널, 자석, 가속 공동
   js/tunnel.js          터널, 자석, 헬륨 공급관, 케이블, 조명
   js/layout.js          직선 구간의 장비 위치
   js/straights.js       가속 공동, 콜리메이터, 입사 장치, 빔 덤프 등 직선 구간의 장비
   js/surface.js         터널 재질: 콘크리트, 도장, 강철, 조명 빛
   js/machine.js         사람, 멀리서 터널을 대신하는 선
+  js/sites.js           수직갱, 공동, 건물의 치수와 위치
+  js/works.js           수직갱, 공동, 갱도, 건물
+  js/ions.js            Linac3, LEIR와 그 사이의 이송선
+  js/areas.js           다른 실험의 빔 라인과 건물
+  js/relay.js           입사 가속기를 차례로 지나는 양성자
   js/beams.js           빔과 운전 단계
   js/previews.js        간소화된 검출기
   js/text.js            설명과 수치
@@ -88,7 +98,17 @@ shared/                 모든 검출기 페이지가 함께 쓰는 코드와 �
 
 ## 정확도
 
-링 모양은 LHC 설계 논문의 자석 배열을 따릅니다. 실제 링은 1.4% 기울어 있지만 모델에서는 수평입니다. 네 실험의 위치는 실제와 45 m 안에서 일치합니다. 입사 가속기는 CERN이 공개한 빔 광학·측량 자료의 공통 좌표계를 따릅니다. TI 2와 TI 8의 끝은 모델의 링과 3 m 안에서 만나며, 이 차이는 각 선의 마지막 900 m에 나누어 맞췄습니다. PS 측량 파일은 부스터와 SPS로 이어지는 선에 맞도록 90° 돌려 썼습니다. Linac4와 부스터 사이의 굽은 구간은 근사입니다. 높이는 LHC 평면에서 잽니다. 터널은 설계 논문의 단면도에서 몇 cm 오차로 읽은 치수를 따릅니다. 색, 케이블, 볼트, 조명과 받침의 간격은 대표적인 모습으로 만들었습니다. 직선 구간의 주요 자석, 가속 공동, 콜리메이터, 킥커, 셉텀은 Run 3 배열 파일의 위치를 따릅니다. 양 끝의 자석은 모델의 원호에 맞춰 4.8 m 안쪽으로 옮겼습니다. 모양은 공개된 도면과 치수가 있으면 그것을 따랐고, 나머지는 대표적인 모습으로 만들었습니다. 상온 편향 자석의 녹색 같은 색도 모델에서 정한 것입니다. 빔 계측기와 작은 보정 자석, Point 4의 클라이스트론과 넓은 공동은 넣지 않았습니다. 덤프 선은 아래 자석에 닿지 않도록 계산값보다 10 cm 높였습니다. 빔은 화면에 표시된 배율만큼 실제보다 느리게 움직입니다.
+링 모양은 LHC 설계 논문의 자석 배열을 따릅니다. 실제 링은 1.4% 기울어 있지만 모델에서는 수평입니다. 네 실험의 위치는 실제와 45 m 안에서 일치합니다. 입사 가속기는 CERN이 공개한 빔 광학·측량 자료의 공통 좌표계를 따릅니다. TI 2와 TI 8의 끝은 모델의 링과 3 m 안에서 만나며, 이 차이는 각 선의 마지막 900 m에 나누어 맞췄습니다. PS 측량 파일은 부스터와 SPS로 이어지는 선에 맞도록 90° 돌려 썼습니다. Linac4와 부스터 사이의 굽은 구간은 근사입니다. 높이는 LHC 평면에서 잽니다.
+
+SPS, PS, 부스터의 자석, 가속 공동, 킥커, 셉텀은 CERN의 배열 파일에 나온 위치에 있고, Linac4는 설계 보고서를 따릅니다. SPS 터널과 Linac4 터널의 단면은 공개된 치수입니다. PS는 빔 높이만 공개되어 있어 터널 크기를 그림에서 어림했고, 부스터 터널도 추정한 크기입니다. 장비 모양은 사진과 도면을 단순화했으며 색은 실제와 조금 다를 수 있습니다. 작은 계측기는 넣지 않았고, 이송선이 들어오는 자리의 벽은 뚫려 있지 않습니다.
+
+입사 과정은 최근 몇 년간 쓴 표준 빔을 따릅니다. 부스터가 한 번에 번치 3개를 보내고, PS가 이를 36개로 나누며, SPS는 2025년처럼 네 묶음을 모읍니다. 번치와 묶음 사이의 거리는 실제와 같고, 에너지, 속력, 초당 회전수, 쌍극자 자기장은 서로 맞게 계산한 값입니다. 도는 바퀴 수는 실제보다 훨씬 적고, 화면에서의 빠르기는 단계마다 다릅니다. 한 단계 안에서 에너지가 오르는 모양은 단순화했습니다. 자석 바로 옆에서는 빔이 걷는 속도로 계속 지나가는 모습으로 그립니다.
+
+LHC 터널은 설계 논문의 단면도에서 몇 cm 오차로 읽은 치수를 따릅니다. 색, 케이블, 볼트, 조명과 받침의 간격은 대표적인 모습으로 만들었습니다. 직선 구간의 주요 자석, 가속 공동, 콜리메이터, 킥커, 셉텀은 Run 3 배열 파일의 위치를 따릅니다. 양 끝의 자석은 모델의 원호에 맞춰 4.8 m 안쪽으로 옮겼습니다. 모양은 공개된 도면과 치수가 있으면 그것을 따랐고, 나머지는 대표적인 모습으로 만들었습니다. 상온 편향 자석의 녹색 같은 색도 모델에서 정한 것입니다. 빔 계측기와 작은 보정 자석, Point 4의 클라이스트론은 넣지 않았습니다. 덤프 선은 아래 자석에 닿지 않도록 계산값보다 10 cm 높였습니다. 빔은 화면에 표시된 배율만큼 실제보다 느리게 움직입니다.
+
+수직갱, 공동, 지상 건물의 폭, 깊이, 높이는 LHC 설계 보고서의 표를 따릅니다. 위치는 보고서의 배치도에서 몇 m 오차로 읽었고, Point 1은 CERN 부지 지도에서 읽었습니다. 건물 아래에 있어야 하는 수직갱이 모두 그 건물 아래에 놓이는지 확인했습니다. 지표면의 높이는 수직갱 깊이로 계산했습니다. 지표면은 평평하게 그렸고, 보고서 이후에 지은 건물은 없습니다. 공동 안이 보이도록 보는 쪽의 벽은 그리지 않으며, 자석이나 검출기 바로 옆에서는 공동의 벽을 모두 숨깁니다. 둥근 천장, 창문, 문, 승강기 탑은 대표적인 모습입니다.
+
+LEIR와 Linac3 이송선의 자석은 CERN 측량 파일의 위치에 있고, Linac3는 배치도를 따릅니다. 장비의 모양과 색, LEIR 자석이 열린 방향, 차폐 블록, 전원 장치는 대표적인 모습입니다. 다른 실험으로 가는 빔 라인도 측량 파일을 따릅니다. 실험 건물은 단순한 상자로 그렸으며, 윤곽은 부지 지도에서 읽고 높이는 어림했습니다. North Area의 두 건물은 뮤온 빔 라인의 끝에 맞춰 놓았습니다.
 
 검출기별 출처와 단순화한 부분은 각 설명서에 적었습니다.
 
@@ -101,8 +121,20 @@ shared/                 모든 검출기 페이지가 함께 쓰는 코드와 �
 - J. Maestre 외, [Design and behaviour of the Large Hadron Collider external beam dumps](https://arxiv.org/abs/2110.08783), 2021
 - K. Artoos 외, [Transport and installation of cryo-magnets in CERN's Large Hadron Collider tunnel](https://accelconf.web.cern.ch/e04/PAPERS/WEPLT022.PDF), EPAC 2004
 - J. C. Brunet 외, [Mechanical design and layout of the LHC standard half-cell](https://epaper.kek.jp/pac97/papers/pdf/3P013.PDF), PAC 1997
-- [CERN Optics Repository](https://acc-models.web.cern.ch/acc-models/): PS, 부스터, TI 2, TI 8, Linac4의 측량 자료와 SPS, TT2, TT10의 자석 배열
+- [CERN Optics Repository](https://acc-models.web.cern.ch/acc-models/): PS, 부스터, LEIR, TI 2, TI 8, Linac4와 실험용 빔 라인의 측량 자료와 SPS, TT2, TT10의 자석 배열
+- M. Vretenar 엮음, [Linac4 design report](https://e-publishing.cern.ch/index.php/CYRM/issue/download/121/96), CERN: Linac4의 배치, 가속 공동, 터널 단면
+- M. J. Mueller, G. R. Stevenson, [Shielding design of an underground experimental area at Point 5 of the SPS](https://core.ac.uk/download/85211769.pdf): SPS 터널 치수
+- [자석 강의 자료](https://indico.cern.ch/event/1230947/contributions/5179774/attachments/2573874/4438082/JAI_course_Jan_2023_handouts.pdf), 2023: SPS 자석
+- [PS 주자석 모델](https://indico.cern.ch/event/176553/contributions/1438524/attachments/229243/320745/MJUCHNO_PS_magnet_model.pdf), [PS 터널 단면](https://accelconf.web.cern.ch/IPAC2013/papers/wepea057.pdf)
+- [부스터 자석](https://indico.cern.ch/event/458040/contributions/1970953/attachments/1182098/1711855/BHZ_MAIN_INJ_EXT_and_Trims_LIU.pdf), LIU 프로젝트
+- [CERN: Exploring potential performance increases](https://home.cern/accelerator-report-exploring-potential-performance-increases), 2024: PS에서 번치를 나누는 방식
+- [LHC Programme Coordination: ramp-up in 2025](https://lpc.web.cern.ch/Run3/RampUpConditions_2025.html): 빔마다 번치 2,460개, 4 × 36개 묶음
 - [CERN: Accelerators](https://home.cern/science/accelerators): 입사 가속기의 에너지, 길이, 가동 연도
+- LHC 설계 보고서 2권, [The site, buildings and underground structures](https://etpwww.etp.kit.edu/~rabbertz/Office/Physics_Talks/QNP06_200606/Publications/LHC_TDR_Vol_2_Chapter_2.pdf): 수직갱, 공동, 갱도, 건물
+- W. Riegler, [LEP와 LHC의 공동과 수직갱 치수](https://indico.cern.ch/event/1196927/contributions/5031783/attachments/2507604/4309124/LHC%20LEP%20Dimensions%20%28Caverns,%20Shafts%29.pdf), 2022
+- [CERN 부지 지도](https://indico.cern.ch/event/687144/attachments/1656434/2651770/CERN_site_maps_merged.pdf), 2017: Point 1의 건물과 실험 건물의 윤곽
+- [LEIR in short](https://indico.cern.ch/event/685495/contributions/2811216/attachments/1568356/2718070/LEIR_in_short.pdf), [The Low Energy Ion Ring](https://home.cern/science/accelerators/low-energy-ion-ring), CERN: 납 이온의 에너지
+- [CERN: Giant magnet goes underground](https://home.cern/giant-magnet-goes-underground-at-cern/), 2007: CMS에서 가장 무거운 조각의 무게
 - 검출기별 설명서에 적은 논문과 설계 자료
 
 ## 라이선스

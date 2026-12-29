@@ -22,7 +22,7 @@ const fragmentShader = `
   const float C = 26658.883, SLOT = C/3564.;
   float dot_(float f, float perPx){
     float gapS = SLOT*f, x = (way1*vS-phase)/gapS, n = floor(x+.5), px = (x-n)*gapS/perPx, u = fract(n*gapS/C);
-    if (u > fill*.966 || fract(u/.966*12.) > .965) return 0.;      // twelve trains and the gap left for the dump magnets
+    if (u > fill*.966 || fract(u/.966*17.) > .95) return 0.;      // 17 trains and the gap left for the dump magnets
     return 1.-smoothstep(width*.5-.5, width*.5+.5, length(vec2(px, vA)));
   }
   void main(){
@@ -47,9 +47,9 @@ export function strip(points) {
   const g = new THREE.BufferGeometry(), f = (n, a, k) => g.setAttribute(n, new THREE.Float32BufferAttribute(a, k));
   f('position', P, 3); f('way', W, 3); f('side', S, 1); f('along', A, 1); f('lane', L, 1); f('half_', H, 1); g.setIndex(I); return g;
 }
-export function line(geometry, { color = 0xffffff, width = 2, alpha = 1, gap = 0, dash = 0, dots = 0, dir = 1, over = false, order = 1, from = -1, line = 1, share } = {}) {
+export function line(geometry, { color = 0xffffff, width = 2, alpha = 1, gap = 0, dash = 0, dots = 0, dir = 1, over = false, order = 1, from = -1, line = 1, share, fragment = fragmentShader } = {}) {
   const u = v => ({ value: v }), uniforms = { res, dpr, unit, color: u(new THREE.Color(color)), width: u(width), alpha: u(alpha), gap: u(gap), dash: u(dash), dots: u(dots), way1: u(dir), line: u(line), from: u(from),
     phase: u(0), fill: u(0), reach: u(0), cutAt: u(0), cutBy: u(0), coarse: density.coarse, fine: density.fine, blend: density.mix, ...share };
-  const m = new THREE.Mesh(geometry, new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader, transparent: true, depthWrite: false, depthTest: !over, side: THREE.DoubleSide, toneMapped: false }));
+  const m = new THREE.Mesh(geometry, new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader: fragment, transparent: true, depthWrite: false, depthTest: !over, side: THREE.DoubleSide, toneMapped: false }));
   m.frustumCulled = false; m.renderOrder = order; m.u = uniforms; return m;
 }

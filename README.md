@@ -38,11 +38,14 @@ You need a browser with WebGL 2 and an internet connection, because Three.js 0.1
 ## The ring page
 
 - **True shape.** The ring is not a circle. It is built magnet by magnet from the published lattice: eight arcs joined by eight 528 m straight sections. **Compare with a perfect circle** in the right panel shows the difference.
-- **The injectors.** Linac4, the Booster, the PS and the SPS lie at their true places and heights, joined by the lines that carry the protons, including TI 2 and TI 8 down to the LHC. They are drawn as lines for now.
+- **The injectors.** Linac4, the Booster, the PS and the SPS lie at their true places and heights, joined by the lines that carry the protons, including TI 2 and TI 8 down to the LHC. Pick one in the list on the left to stand in its tunnel, next to its magnets or cavities. The transfer lines are still drawn as lines.
 - **A fill of the machine.** Follow protons through injection, ramp, collisions, dump and ramp down, with their energy, speed and the dipole field. Select a stage to jump to it.
+- **From Linac4 to the LHC.** Choose **Injector chain** at the bottom and the view follows one shot of protons from machine to machine. Three bunches from the Booster become 36 in the PS, four such batches meet in the SPS, and 144 bunches leave for the LHC, first for beam 1, then for beam 2. Drag or zoom to look around on your own.
 - **Laid out like a control room screen.** The panels follow the public [LHC status display](https://op-webtools.web.cern.ch/vistar/?usr=LHC1): beam mode at the top, energy and bunches over the fill, comments, and a beam status table for both beams. All values are simulated.
 - **The tunnel at eye height.** **Tunnel** puts you beside the magnets: dipoles and quadrupoles, the bellows between them, the helium line with its valves and connections, cable trays, pipes, lamps and concrete. Everything sits where the published cross-section of the tunnel shows it, all the way round. Zoom out to see the tunnel cut open.
 - **The straight sections.** Select a point on the left to stand next to its equipment: injection magnets at Points 2 and 8, collimators at Points 3 and 7, accelerating cavities at Point 4, and the extraction magnets and dump blocks of Point 6. The two beam pipes move apart and together as they do in the machine.
+- **Above and below ground.** **Shafts and halls** in the description of a point shows what surrounds it: the shafts with their lifts, the caverns, the galleries beside the tunnel and the buildings on the surface, 43 to 135 m above the beams.
+- **Lead ions and other experiments.** The description of the injectors, opened with **Injectors** at the top, leads to Linac3 and LEIR, where the lead ions start, and to maps of the other experiments that share the machines: the North Area, AWAKE, HiRadMat, the East Area, n_TOF, ISOLDE and the antiproton rings.
 - **All scales.** Zoom from the whole ring down to a single bolt.
 
 The rectangles cover the real 528 m straight sections, but their width is not to scale. A detector a few tens of metres long would be invisible next to a 27 km ring.
@@ -66,11 +69,18 @@ All four work the same way. Click a part to see its specifications, cut the dete
 index.html, js/, css/   Ring page
   js/ring.js            Shape of the ring from the lattice
   js/injectors.js       Linac4, Booster, PS, SPS and transfer lines
+  js/survey.js          Where every magnet and cavity of the injectors stands
+  js/chain.js           Tunnels, magnets and cavities of the injectors
   js/tunnel.js          Tunnel, magnets, helium line, cables and lamps
   js/layout.js          What stands where in the straight sections
   js/straights.js       Cavities, collimators, injection, beam dump and other equipment
   js/surface.js         Tunnel material: concrete, paint, steel and lamp light
   js/machine.js         People and the lines that stand in for the tunnel from afar
+  js/sites.js           Sizes and places of shafts, caverns and buildings
+  js/works.js           Shafts, caverns, galleries and buildings
+  js/ions.js            Linac3, LEIR and the line between them
+  js/areas.js           Lines and halls of the other experiments
+  js/relay.js           One shot of protons on its way through the injectors
   js/beams.js           Beams and the stages of a fill
   js/previews.js        Simplified detectors
   js/text.js            Descriptions and facts
@@ -86,7 +96,17 @@ The ring page also uses `shared/css/style.css` and a few helpers from `shared/js
 
 ## Accuracy
 
-The ring follows the lattice in the LHC design paper. It is drawn level, while the real one slopes by 1.4%. The four experiments land within 45 m of their real positions. The injectors come from CERN's public optics and survey files, which share one coordinate system. The ends of TI 2 and TI 8 meet the modelled ring within 3 m, and the last 900 m of each line absorbs that difference. The PS survey file is turned by 90° so that the PS meets the lines from the Booster and to the SPS. The bend between Linac4 and the Booster is approximate. Heights are measured from the plane of the LHC. The tunnel follows the cross-section in the design paper, read off the drawing to within a few centimetres. Colours, cables, bolts and the spacing of lamps and brackets are representative. In the straight sections, the main magnets, cavities, collimators, kickers and septa stand where the Run 3 sequence files put them. The magnets at both ends are moved in by 4.8 m to fit the modelled arcs. The shapes follow published drawings and dimensions where these exist, and the rest is representative. That includes the colours, for example green for warm bending magnets. Beam instruments and small corrector magnets are left out, and so are the klystrons and the larger cavern at Point 4. The dump lines run 10 cm higher than calculated, to clear the magnets below them. Beam motion is slowed down by the factor shown on screen.
+The ring follows the lattice in the LHC design paper. It is drawn level, while the real one slopes by 1.4%. The four experiments land within 45 m of their real positions. The injectors come from CERN's public optics and survey files, which share one coordinate system. The ends of TI 2 and TI 8 meet the modelled ring within 3 m, and the last 900 m of each line absorbs that difference. The PS survey file is turned by 90° so that the PS meets the lines from the Booster and to the SPS. The bend between Linac4 and the Booster is approximate. Heights are measured from the plane of the LHC.
+
+The magnets, cavities, kickers and septa of the SPS, the PS and the Booster stand where CERN's sequence files put them, and those of Linac4 follow its design report. The tunnel of the SPS and the section of Linac4 use published dimensions. For the PS only the height of the beam is published, so the room around it is estimated from a drawing, and the Booster tunnel is an estimate as well. The shapes are simplified from photographs and drawings, and the colours are approximate. Small instruments are left out, and the walls have no openings where the transfer lines enter.
+
+The injector simulation shows the standard beam of recent years: three bunches per Booster shot, split into 36 in the PS, with four batches per SPS cycle as in 2025. The distances between bunches and batches are the real ones, and energy, speed, turns per second and dipole field are calculated from each other. The number of laps is far lower than in reality, and each step has its own pace on screen. How the energy rises within a step is simplified. Next to the magnets the beam is drawn as a steady stream at walking pace.
+
+The LHC tunnel follows the cross-section in the design paper, read off the drawing to within a few centimetres. Colours, cables, bolts and the spacing of lamps and brackets are representative. In the straight sections, the main magnets, cavities, collimators, kickers and septa stand where the Run 3 sequence files put them. The magnets at both ends are moved in by 4.8 m to fit the modelled arcs. The shapes follow published drawings and dimensions where these exist, and the rest is representative. That includes the colours, for example green for warm bending magnets. Beam instruments and small corrector magnets are left out, and so are the klystrons at Point 4. The dump lines run 10 cm higher than calculated, to clear the magnets below them. Beam motion is slowed down by the factor shown on screen.
+
+Widths, depths and heights of the shafts, caverns and surface buildings come from the tables of the LHC Design Report. Their places are read off its layout drawings, to within a few metres, and for Point 1 off CERN's site maps. As a check, every shaft that belongs under a building lies under that building. The height of the surface is worked out from the depths of the shafts. The surface is drawn flat, and buildings added after the report are missing. Walls that face the viewer are left out, so that the caverns can be seen into. All cavern walls disappear next to the magnets and the detectors. Vaults, windows, doors and lift towers are representative.
+
+The magnets of LEIR and of the line from Linac3 stand where CERN's survey files put them, and Linac3 follows its layout drawing. The shapes and colours, the side on which the LEIR magnets open, the shielding blocks and the power supplies are representative. The lines to the other experiments follow the survey files as well. Their halls are drawn as simple boxes, with outlines from the site maps and estimated heights. The two halls of the North Area are placed by the end of the muon line.
 
 Each detector's README lists its sources and what is simplified.
 
@@ -99,8 +119,20 @@ Each detector's README lists its sources and what is simplified.
 - J. Maestre et al., [Design and behaviour of the Large Hadron Collider external beam dumps](https://arxiv.org/abs/2110.08783), 2021
 - K. Artoos et al., [Transport and installation of cryo-magnets in CERN's Large Hadron Collider tunnel](https://accelconf.web.cern.ch/e04/PAPERS/WEPLT022.PDF), EPAC 2004
 - J. C. Brunet et al., [Mechanical design and layout of the LHC standard half-cell](https://epaper.kek.jp/pac97/papers/pdf/3P013.PDF), PAC 1997
-- [CERN Optics Repository](https://acc-models.web.cern.ch/acc-models/): survey of the PS, Booster, TI 2, TI 8 and Linac4, and magnet sequences of the SPS, TT2 and TT10
+- [CERN Optics Repository](https://acc-models.web.cern.ch/acc-models/): survey of the PS, Booster, LEIR, TI 2, TI 8, Linac4 and the lines to the experiments, and magnet sequences of the SPS, TT2 and TT10
+- M. Vretenar (ed.), [Linac4 design report](https://e-publishing.cern.ch/index.php/CYRM/issue/download/121/96), CERN: layout, cavities and tunnel section of Linac4
+- M. J. Mueller and G. R. Stevenson, [Shielding design of an underground experimental area at Point 5 of the SPS](https://core.ac.uk/download/85211769.pdf): dimensions of the SPS tunnel
+- [JAI course on magnets](https://indico.cern.ch/event/1230947/contributions/5179774/attachments/2573874/4438082/JAI_course_Jan_2023_handouts.pdf), 2023: magnets of the SPS
+- [Model of the PS main magnet](https://indico.cern.ch/event/176553/contributions/1438524/attachments/229243/320745/MJUCHNO_PS_magnet_model.pdf) and [PS tunnel section](https://accelconf.web.cern.ch/IPAC2013/papers/wepea057.pdf)
+- [Magnets of the Booster](https://indico.cern.ch/event/458040/contributions/1970953/attachments/1182098/1711855/BHZ_MAIN_INJ_EXT_and_Trims_LIU.pdf), LIU project
+- [CERN: Exploring potential performance increases](https://home.cern/accelerator-report-exploring-potential-performance-increases), 2024: how the PS splits the bunches
+- [LHC Programme Coordination: ramp-up in 2025](https://lpc.web.cern.ch/Run3/RampUpConditions_2025.html): 2,460 bunches per beam in trains of 4 × 36
 - [CERN: Accelerators](https://home.cern/science/accelerators): energies, lengths and dates of the injectors
+- LHC Design Report, volume 2, [The site, buildings and underground structures](https://etpwww.etp.kit.edu/~rabbertz/Office/Physics_Talks/QNP06_200606/Publications/LHC_TDR_Vol_2_Chapter_2.pdf): shafts, caverns, galleries and buildings
+- W. Riegler, [Dimensions of the LEP and LHC caverns and shafts](https://indico.cern.ch/event/1196927/contributions/5031783/attachments/2507604/4309124/LHC%20LEP%20Dimensions%20%28Caverns,%20Shafts%29.pdf), 2022
+- [CERN site maps](https://indico.cern.ch/event/687144/attachments/1656434/2651770/CERN_site_maps_merged.pdf), 2017: outlines of the buildings at Point 1 and of the experimental halls
+- [LEIR in short](https://indico.cern.ch/event/685495/contributions/2811216/attachments/1568356/2718070/LEIR_in_short.pdf) and [The Low Energy Ion Ring](https://home.cern/science/accelerators/low-energy-ion-ring), CERN: energies of the lead ions
+- [CERN: Giant magnet goes underground](https://home.cern/giant-magnet-goes-underground-at-cern/), 2007: weight of the largest piece of CMS
 - The papers and geometry files listed in the README of each detector
 
 ## License

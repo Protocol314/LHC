@@ -34,6 +34,9 @@ h1{font-size:16px} h2{font-size:13px;margin:0 0 6px}
 #stage{grid-area:stage;display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--panel)}
 #tools{display:flex;gap:8px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line)}
 #tools .btn{flex:none}
+#info .btn:not(.go){margin-top:10px}
+#info .also{display:flex;gap:0 8px}
+#info .also .btn{flex:1 1 auto;padding:6px 4px}
 #views{flex:1;justify-content:flex-start;flex-wrap:nowrap;min-width:0}
 #views button{flex:none;border:1px solid transparent}
 #views button[aria-pressed=true]{background:var(--raise);border-color:var(--line);color:var(--accent)}
@@ -55,7 +58,9 @@ dl .small{display:none} /* the header shows it on large screens */
 #band{grid-area:band;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:1px}
 #fill{background:var(--panel);padding:10px 16px 12px}
 #fillhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-#fillhead h2{margin:0} #play{flex:none;width:80px}
+#play{flex:none;width:80px}
+#modes{display:flex;border:1px solid var(--line)} #modes button{background:none;border:0;padding:6px 12px;cursor:pointer;color:var(--muted)} #modes button+button{border-left:1px solid var(--line)}
+#modes button:hover{color:var(--text)} #modes button[aria-pressed=true]{background:var(--raise);color:var(--accent)}
 #stages{display:grid;grid-template-columns:repeat(5,1fr);margin-left:104px;border:1px solid var(--line)}
 #stages button{background:none;border:0;border-left:1px solid var(--line);padding:5px 2px;cursor:pointer;min-width:0}
 #stages button:first-child{border-left:0}
@@ -81,6 +86,8 @@ dl .small{display:none} /* the header shows it on large screens */
 .lab.fixed{pointer-events:none}
 #toggles{display:none!important}
 body.bare{display:block} body.bare .panel{display:none!important} body.bare #top,body.bare #tools,body.bare #band{display:none} body.bare #stage{position:fixed;inset:0}
+/* Long stage names wrap here. The row keeps one height for both simulations */
+@media (min-width:1241px) and (max-width:1490px){#stages{min-height:68px} #stages button{font-size:12px}}
 /* Not enough width for four blocks at the bottom: comments and beam status move into the right panel, see arrange() */
 @media (max-width:1240px){
   :root{--left:284px;--right:300px}
@@ -96,9 +103,9 @@ body.bare{display:block} body.bare .panel{display:none!important} body.bare #top
   .panel{display:none!important;position:fixed;z-index:2;top:49px;bottom:0;width:min(320px,100vw);border:solid var(--line);border-width:0 1px;overflow:auto!important}
   .panel.open{display:block!important} #left{left:0} #right{right:0}
   #tools{order:2;border:solid var(--line);border-width:1px 0}
-  #fill{padding:0;display:flex} #fillhead{margin:0} #fillhead h2,#plots,#stages small{display:none} #play{width:64px;height:100%;border-width:0 1px 0 0}
-  #stages{flex:1;margin:0;border:0} #stages button{padding:0 1px;font-size:12px;min-height:44px}
+  #fill{padding:0;display:grid;grid-template-columns:auto 64px minmax(0,1fr)} #fillhead{display:contents} #plots,#stages small{display:none} #play{width:64px;border-width:0 1px 0 0}
+  #modes{border-width:0 1px 0 0} #stages{margin:0;border:0} #stages button{padding:0 1px;font-size:12px;min-height:44px}
   #mode b{display:none}
 }
-@media (max-width:600px){#tools{flex-wrap:wrap} #tools #go{order:-1;flex:1 0 100%;text-align:center}}
+@media (max-width:600px){#fill{grid-template-columns:64px minmax(0,1fr)} #modes{grid-column:1/-1;border-width:0 0 1px} #modes button{flex:1;min-height:40px} #tools{flex-wrap:wrap} #tools #go{order:-1;flex:1 0 100%;text-align:center}}
 body.bare #north{bottom:56px}
