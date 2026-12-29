@@ -41,6 +41,7 @@ You need a browser with WebGL 2 and an internet connection, because Three.js 0.1
 - **The injectors.** Linac4, the Booster, the PS and the SPS lie at their true places and heights, joined by the lines that carry the protons, including TI 2 and TI 8 down to the LHC. Pick one in the list on the left to stand in its tunnel, next to its magnets or cavities. The transfer lines are still drawn as lines.
 - **A fill of the machine.** Follow protons through injection, ramp, collisions, dump and ramp down, with their energy, speed and the dipole field. The dots show which of the 3,564 places for bunches are taken. Cavities speed the protons up, dipoles bend their way, and quadrupoles keep the beam narrow. Select a stage to jump to it.
 - **From Linac4 to the LHC.** Choose **Injector chain** at the bottom and the view follows one shot of protons from machine to machine. Three bunches from the Booster become 36 in the PS, four such batches meet in the SPS, and 144 bunches leave for the LHC, first for beam 1, then for beam 2. The first step is run by hydrogen ions, which lose their electrons on the way into the Booster. Drag or zoom to look around on your own.
+- **Inside the magnets.** Open PS or SPS and choose **Look inside**. A PS magnet, a dipole, a quadrupole and a cavity of the SPS open up, all seen from the same distance with a 1 m scale, so you can compare their sizes. Arrows show what each one does to the beam. **Bunches** stops the simulation at the moments when bunches split in the PS and when new batches arrive in the SPS, for beam 1 or beam 2.
 - **Laid out like a control room screen.** The panels follow the public [LHC status display](https://op-webtools.web.cern.ch/vistar/?usr=LHC1): beam mode at the top, energy and bunches over the fill, comments, and a beam status table for both beams. All values are simulated.
 - **The tunnel at eye height.** **Tunnel** puts you beside the magnets: dipoles and quadrupoles, the bellows between them, the helium line with its valves and connections, cable trays, pipes, lamps and concrete. Everything sits where the published cross-section of the tunnel shows it, all the way round. Zoom out to see the tunnel cut open.
 - **The straight sections.** Select a point on the left to stand next to its equipment: injection magnets at Points 2 and 8, collimators at Points 3 and 7, accelerating cavities at Point 4, and the extraction magnets and dump blocks of Point 6. The two beam pipes move apart and together as they do in the machine.
@@ -71,6 +72,7 @@ index.html, js/, css/   Ring page
   js/injectors.js       Linac4, Booster, PS, SPS and transfer lines
   js/survey.js          Where every magnet and cavity of the injectors stands
   js/chain.js           Tunnels, magnets and cavities of the injectors
+  js/injectors/         Magnets and cavities cut open, the moments to stop at, and the texts
   js/tunnel.js          Tunnel, magnets, helium line, cables and lamps
   js/layout.js          What stands where in the straight sections
   js/straights.js       Cavities, collimators, injection, beam dump and other equipment
@@ -92,6 +94,7 @@ ATLAS/ CMS/ ALICE/ LHCb/
   js/detector/          One file per detector group
 shared/                 Code and styles used by every detector page
 tests/                  Tests of the calculations and of the drawn bunches
+docs/geometry/          Where the dimensions come from, and which ones are estimates
 docs/qa/                What was checked, how, and what was not
 ```
 
@@ -101,7 +104,7 @@ The ring page also uses `shared/css/style.css` and a few helpers from `shared/js
 
 The ring follows the lattice in the LHC design paper. It is drawn level, while the real one slopes by 1.4%. The four experiments land within 45 m of their real positions. The injectors come from CERN's public optics and survey files, which share one coordinate system. The ends of TI 2 and TI 8 meet the modelled ring within 3 m, and the last 900 m of each line absorbs that difference. The PS survey file is turned by 90° so that the PS meets the lines from the Booster and to the SPS. The bend between Linac4 and the Booster is approximate. Heights are measured from the plane of the LHC.
 
-The magnets, cavities, kickers and septa of the SPS, the PS and the Booster stand where CERN's sequence files put them, and those of Linac4 follow its design report. The tunnel of the SPS and the section of Linac4 use published dimensions. For the PS only the height of the beam is published, so the room around it is estimated from a drawing, and the Booster tunnel is an estimate as well. The shapes are simplified from photographs and drawings, and the colours are approximate. Small instruments are left out, and the walls have no openings where the transfer lines enter.
+The magnets, cavities, kickers and septa of the SPS, the PS and the Booster stand where CERN's sequence files put them, and those of Linac4 follow its design report. The tunnel of the SPS and the section of Linac4 use published dimensions. For the PS only the height of the beam is published, so the room around it is estimated from a drawing, and the Booster tunnel is an estimate as well. The shapes are simplified from photographs and drawings, and the colours are approximate. Small instruments are left out, and the walls have no openings where the transfer lines enter. The insides of the magnets that open up are partly estimates. [The list of dimensions](docs/geometry/ps-sps.md) says which ones.
 
 The injector simulation shows the standard beam of recent years: three bunches per Booster shot, split into 36 in the PS, with four batches per SPS cycle as in 2025. The distances between bunches and batches are the real ones, and energy, speed, turns per second and dipole field are calculated from each other. The number of laps is far lower than in reality, and each step has its own pace on screen. How the energy rises within a step is simplified. Next to the magnets the beam is drawn as a steady stream at walking pace, which does not show the number of bunches.
 
@@ -129,7 +132,8 @@ Each detector's README lists its sources and what is simplified.
 - [CERN Optics Repository](https://acc-models.web.cern.ch/acc-models/): survey of the PS, Booster, LEIR, TI 2, TI 8, Linac4 and the lines to the experiments, and magnet sequences of the SPS, TT2 and TT10
 - M. Vretenar (ed.), [Linac4 design report](https://e-publishing.cern.ch/index.php/CYRM/issue/download/121/96), CERN: layout, cavities and tunnel section of Linac4
 - M. J. Mueller and G. R. Stevenson, [Shielding design of an underground experimental area at Point 5 of the SPS](https://core.ac.uk/download/85211769.pdf): dimensions of the SPS tunnel
-- [JAI course on magnets](https://indico.cern.ch/event/1230947/contributions/5179774/attachments/2573874/4438082/JAI_course_Jan_2023_handouts.pdf), 2023: magnets of the SPS
+- [JAI course on magnets](https://indico.cern.ch/event/1230947/contributions/5179774/attachments/2573874/4438082/JAI_course_Jan_2023_handouts.pdf), 2023, and [2019](https://indico.cern.ch/event/774280/contributions/3217276/attachments/1775524/2886650/JAI_course_Jan_2019_handouts.pdf): magnets of the SPS
+- P. Kramer and C. Vollinger, [Studies for the SPS travelling wave cavities upgrade](https://e-publishing.cern.ch/index.php/CYRCP/article/download/726/547), 2018: inside of the SPS cavities
 - [Model of the PS main magnet](https://indico.cern.ch/event/176553/contributions/1438524/attachments/229243/320745/MJUCHNO_PS_magnet_model.pdf) and [PS tunnel section](https://accelconf.web.cern.ch/IPAC2013/papers/wepea057.pdf)
 - [Magnets of the Booster](https://indico.cern.ch/event/458040/contributions/1970953/attachments/1182098/1711855/BHZ_MAIN_INJ_EXT_and_Trims_LIU.pdf), LIU project
 - [CERN: Exploring potential performance increases](https://home.cern/accelerator-report-exploring-potential-performance-increases), 2024: how the PS splits the bunches

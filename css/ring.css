@@ -88,6 +88,21 @@ dl .small{display:none} /* the header shows it on large screens */
 .lab.fixed{pointer-events:none}
 #toggles{display:none!important}
 body.bare{display:block} body.bare .panel{display:none!important} body.bare #top,body.bare #tools,body.bare #band{display:none} body.bare #stage{position:fixed;inset:0}
+/* Card with a lesson. It covers the right edge of the view, or the bottom on small screens */
+#card{position:absolute;z-index:1;top:8px;right:8px;width:304px;max-height:calc(100% - 76px);overflow:auto;background:var(--panel);border:1px solid var(--line);scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#card[hidden],#card [hidden]{display:none}
+#card .head{position:sticky;top:0;z-index:1;display:flex;background:var(--panel);border-bottom:1px solid var(--line)}
+#card .tabs{display:flex;flex:1} #card .tabs button,#card .x{background:none;border:0;border-right:1px solid var(--line);padding:9px 10px;color:var(--muted);cursor:pointer;font:inherit} #card .tabs button:hover,#card .x:hover{color:var(--text)} #card .tabs button[aria-pressed=true]{background:var(--raise);color:var(--accent)}
+#card .x{border:0;width:40px;font-size:18px;line-height:1}
+#card .page{padding:10px 12px 12px} #card p{margin:0 0 8px} #card h2{margin:10px 0 4px}
+#card .btn{width:100%;padding:6px 4px} #card .btn:disabled{opacity:.45;cursor:default}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:4px} .pick.two{margin-bottom:8px} .pick.three{grid-template-columns:1fr 1fr 1.6fr;margin-bottom:4px} .pick.three+.btn{margin-bottom:8px} .pick .btn[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.parts{display:grid;grid-template-columns:1fr 1fr;margin-bottom:8px} .parts .chk{padding:2px 0}
+#card details{border-top:1px solid var(--line);padding:6px 0} #card summary{cursor:pointer} #card details p{margin:6px 0} #card details:last-of-type{border-bottom:1px solid var(--line);margin-bottom:8px}
+#card table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums} #card th{font-weight:400;text-align:left;color:var(--muted)} #card td,#card thead th+th{text-align:right;padding:2px 0 2px 6px}
+.bunches{margin:4px 0 8px} .batch{position:relative;height:16px;border-bottom:1px solid var(--line)} .batch i{position:absolute;top:5px;width:6px;height:6px;margin-left:-3px;border:1px solid var(--muted);border-radius:50%} .batch i.full{background:var(--beam1);border-color:var(--beam1)}
+#card.sheet{top:auto;right:0;left:0;bottom:0;width:auto;max-height:48%;border-width:1px 0 0}
+#view #scale,#view #north{bottom:calc(12px + var(--bottom,0px))} .lab.arrow{border-color:var(--accent)}
 /* Long stage names wrap here. The row keeps one height for both simulations */
 @media (min-width:1241px) and (max-width:1490px){#stages{min-height:68px} #stages button{font-size:12px}}
 /* Not enough width for four blocks at the bottom: comments and beam status move into the right panel, see arrange() */

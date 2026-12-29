@@ -24,8 +24,11 @@ export const state = { dirty: 4, bare: false, playing: !calm.matches };
 export const wake = (n = 3) => { state.dirty = max(state.dirty, n); };
 export const unit = { value: 1 };                      // size of one screen pixel at distance 1
 export const metresPerPixel = () => camera.position.distanceTo(controls.target)*unit.value;
-/** Size of the 3D view in the middle of the panels (px) */
-export const view = { w: 1, h: 1 };
+/** Size of the 3D view in the middle of the panels, and how much of it a card covers at the right and at the bottom (px) */
+export const view = { w: 1, h: 1, right: 0, bottom: 0 };
+/* What the camera looks at stands in the middle of the free part */
+const centre = () => view.right || view.bottom ? camera.setViewOffset(view.w, view.h, view.right/2, view.bottom/2, view.w, view.h) : camera.clearViewOffset();
+export function cover(right, bottom) { if (right === view.right && bottom === view.bottom) return; view.right = right; view.bottom = bottom; $('view').style.setProperty('--right', `${right}px`); $('view').style.setProperty('--bottom', `${bottom}px`); centre(); wake(); }
 /* Distance factor that fits a detector into the view */
 export const fit = () => max(1, 1.12*view.h/view.w);
 
@@ -39,7 +42,7 @@ function sizeClose() {
 export function resize() {
   view.w = max(1, $('view').clientWidth); view.h = max(1, $('view').clientHeight);
   renderer.setPixelRatio(min(devicePixelRatio || 1, 2)); renderer.setSize(view.w, view.h, false); level = pace = 0; sizeClose();
-  camera.aspect = view.w/view.h; camera.updateProjectionMatrix(); unit.value = 2*Math.tan(camera.fov*D2R/2)/view.h; wake();
+  camera.aspect = view.w/view.h; centre(); camera.updateProjectionMatrix(); unit.value = 2*Math.tan(camera.fov*D2R/2)/view.h; wake();
 }
 controls.addEventListener('change', () => wake());
 
