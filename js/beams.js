@@ -1,7 +1,7 @@
 // The two beams and one fill of the machine: injection, ramp, collisions, dump, ramp down
 import * as THREE from 'three';
 import { max, min } from '../shared/js/util.js';
-import { scene, state, metresPerPixel, wake, unit } from './view.js';
+import { scene, state, metresPerPixel, wake, unit, calm } from './view.js';
 import { C, POINT, DUMP, dumpAt } from './ring.js';
 import { beamPath } from './machine.js';
 import { injection } from './injectors.js';
@@ -12,16 +12,8 @@ import { PROFILE, FULL, E0, E1, EVENTS, AFTER, sampleFill, slotsAt, gone } from 
 import { sampleChain } from './physics/chain.js';
 import { STEPS, relay, pace, drawRelay, hideRelay } from './relay.js';
 
-/* Stage: name, real duration, seconds on screen, points that are active, text */
-export const STAGES = [
-  ['Injection', '16+ min', 12, [2, 8], 'The Super Proton Synchrotron sends in protons at 450 GeV. Beam 1 comes down line TI 2 to Point 2, beam 2 down line TI 8 to Point 8, each in 18 steps in this model: 17 trains of 144 bunches and a short one of 12.'],
-  ['Ramp', '~20 min', 14, [4], 'Radio-frequency cavities at Point 4 push the protons once per turn, by about 0.5 MeV. The dipole field rises in step to keep them on the same path. Their speed hardly changes, because they already move at almost the speed of light.'],
-  ['Collisions', 'hours', 16, [1, 2, 5, 8], 'The beams cross inside the four experiments. In this example from Run 3 each proton has 6.8 TeV, so two of them meet with 13.6 TeV. The beams swap sides there, so both travel the same distance per turn.'],
-  ['Dump', '89 µs', 7, [6], 'Fast magnets at Point 6 steer both beams out of the ring within a single turn, into blocks at the end of straight tunnels.'],
-  ['Ramp down', '~20 min', 6, [], 'With the ring empty, the magnets return to the field they need for the next injection.'],
-];
-/** Beam modes as the LHC operators call them, one per stage */
-export const MODES = ['Injection physics beam', 'Ramp', 'Stable beams', 'Beam dump', 'Ramp down'];
+/** Name of the stage in the locale files (stage.fill.<name>, and mode.<name> for the beam mode as the LHC operators call it), seconds on screen */
+export const STAGES = [['injection', 12], ['ramp', 14], ['collisions', 16], ['dump', 7], ['rampDown', 6]];
 /* What is played. mode: 'fill' for a fill of the LHC, 'chain' for one shot through the injectors. shot: 0 for beam 1, 1 for beam 2. now: the state at this moment, from js/physics.
    slow: how many times slower than in reality; slots, fine: bunch slots per dot, and the smaller number that fades in */
 export const cycle = { mode: 'fill', shot: 0, stage: 0, t: 0, now: sampleFill(0, 0), slow: 1, slots: 36, fine: 0 };
@@ -64,7 +56,7 @@ let phase = 0, clock = 0;                              // phase: path position o
 export const setReach = (close, inside, away, at) => { for (const p of pairs) { p.front.visible = p.ghost.visible = !away; p.front.u.reach.value = close ? inside ? 150 : 900 : 0; p.ghost.u.reach.value = close ? inside ? 45 : 900 : 0; } into.forEach((m, k) => { m.visible = !close || at === ['ti2', 'ti8'][k]; m.material.depthTest = !close; m.u.reach.value = close ? inside ? 60 : 150 : 0; }); };
 /* One shot through the injectors, while the LHC stays empty */
 function stepChain(dt, seen) {
-  const c = cycle, mpp = metresPerPixel(), run = state.playing ? dt : 0; if (run) { c.t += run/STEPS[c.stage][2]; if (c.t >= 1) { c.t = 0; if (++c.stage === STEPS.length) { c.stage = 0; c.shot = 1-c.shot; } } }
+  const c = cycle, mpp = metresPerPixel(), run = state.playing ? dt : 0; if (run) { c.t += run/STEPS[c.stage][1]; if (c.t >= 1) { c.t = 0; if (++c.stage === STEPS.length) { c.stage = 0; c.shot = 1-c.shot; } } }
   const o = relay(c.stage, c.t, c.shot); c.now = o; c.slow = o.beta*LIGHT/pace(c.stage, c.t, c.shot, seen.close, mpp); c.slots = c.stage && !seen.close ? 1 : 0; c.fine = 0;
   for (const p of pairs) for (const { u } of p.all) { u.lit.value = 0; u.line.value = .55; } for (const m of into) m.visible = false; for (const m of out) { m.u.lit.value = 0; m.u.alpha.value = .5; } for (const m of hits) m.visible = false;
   drawRelay(o, c.stage, c.t, c.shot, { ...seen, run, mpp }); clock += run; return { clock, colliding: false };
@@ -82,12 +74,12 @@ export function stepBeams(dt, seen) {
   const mpp = metresPerPixel(), need = 20*mpp, c = cycle, run = state.playing ? dt : 0; let i = FACTORS.findIndex(f => f*SLOT >= need); if (i < 0) i = FACTORS.length-1;
   const mix = i ? min(1, max(0, (FACTORS[i-1]*SLOT/need-.65)/.35)) : 0; density.coarse.value = i; density.fine.value = max(0, i-1); density.mix.value = mix; c.slots = FACTORS[i]; c.fine = mix > 0 ? FACTORS[i-1] : 0; clock += run;
   let v = min(C/9, max(2, mpp*170));                                   // metres per second on screen: slow enough to follow at every zoom
-  if (c.stage === 3) v = (C+AFTER)/STAGES[3][2];                       // the dump lasts exactly one turn
+  if (c.stage === 3) v = (C+AFTER)/STAGES[3][1];                       // the dump lasts exactly one turn
   c.slow = LIGHT/v;
   if (run) {
     // the dump always starts from the same position. During the collisions the beams run a little faster to get there in time
-    if (c.stage === 2) { const rest = (1-c.t)*STAGES[2][2], more = mod(PROFILE.dumpPhase-phase-v*rest, C)/max(rest, run); if (more < .65*v) v += more; }
-    phase = (phase+v*run) % C; c.t += run/STAGES[c.stage][2]; if (c.t >= 1) { c.stage = (c.stage+1) % STAGES.length; c.t = 0; }
+    if (c.stage === 2) { const rest = (1-c.t)*STAGES[2][1], more = mod(PROFILE.dumpPhase-phase-v*rest, C)/max(rest, run); if (more < .65*v) v += more; }
+    phase = (phase+v*run) % C; c.t += run/STAGES[c.stage][1]; if (c.t >= 1) { c.stage = (c.stage+1) % STAGES.length; c.t = 0; }
   }
   const off = c.stage === 3 ? gone(c.t) : 0, { key, slots } = slotsAt(c.stage, c.t); if (c.stage === 3) phase = mod(PROFILE.dumpPhase+off, C);
   if (c.now.mode !== 'fill' || c.now.stageIndex !== c.stage || c.now.t !== c.t) c.now = sampleFill(c.stage, c.t);
@@ -96,7 +88,7 @@ export function stepBeams(dt, seen) {
   pairs.forEach((p, k) => { p.mask.fill(slots[k], key); p.all.forEach((m, j) => { const u = m.u; u.phase.value = phase; u.lit.value = many[k] ? 1 : 0; u.width.value = 6.2+1.6*max(0, glow-.62)/.38; u.alpha.value = j ? .4 : 1; u.line.value = .55; }); });
   into.forEach((m, k) => { const u = m.u, on = c.stage === 0 && c.t < (EVENTS-1+k)/(EVENTS+1); u.phase.value = phase; u.lit.value = on ? 1 : 0; u.line.value = .55; u.alpha.value = on ? 1 : .5; });
   out.forEach(m => { const u = m.u, on = c.stage === 3; u.phase.value = phase; u.lit.value = on ? 1 : 0; u.cutBy.value = off; u.line.value = .55; u.alpha.value = on ? 1 : .5; });
-  hits.forEach((m, k) => { m.visible = c.stage === 2; m.material.uniforms.k.value = .35+.65*max(0, 1-((clock*1.1+k*.27) % 1)*1.6); });
+  hits.forEach((m, k) => { m.visible = c.stage === 2; m.material.uniforms.k.value = calm.matches ? .7 : .35+.65*max(0, 1-((clock*1.1+k*.27) % 1)*1.6); });
   if (state.playing) wake(1);
   return { clock, colliding: c.stage === 2 };
 }

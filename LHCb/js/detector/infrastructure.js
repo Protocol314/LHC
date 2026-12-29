@@ -9,10 +9,8 @@ import { FLOOR as Y, DECKS, GAL, HALL as H, ALCOVE as A, TUNNEL as TU, SHAFT, MU
 
 const SL = (H.foot-H.base)/(H.knee-Y), slope = z => H.knee-(H.z+H.foot-z)/SL; // the hall floor turns up into the end wall
 
-build('Compensator magnets', () => {
-  const s = system('comp','mag','Compensator magnets',0x7d8fa3,'z −21, −5.3 and +20.8 m',[3.4,1.9,18.2, 0,0,20.6],
-    'Small magnets that undo what the LHCb dipole does to the beams. Together with the large dipole they form a closed bump, so the beams leave LHCb on their normal path.',
-    [['Magnets','3, one long and two short'],['Lengths','3.4 m and 0.8 m'],['Yoke','0.8 × 0.6 m']]);
+build('comp', () => {
+  const s = system('comp','mag',0x7d8fa3,[3.4,1.9,18.2, 0,0,20.6]);
   const fe = makeMat(s, 0x5f7f9a, .3, .48,'iron'), cu = makeMat(s, CU, .5, .42), st = makeMat(s, 0x59626a, .6, .45), y = S(), c = S(), f = S();
   const up = [[-.4,.0015],[-.25,.0015],[-.25,.166],[-.1,.166],[-.1,.034],[.1,.034],[.1,.166],[.25,.166],[.25,.0015],[.4,.0015],[.4,.2975],[-.4,.2975]], dn = up.map(([x, v]) => [x, -v]).reverse(), ring = (a, b) => [[-a,-b],[a,-b],[a,b],[-a,b]];
   for (const [z, l] of [[-5.25,1.7],[-20.8,.4],[20.8,.4]]) { for (const p of [up, dn]) y.extrude(p,z-l,z+l);
@@ -21,19 +19,15 @@ build('Compensator magnets', () => {
   put(s, y, fe); put(s, c, cu); put(s, f, st);
 });
 
-build('Shielding and supports', () => {
-  const s = system('conc','inf','Concrete structures',0x9a958a,'z 0.2–11.9 m',[11,3,4, 0,-3,7],
-    'Thick concrete around the collision point and a table that carries RICH 2 and the fibre tracker, because the beam runs 6.3 m above the hall floor.',
-    [['Beam height above floor','6.3 m'],['Table','10 × 4.7 m'],['Roof over the vertex locator','1.5 m thick']]);
+build('conc', () => {
+  const s = system('conc','inf',0x9a958a,[11,3,4, 0,-3,7]);
   const cc = makeMat(s, 0x9d998e, 0, .88,'concrete'), w = S();
   w.box(-3.75,3.75,2.045,3.56,.17,1.21); for (const q of [-1,1]) w.box(...[q*2.7,q*3.5].sort((a, b) => a-b),Y+.003,2.042,.17,1.21); // roof and pillars
   w.box(-1.5,1.5,Y+.003,-2.503,.30,2.15).box(-1.75,1.75,-2.500,-2.100,.17,2.30);
   w.box(-5,5,Y+.003,-4.203,7.14,7.74).box(-5,5,-4.200,-3.900,7.14,11.87).box(-4.4,4.4,-3.897,-3.803,9.41,11.87); for (const x of [-3.9,0,3.9]) w.box(x-.3,x+.3,Y+.003,-4.203,10.97,11.57);
   put(s, w, cc);
 
-  const p = system('support','inf','Supports and walkways',0xc9a23f,'',[16,6,20, 0,-1,13],
-    'A steel gantry spans the calorimeters and the muon system, and the calorimeters and chambers roll sideways for access. The walkways on both sides are simplified. The human figures are 1.75 m tall.',
-    [['Gantry','13 m high'],['Walkways','3 levels on both sides (simplified)'],['Human figures','1.75 m']]);
+  const p = system('support','inf',0xc9a23f,[16,6,20, 0,-1,13]);
   const st = makeMat(p, 0x667079, .65, .45), g = S(), t = S();
   /* Gantry over calorimeters and muon stations */
   for (const [x, z] of [[6.87,12.2],[8.1,14.4],[6.87,19.1]]) { for (const q of [-1,1]) g.box(q*x-.3,q*x+.3,Y,6.17,z-.28,z+.28); g.box(-x-.3,x+.3,6.173,6.77,z-.28,z+.28); }
@@ -62,10 +56,8 @@ build('Shielding and supports', () => {
   p.gal[1][1].push(...addPeople(p, [[-9.1,DECKS[0],7.6,1.4],[-9.0,DECKS[1],15.0,1.6]])); // these two stand on the walkway and are hidden with it
 });
 
-build('Cavern', () => {
-  const c0 = system('cavern','inf','Cavern (UX85)',0x6a6762,'40 × 21 × 19 m',[33,17,-14, 0,0,9],
-    'The hall near Ferney-Voltaire in France, dug for the DELPHI experiment. The collision point was moved 11 m to the edge of the hall, to make room for a detector that looks in one direction only. Walls between you and the detector are hidden automatically.',
-    [['Depth','about 100 m'],['Width','21.4 m along the beam'],['Length','70 m, 40 m shown'],['Access shaft','10.1 m wide']]);
+build('cavern', () => {
+  const c0 = system('cavern','inf',0x6a6762,[33,17,-14, 0,0,9]);
   c0.clip = false; c0.fixed = true;
   const o = { side: THREE.BackSide, env: .55 }, wall = makeMat(c0,0x7c7973,0,.92,'hall',o), al = makeMat(c0,0x7c7973,0,.92,'alcove',o), sh = makeMat(c0,0x7c7973,0,.92,'shaft',o), tn = makeMat(c0,0x7c7973,0,.92,'bore',o), flr = makeMat(c0,0x6e706c,.05,.6,'floor',{env:.6}), lamp = makeMat(c0,0xffffff,0,.5,'none',{emissive:0xfff0d8,ei:5});
   const no = { cast: false }, t0 = Math.asin((H.knee-H.y)/H.r), deep = Y-.3;

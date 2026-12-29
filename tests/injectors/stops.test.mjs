@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { stops, splitting, stopAt } from '../../js/injectors/stops.js';
 import { sampleChain } from '../../js/physics/chain.js';
-import TEXT from '../../js/injectors/lesson.en.js';
+import TEXT from '../../shared/locales/en/ring.js';
 
 for (const shot of [0, 1]) {
   test(`beam ${shot+1}: bunch numbers grow without a gap`, () => {

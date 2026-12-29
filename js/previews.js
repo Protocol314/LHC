@@ -37,7 +37,7 @@ groups.atlas = make('atlas', POINT(1), [-23, 23, 13.6], -13.4, [0, 90], ({ add, 
   both(d => add(tube(1,4.9,7.3*d,7.8*d), 0xc79a63)); both(d => add(tube(2,12,13.3*d,13.9*d), 0x8fb39a)); both(d => add(tube(2,11.9,14*d,14.4*d), 0x9fb0bd)); both(d => add(tube(1.8,12.2,21.3*d,21.8*d), 0x9fb0bd));
   add(S().box(-5.4,-3.6,-13.4,-9.6,-11,11).box(3.6,5.4,-13.4,-9.6,-11,11), 0x868c90);
 });
-PARTS.atlas = [['Inner detector',0,1.08,1.5],['Calorimeters',3.6,0,2],['Barrel toroid',-1.9,5.3,6],['Muon chambers',-2,10.1,4],['Muon wheels',-3,9.3,-21.3]];
+PARTS.atlas = [['innerDetector',0,1.08,1.5],['calorimeters',3.6,0,2],['barrelToroid',-1.9,5.3,6],['muonChambers',-2,10.1,4],['muonWheels',-3,9.3,-21.3]];
 
 groups.alice = make('alice', POINT(2), [-8, 18, 10.4], -8.6, [22.5, 112.5], ({ add, tube, shell }) => {
   add(tube(.03,.4,-.75,.75), 0x4a76b8); add(tube(.85,2.5,-2.5,2.5), 0x6fa3c8); add(tube(2.9,3.6,-3.5,3.5), 0x9a86b8); add(tube(3.75,3.98,-3.7,3.7), 0xc9b26a);
@@ -50,7 +50,7 @@ groups.alice = make('alice', POINT(2), [-8, 18, 10.4], -8.6, [22.5, 112.5], ({ a
   add(S().box(-2.75,2.75,-3.1,3.1,14.66,15.86), 0x6f7376); add(S().box(-2.6,2.6,-3.1,3.1,16.0,16.24).box(-2.75,2.75,-3.3,3.3,17.0,17.24), 0xb5764a);
   add(S().box(-6,-4,-8.6,-7.4,-6.5,6.5).box(4,6,-8.6,-7.4,-6.5,6.5).box(-3.5,3.5,-8.6,-4.5,7.6,12.2).box(-2.4,2.4,-8.6,-2.8,14.7,15.7), 0x868c90);
 });
-PARTS.alice = [['L3 magnet',-7.2,3.2,2],['Time projection chamber',1.8,1.7,1.5],['Time of flight',-1.2,3.8,3.7],['Dipole magnet',0,4.5,9.9],['Muon chambers',0,3.3,17.1]];
+PARTS.alice = [['l3Magnet',-7.2,3.2,2],['timeProjectionChamber',1.8,1.7,1.5],['timeOfFlight',-1.2,3.8,3.7],['dipoleMagnet',0,4.5,9.9],['muonChambers',0,3.3,17.1]];
 
 groups.cms = make('cms', POINT(5), [-11, 11, 9.2], -8.8, [15, 105], ({ add, tube, shell }) => {
   add(tube(.04,1.15,-2.8,2.8), 0x5b93c9); add(tube(1.29,1.75,-3,3), 0x9fc6b8); both(d => add(tube(.35,1.7,3.15*d,3.7*d), 0x9fc6b8));
@@ -61,7 +61,7 @@ groups.cms = make('cms', POINT(5), [-11, 11, 9.2], -8.8, [15, 105], ({ add, tube
   both(d => { for (const [a, b] of [[7.27,7.86],[8.52,9.12],[9.78,10.01]]) add(shell(12,0,1.1,7,a*d,b*d), 0xb0392e); for (const z of [7,8.27,9.37,10.27]) add(tube(1.2,6.9,(z-.1)*d,(z+.1)*d), 0xb9bec2, .5, .45); });
   add(S().box(-5,-2.7,-8.8,-6.3,-6.6,6.6).box(2.7,5,-8.8,-6.3,-6.6,6.6), 0x868c90);
 });
-PARTS.cms = [['Tracker',-.2,.75,-1.5],['Calorimeters',2.3,.62,2.5],['Solenoid',-.85,3.2,5],['Iron yoke',-1.8,6.7,2.5],['Muon chambers',-1.4,5.15,-3]];
+PARTS.cms = [['tracker',-.2,.75,-1.5],['calorimeters',2.3,.62,2.5],['solenoid',-.85,3.2,5],['ironYoke',-1.8,6.7,2.5],['muonChambers',-1.4,5.15,-3]];
 
 groups.lhcb = make('lhcb', LHCB, [-3, 20, 8.6], -6.3, null, ({ add }) => {
   const wall = (x, y, z0, z1, hole = .15) => S().extrude([[-x,-y],[x,-y],[x,y],[-x,y]], z0, z1, 'z', [[[-hole,-hole],[hole,-hole],[hole,hole],[-hole,hole]]]);
@@ -74,7 +74,7 @@ groups.lhcb = make('lhcb', LHCB, [-3, 20, 8.6], -6.3, null, ({ add }) => {
   [[15.27,4.9,4.1],[16.47,5.3,4.45],[17.67,5.3,4.75],[18.87,6.15,5]].forEach(([z, x, y], i) => { add(wall(x,y,z-.17,z+.17,.25), 0xc7a24a); if (i < 3) add(wall(5.69,4.95,z+.2,z+1,.2), 0x6b7077); });
   add(S().box(-5,5,-4.2,-3.9,7.14,11.87).box(-5,5,-6.3,-4.2,7.14,7.74).box(-4.2,4.2,-6.3,-4.02,3.45,5.55).box(-4.2,4.2,-6.3,-3.42,12.6,15).box(-1.5,1.5,-6.3,-2.1,.3,2.15), 0x868c90);
 });
-PARTS.lhcb = [['Vertex locator',0,.5,.2],['Dipole magnet',0,4,5.2],['Tracker',0,2.45,8.55],['Calorimeters',0,3.4,14],['Muon chambers',0,5,18.8]];
+PARTS.lhcb = [['vertexLocator',0,.5,.2],['dipoleMagnet',0,4,5.2],['tracker',0,2.45,8.55],['calorimeters',0,3.4,14],['muonChambers',0,5,18.8]];
 
 /* Particle tracks from a collision, bent by the magnetic field */
 const LIMIT = { atlas: [10, 22], alice: [4, 5], cms: [7, 10], lhcb: [5, 18.6] }, tracks = {};

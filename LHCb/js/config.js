@@ -6,9 +6,9 @@ import { FLOOR, DECKS, GAL } from './dims.js';
 const full = { mode: 'wedge', a: 0, w: 90, z0: -1 };
 /* name, orbit camera (position, target), cut, eye-level stop (x, level, z, target, field of view) */
 const views = [
-  ['Overview', [21,13,-5.5, 0,-1.2,9.4], full, [9.05,3,4.2, 0,-.4,10.5]], ['Exterior', [25,11,25, 0,-1,9.5], { mode: 'none' }, [9.05,3,17.8, 0,-.6,9]], ['Beam view', [0,0,34, 0,0,0], { mode: 'z', z: 13 }, [0,0,18.6, 0,-.9,0]],
-  ['Side section', [29,1,9.7, 0,-.4,9.7], { mode: 'x', x: 0 }, [9.05,2,9.8, 0,0,9.8]], ['Vertex locator', [1.55,1.0,-1.15, 0,0,.22], full, [9.05,2,3.6, 0,0,.3, 14]], ['Magnet and trackers', [11.5,7.2,-1.2, 0,-.2,5.6], full, [9.05,3,3.9, 0,0,5.6]],
-  ['RICH 2', [6.2,5.0,4.6, .5,-.3,10.7], full, [9.05,2,9.2, 0,0,10.6]], ['Calorimeters and muons', [13.5,7.6,7.6, 0,-.4,15.8], { ...full, z0: 11.9 }, [9.05,3,12.0, 0,-.4,16.4]],
+  ['overview', [21,13,-5.5, 0,-1.2,9.4], full, [9.05,3,4.2, 0,-.4,10.5]], ['exterior', [25,11,25, 0,-1,9.5], { mode: 'none' }, [9.05,3,17.8, 0,-.6,9]], ['beamView', [0,0,34, 0,0,0], { mode: 'z', z: 13 }, [0,0,18.6, 0,-.9,0]],
+  ['sideSection', [29,1,9.7, 0,-.4,9.7], { mode: 'x', x: 0 }, [9.05,2,9.8, 0,0,9.8]], ['vertexLocator', [1.55,1.0,-1.15, 0,0,.22], full, [9.05,2,3.6, 0,0,.3, 14]], ['magnetAndTrackers', [11.5,7.2,-1.2, 0,-.2,5.6], full, [9.05,3,3.9, 0,0,5.6]],
+  ['rich2', [6.2,5.0,4.6, .5,-.3,10.7], full, [9.05,2,9.2, 0,0,10.6]], ['calorimetersAndMuons', [13.5,7.6,7.6, 0,-.4,15.8], { ...full, z0: 11.9 }, [9.05,3,12.0, 0,-.4,16.4]],
 ];
 /* [system, radius, z, size (m), fixed azimuth, cuts in which it is shown] */
 const labels = [
@@ -16,7 +16,7 @@ const labels = [
   ['muon',4.3,17.67,10],['mfil',4.6,16.9,10],['comp',.3,20.8,3],['beam',.14,14.9,5],['conc',3.2,.7,8,PI/2,['wedge','x']],['support',6.9,16,14,PI/2,['wedge','x']],
 ];
 const dims = [ // [end A, end B, text]
-  [[6.4,FLOOR+.05,-.9],[6.4,FLOOR+.05,19.9],'Length 21 m'], [[6.35,-5,20],[6.35,5,20],'Height 10 m'], [[-5.5,4.35,3.0],[5.5,4.35,3.0],'Magnet 11 m'],
+  [[6.4,FLOOR+.05,-.9],[6.4,FLOOR+.05,19.9],'length'], [[6.35,-5,20],[6.35,5,20],'height'], [[-5.5,4.35,3.0],[5.5,4.35,3.0],'magnet'],
 ];
 /* Label positions on the outside, when nothing is cut: [radius, azimuth, z] */
 const outer = { dip: [4.6,PI/4,5], scifi: [4.2,.65,8.6], rich2: [4.6,.7,10.6], nsh: [4.6,.6,12.1], ecal: [4.3,.6,12.9], hcal: [4.6,.6,14.3], muon: [6.2,.6,18.87], mfil: [5.9,.5,17.07] };
@@ -43,6 +43,6 @@ function frame(camera, walking) {
 
 export const config = {
   id: 'LHCb', views, labels, dims, outer, extent, phiZ, walk, frame, oneSided: true,
-  groups: [['trk','Tracking'],['pid','Particle identification'],['cal','Calorimeters'],['muo','Muon system'],['mag','Magnets'],['inf','Beam line and structure']],
+  groups: ['trk', 'pid', 'cal', 'muo', 'mag', 'inf'],
   cut: { mode: 'wedge', a: 0, w: 90, z0: -1, x: 0, z: 0 }, bounds: { x: [-6, 6], z: [-1, 20] },
 };

@@ -3,5 +3,7 @@ import { start } from '../../shared/js/app.js'; // first, so the shared modules 
 import './patterns.js';
 import './detector/index.js';
 import { config } from './config.js';
+import { texts } from '../../shared/locales/index.js';
+import en from '../../shared/locales/en/lhcb.js';
 
-start(config);
+start(config, () => texts(en, () => import('../../shared/locales/ko/lhcb.js')));

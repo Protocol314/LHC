@@ -3,6 +3,7 @@ import './page.js'; // first, because the modules below look up its elements as 
 import * as THREE from 'three';
 import { $ } from './util.js';
 import { site } from './site.js';
+import { say, translatePage } from './i18n.js';
 import { renderer, camera, controls } from './scene.js';
 import { SYS, steps } from './systems.js';
 import { cut, state, updateCut, applyAll } from './state.js';
@@ -12,12 +13,13 @@ import { buildOverlay } from './labels.js';
 import { resize, prepare, prepareUncut, draw, loop } from './render.js';
 import './picking.js';
 
-/** config: see site.js. Import the detector's own patterns and parts before calling this */
-export async function start(config) {
+/** config: see site.js. texts: loads the locale files. Import the detector's own patterns and parts before calling this */
+export async function start(config, texts) {
   try {
+    await texts(); translatePage();
     Object.assign(site, config); Object.assign(cut, site.cut);
-    for (const [label, fn] of steps) { $('loadmsg').textContent = `Building: ${label}`; await new Promise(r => setTimeout(r)); fn(); }
-    $('loadmsg').textContent = 'Preparing shaders'; await new Promise(r => setTimeout(r));
+    for (const [id, fn] of steps) { say($('loadmsg'), 'ui.building', { name: `@part.${id}.name` }); await new Promise(r => setTimeout(r)); fn(); }
+    say($('loadmsg'), 'ui.shaders'); await new Promise(r => setTimeout(r));
     for (const s of Object.values(SYS)) s.clip0 = s.clip;
     const pose = site.views[0][1];
     buildTree(); buildCut(); buildViews(); buildOverlay(); select(null); updateCut(); applyAll(); resize();
@@ -25,5 +27,5 @@ export async function start(config) {
     controls.update(); await prepare(); draw(); $('load').remove(); requestAnimationFrame(loop);
     window[site.id] = { THREE, SYS, cut, setCut, flyTo, camera, controls, renderer, draw, select, state };
     prepareUncut();
-  } catch (e) { console.error(e); window.bootFail('Something went wrong while building the model. See the browser console for details.'); }
+  } catch (e) { console.error(e); window.bootFail('build'); }
 }

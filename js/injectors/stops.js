@@ -10,6 +10,8 @@ function stretch(i, shot, test) {
   for (let k = 0, was = false; k < N; k++) { const t = k/N, is = test(sampleChain(i, t, shot)); if (is && !was) from = k ? edge(i, shot, t-1/N, t, test) : 0; if (!is && was) close(edge(i, shot, t-1/N, t, o => !test(o))); was = is; if (k === N-1 && is) close(t); }
   return best;
 }
+/** Middle of the longest stretch of a step in which test holds, as t */
+export const middleOf = (i, shot, test) => { const [a, b] = stretch(i, shot, test); return (a+b)/2; };
 function find(shot) {
   const o = [];
   for (const n of [3, 9, 18, 36]) { const [a, b] = stretch(2, shot, s => s.segmentId === 'ps' && s.bunches === n && steady(s)); o.push({ id: `ps-${n}`, machineId: 'ps', stageIndex: 2, t: (a+b)/2, bunches: n, core: true }); }

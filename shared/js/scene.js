@@ -6,7 +6,7 @@ import { $ } from './util.js';
 export const canvas = $('c');
 export let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); }
-catch (e) { window.bootFail('WebGL 2 is not available in this browser. Turn on hardware acceleration and try again.'); throw e; }
+catch (e) { window.bootFail('webgl'); throw e; }
 renderer.localClippingEnabled = true;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;

@@ -8,10 +8,8 @@ import { L3, L3Y, oct, FLOOR, PIT } from '../dims.js';
 
 const back = new THREE.Matrix4().makeRotationY(PI), ends = [L3[0], new THREE.Matrix4().makeRotationY(PI).premultiply(L3[0])];
 
-build('L3 magnet', () => {
-  const s = system('l3','mag','L3 magnet',0xa83a30,'14.3 × 15.8 × 15.8 m',[17,9,15, 0,.5,1.5],
-    'The red octagonal magnet was built in the 1980s for the L3 experiment at LEP, the machine that used the tunnel before the LHC. Its gentle field lets even slow particles reach the detectors.',
-    [['Field','0.5 T'],['Weight','about 7,800 t'],['Coil','168 turns of aluminium, water-cooled'],['Current','30 kA'],['Length','14.3 m with doors']]);
+build('l3', () => {
+  const s = system('l3','mag',0xa83a30,[17,9,15, 0,.5,1.5]);
   const fe = makeMat(s, 0xa2352c, .15, .5,'yoke'), dr = makeMat(s, 0xa83a30, .15, .48,'door'), co = makeMat(s, 0xb4b9bc, .75, .38,'coil'), ts = makeMat(s, 0xa7adb0, .7, .42,'none',{env:.8}), st = makeMat(s, 0x59626a, .6, .45);
   put(s, S().extrude(oct(7.905),-6.197,6.197,'z',[oct(7.035)]), fe, L3);
   put(s, S().extrude(oct(7.032),6.05,6.197,'z',[oct(6.0)]).extrude(oct(7.855),6.200,7.06,'z',[oct(6.0)]), fe, ends);
@@ -40,10 +38,8 @@ function saddle(r0, r1) {
   return s;
 }
 
-build('Dipole magnet', () => {
-  const s = system('dip','mag','Dipole magnet',0x5b7f9e,'z −7.5 to −12.4 m',[12,6.5,-3, 0,0,-9.9],
-    'Bends the muons that come through the absorber, so that their momentum can be measured. It is one of the largest magnets that work at room temperature. Two saddle-shaped coils sit in an iron yoke that opens towards the back.',
-    [['Field','0.67 T'],['Bending power','3 T·m'],['Weight','about 850 t'],['Size','5 m long, 6.9 m wide, 9 m high'],['Power','4 MW']]);
+build('dip', () => {
+  const s = system('dip','mag',0x5b7f9e,[12,6.5,-3, 0,0,-9.9]);
   const fe = makeMat(s, 0x4f7391, .2, .48,'dip'), co = makeMat(s, 0xb9a98a, .35, .5,'winding'), st = makeMat(s, 0x8c9296, .7, .42);
   const M = new THREE.Matrix4().makeRotationX(.794*D2R).setPosition(0,0,-9.95).multiply(back), y = S(); // local z points away from the collision point
   /* 7 steps, each a little wider than the one before. Side walls stand between a lower and an upper block */
@@ -55,10 +51,8 @@ build('Dipole magnet', () => {
   const c = S(); for (const z of [-2.07,2.07]) for (const a of [36,144,216,324]) c.ring(2.763,3.25,z-.30,z+.30,8,(a-15)*D2R,(a+15)*D2R); put(s, c, st, [M]);
 });
 
-build('Compensator', () => {
-  const s = system('comp','mag','Compensator magnet',0x6d8f7a,'z +10.7 m',[4.6,2.6,14.2, 0,0,10.7],
-    'The dipole of the muon arm also bends the LHC beams a little. Three smaller magnets cancel that kick. This one stands inside the concrete shielding on the other side of ALICE.',
-    [['Position','z +10.74 m'],['Yoke','2.5 m long, 1.16 × 0.90 m'],['Gap','8 cm']]);
+build('comp', () => {
+  const s = system('comp','mag',0x6d8f7a,[4.6,2.6,14.2, 0,0,10.7]);
   const fe = makeMat(s, 0x4d7a66, .2, .48,'iron'), co = makeMat(s, 0xa9623c, .6, .42), st = makeMat(s, 0x667079, .65, .45), g = .0435, p = .161, x = .23, y = .41;
   const at = [new THREE.Matrix4().makeTranslation(0,0,10.74)];
   put(s, S().extrude(rect(1.164,.902),-1.25,1.25,'z',[[[g,-p],[g,p],[x,p],[x,y],[-x,y],[-x,p],[-g,p],[-g,-p],[-x,-p],[-x,-y],[x,-y],[x,-p]]]), fe, at);

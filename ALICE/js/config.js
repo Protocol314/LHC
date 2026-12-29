@@ -6,9 +6,9 @@ import { FLOOR, PITZ, DECKS, GAL } from './dims.js';
 const Z0 = -19.6, full = { mode: 'wedge', a: 10, w: 80, z0: Z0 }; // 10 and 90 degrees are the middle of a sector
 /* name, orbit camera (position, target), cut, eye-level stop (x, level, z, target, field of view) */
 const views = [
-  ['Overview', [23,18.5,8.5, 0,-1.6,-4.4], full, [8.5,3,8.6, 0,-1.2,-2]], ['Exterior', [31,12,-25, 0,-1,-4], { mode: 'none' }, [8.8,0,-17.2, -1,-2.2,-8]], ['Beam view', [0,0,27, 0,0,0], { mode: 'z', z: .5 }, [0,0,13.6, 0,-.9,0]],
-  ['Side section', [38,1.2,-5.4, 0,-.7,-5.4], { mode: 'x', x: 0 }, [8.5,1,-3.4, 0,0,-3.4]], ['Muon arm', [14,8,-20, 0,-.5,-10.2], full, [8.5,2,-16.6, 0,-.3,-10]], ['Central detectors', [9.4,6.2,8.4, 0,.5,.3], full, [8.5,2,5.4, 0,.3,.4]],
-  ['Inner tracker', [1.25,.85,1.35, 0,.02,-.12], full, [8.5,2,2.4, 0,.1,0, 14]], ['Calorimeters', [12.5,3.4,7.5, 0,-.3,.3], { mode: 'x', x: 0 }, [8.5,2,3.6, 0,-.2,.2]],
+  ['overview', [23,18.5,8.5, 0,-1.6,-4.4], full, [8.5,3,8.6, 0,-1.2,-2]], ['exterior', [31,12,-25, 0,-1,-4], { mode: 'none' }, [8.8,0,-17.2, -1,-2.2,-8]], ['beamView', [0,0,27, 0,0,0], { mode: 'z', z: .5 }, [0,0,13.6, 0,-.9,0]],
+  ['sideSection', [38,1.2,-5.4, 0,-.7,-5.4], { mode: 'x', x: 0 }, [8.5,1,-3.4, 0,0,-3.4]], ['muonArm', [14,8,-20, 0,-.5,-10.2], full, [8.5,2,-16.6, 0,-.3,-10]], ['centralDetectors', [9.4,6.2,8.4, 0,.5,.3], full, [8.5,2,5.4, 0,.3,.4]],
+  ['innerTracker', [1.25,.85,1.35, 0,.02,-.12], full, [8.5,2,2.4, 0,.1,0, 14]], ['calorimeters', [12.5,3.4,7.5, 0,-.3,.3], { mode: 'x', x: 0 }, [8.5,2,3.6, 0,-.2,.2]],
 ];
 /* [system, radius, z, size (m), fixed azimuth, cuts in which it is shown] */
 const labels = [
@@ -16,7 +16,7 @@ const labels = [
   ['l3',7.4,3.0,16],['abs',.45,-3.2,5],['sab',.32,-15.3,8],['dip',3.2,-9.6,11],['mch',1.45,-13.1,9],['filter',2.2,-15.2,8],['mid',2.4,-17.0,8],['conc',2.6,11,10],['comp',.42,10.4,4],['beam',.019,.38,.3],['support',7.3,-14,9,-100],
 ];
 const dims = [ // [end A, end B, text]
-  [[6.2,FLOOR+.05,-18.8],[6.2,FLOOR+.05,7.3],'Length 26 m'], [[4.2,-8.2,-7.42],[4.2,7.6,-7.42],'Height 15.8 m'], [[-5.7,8.3,-7.1],[-5.7,8.3,7.1],'Magnet 14.3 m'],
+  [[6.2,FLOOR+.05,-18.8],[6.2,FLOOR+.05,7.3],'length'], [[4.2,-8.2,-7.42],[4.2,7.6,-7.42],'height'], [[-5.7,8.3,-7.1],[-5.7,8.3,7.1],'magnet'],
 ];
 /* Label positions on the outside, when nothing is cut: [radius, azimuth, z] */
 const outer = { l3: [7.7,PI/4,1.5], dip: [3.9,.55,-10], filter: [3.6,.8,-15.3], mid: [3.4,.75,-17.25], mch: [3.0,.95,-13.6], sab: [1.4,.7,-18.5], conc: [4.6,.6,11] };
@@ -41,6 +41,6 @@ function frame(camera, walking) {
 
 export const config = {
   id: 'ALICE', views, labels, dims, outer, extent, phiZ, walk, frame, oneSided: true,
-  groups: [['trk','Tracking and trigger'],['pid','Particle identification'],['cal','Calorimeters'],['mu','Muon arm'],['mag','Magnets'],['inf','Beam line and structure']],
+  groups: ['trk', 'pid', 'cal', 'mu', 'mag', 'inf'],
   cut: { mode: 'wedge', a: 10, w: 80, z0: Z0, x: 0, z: 0 }, bounds: { x: [-8, 8], z: [Z0, 18] },
 };

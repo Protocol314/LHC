@@ -6,10 +6,8 @@ import { S, circle, place } from '../../../shared/js/solid.js';
 import { makeMat } from '../../../shared/js/material.js';
 import { system, put, CU, build } from '../../../shared/js/systems.js';
 
-build('Shielding and supports', () => {
-  const s = system('shield','inf','Forward shielding',0x6b7780,'z 7–23 m',[11,6,27, 0,0,17],
-    'Keeps neutrons and gamma rays produced around the beam pipe out of the muon chambers. It is layered from iron, borated polyethylene and steel.',
-    [['Sections','JD, JT, JF, JN'],['z position','±7–23 m'],['Materials','iron, brass, polyethylene'],['JN monobloc diameter','2.95 m'],['TAS aperture radius','17 mm']]);
+build('shield', () => {
+  const s = system('shield','inf',0x6b7780,[11,6,27, 0,0,17]);
   const fe = makeMat(s, 0x4e565c, .65, .5,'layers'), pe = makeMat(s, 0xd8d6c6, 0, .6), sk = makeMat(s, 0x7f8c95, .6, .42), cu = makeMat(s, CU, .85, .35);
   const sd = [place(0), place(0,{side:-1})], oct = r => K8.map(k => [r/cos(OCT/2)*cos(OCT*(k+.5)), r/cos(OCT/2)*sin(OCT*(k+.5))]);
   put(s, S().ring(.10,.58,6.95,7.9,64).ring(.10,.62,7.96,12.82,64).revolve([[.12,12.95],[1.22,12.95],[1.22,18.6],[.30,18.6],[.12,15.0]],64).ring(.62,1.475,18.75,22.9,64), fe, sd);
@@ -18,9 +16,7 @@ build('Shielding and supports', () => {
     .extrude(oct(1.56),12.95,13.02,'z',[oct(1.505)]).extrude(oct(1.58),15.7,15.8,'z',[oct(1.505)]).extrude(oct(1.58),18.5,18.6,'z',[oct(1.505)]).ring(1.48,1.56,18.75,18.9,64), sk, sd);
   put(s, S().ring(.017,.30,19.05,20.85,48), cu, sd);
 
-  const p = system('support','inf','Supports and walkways',0xc9a23f,'',[24,2,24, 0,-6,0],
-    'The feet and rails that carry the two lowest barrel toroid coils, plus the access walkways. The human figures are 1.75 m tall.',
-    [['Feet','9 pairs'],['Floor (model)','13.4 m below beam'],['Human figures','1.75 m']]);
+  const p = system('support','inf',0xc9a23f,[24,2,24, 0,-6,0]);
   const st = makeMat(p, 0x8c9296, .75, .42), rl = makeMat(p, 0x565b5f, .85, .35), bl = makeMat(p, 0x3c6288, .3, .5);
   const ft = S(), cx = 9.525*cos(67.5*D2R), cy = -9.525*sin(67.5*D2R), Y = FLOOR, arc = Array.from({length:13}, (_, i) => { const a = -PI*.02-PI*.96*i/12; return [cx+.535*cos(a), cy+.535*sin(a)]; });
   for (const z of [-10.9,-8.9,-5.9,-3,0,3,5.9,8.9,10.9]) { const web = [[cx+.72,cy],...arc,[cx-.72,cy],[cx-.62,cy-1.4],[cx-1.05,Y+.32],[cx+2.1,Y+.32],[cx+1.0,cy-1.6]];
@@ -57,9 +53,7 @@ build('Shielding and supports', () => {
   const at = (x,y,z,a) => new THREE.Matrix4().makeRotationY(a).setPosition(x,y,z), Ps = (p.people = [[8.6,FLOOR,11.2,.6],[9.3,FLOOR,11.7,-1.9],[7.8,FLOOR,-3,2],[-13.8,-5,4,1.4],[-13.9,3,-6,1.6],[-9,FLOOR,6,.4]]).map(q => at(...q));
   man().forEach((g, i) => put(p, g, [pants,vest,skin,hat][i], Ps));
 
-  const c = system('cavern','inf','Cavern (UX15)',0x6a6762,'53 × 30 × 35 m',[52,26,64, 0,0,0],
-    'The concrete hall 92.5 m underground that houses the detector. Walls between you and the detector are hidden automatically.',
-    [['Length','53 m'],['Width','30 m'],['Height','35 m'],['Depth','92.5 m underground']]);
+  const c = system('cavern','inf',0x6a6762,[52,26,64, 0,0,0]);
   c.clip = false; c.fixed = true;
   const wall = makeMat(c,0x7c7973,0,.92,'concrete',{side:THREE.BackSide,env:.55}), flr = makeMat(c,0x6e706c,.05,.6,'floor',{env:.6}), lamp = makeMat(c,0xffffff,0,.5,'none',{emissive:0xfff0d8,ei:5}), tun = makeMat(c,0x3c4043,.4,.6);
   const prof = [[-15,FLOOR]]; prof.push([15,FLOOR],[15,14.5]); for (let i = 1; i < 16; i++) { const a = PI*i/16; prof.push([15*cos(a),14.5+7*sin(a)]); } prof.push([-15,14.5]);

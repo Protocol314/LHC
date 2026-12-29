@@ -5,10 +5,8 @@ import { S, circle, rect, place, around, both } from '../../../shared/js/solid.j
 import { makeMat } from '../../../shared/js/material.js';
 import { system, put, build } from '../../../shared/js/systems.js';
 
-build('Central solenoid', () => {
-  const s = system('sol','mag','Central solenoid',0xc77a4a,'2 T',[5.4,3.2,5.6, 0,0,0],
-    'A superconducting coil around the inner detector that produces a 2 T field. It shares a vacuum vessel with the LAr barrel to keep material in front of the calorimeter low.',
-    [['Length','5.3 m'],['Inner / outer diameter','2.46 / 2.56 m'],['Field','2 T'],['Current','7.73 kA'],['Turns','1,154']]);
+build('sol', () => {
+  const s = system('sol','mag',0xc77a4a,[5.4,3.2,5.6, 0,0,0]);
   const cu = makeMat(s, 0xc57b4c, .85, .32,'coilZ'), al = makeMat(s, 0xc4c8ca, .9, .28), sh = makeMat(s, 0xcfd2d3, .95, .18);
   put(s, S().ring(1.232,1.262,-2.65,2.65,160), cu);
   const c = S().ring(1.2635,1.278,-2.69,2.69,160);
@@ -20,10 +18,8 @@ build('Central solenoid', () => {
   put(s, t, al, [place(0), place(0,{side:-1})]);
 });
 
-build('Barrel toroid', () => {
-  const s = system('bt','mag','Barrel toroid',0xd9702c,'8 coils, 25.3 m',[27,16,31, 0,0,0],
-    'Eight racetrack coils, each over 25 m long, create a doughnut-shaped field outside the calorimeters. Every coil has its own vacuum vessel, and 16 rings of struts hold them together.',
-    [['Length','25.3 m'],['Inner / outer diameter','9.4 / 20.1 m'],['Coils','8, 120 turns each'],['Current','20.5 kA'],['Field','0.5 T (peak 3.9 T)'],['Weight','830 t']]);
+build('bt', () => {
+  const s = system('bt','mag',0xd9702c,[27,16,31, 0,0,0]);
   const ves = makeMat(s, 0xc2c6c8, .78, .32,'bands'), al = makeMat(s, 0xb4b9bc, .82, .38), con = makeMat(s, 0xb9794f, .8, .38,'turns'), cas = makeMat(s, 0x9aa3aa, .85, .3), shd = makeMat(s, 0xd8c9a0, .9, .22), bolt = makeMat(s, 0x595e62, .85, .4), pipe = makeMat(s, 0xd3d6d7, .95, .2);
   const xc = (4.7+10.05)/2, H = 4.3, L = 24.25, R = 1.35, C = around(8, {}, .5);
   put(s, S().race(xc,0,H,L,R,circle(.525,28),{round:true,cs:14}).race(xc,0,H,L,R,circle(.497,28),{round:'in',cs:14}), ves, C);
@@ -57,10 +53,8 @@ build('Barrel toroid', () => {
   put(s, S().rod([9.5,0,-12.8],[9.5,0,-12.45],.11,14), pipe, C);
 });
 
-build('End-cap toroids', () => {
-  const s = system('ect','mag','End-cap toroids',0xe5a06a,'10.7 m diameter',[14,9,22, 0,0,10.2],
-    'Magnets inserted into both ends of the barrel toroid. Eight coils share one cryostat and are rotated 22.5° so they interleave with the barrel coils.',
-    [['Axial length','5.0 m'],['Inner / outer diameter','1.65 / 10.7 m'],['Coils','8 per side, 116 turns each'],['Current','20.5 kA'],['Peak field','4.1 T'],['Weight','239 t per side']]);
+build('ect', () => {
+  const s = system('ect','mag',0xe5a06a,[14,9,22, 0,0,10.2]);
   const v = makeMat(s, 0xc9cccd, .7, .36), rb = makeMat(s, 0xa9afb2, .8, .38), con = makeMat(s, 0xb9794f, .8, .38,'turns'), cas = makeMat(s, 0x95a0a8, .85, .3), key_ = makeMat(s, 0xb6bfc5, .85, .3), bl = makeMat(s, 0x595e62, .85, .4), or_ = makeMat(s, 0xc4622a, .1, .5);
   const outline = (d, t) => { const P = []; for (let k = 0; k < 8; k++) { const c = OCT*k, hl = 11.5*D2R-t, hr = 8*D2R+t, a = 5.35-d, b = 4.45-d;
       P.push([a/cos(hl),c-hl],[a/cos(hl),c+hl],[b/cos(hr),c+OCT/2-hr],[b/cos(hr),c+OCT/2+hr]); } return P.map(([r,a]) => [r*cos(a), r*sin(a)]); };

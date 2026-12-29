@@ -5,10 +5,8 @@ import { makeMat } from '../../../shared/js/material.js';
 import { system, put, build } from '../../../shared/js/systems.js';
 import { SIDES } from '../dims.js';
 
-build('Beam pipe', () => {
-  const s = system('beam','inf','Beam pipe',0xc9ccd0,'53 m',[1.5,.5,1.7, 0,0,.6],
-    'The vacuum tube that carries the proton beams. The thin beryllium centre lets particles through almost undisturbed. Further out the pipe widens like a cone, so that particles cross its wall at a steep angle.',
-    [['Inner radius (centre)','21.7 mm'],['Beryllium wall','0.8 mm'],['Inner radius at 10.5 m','73 mm'],['Widest part','200 mm at 17–18 m']]);
+build('beam', () => {
+  const s = system('beam','inf',0xc9ccd0,[1.5,.5,1.7, 0,0,.6]);
   s.clip = false;
   const be = makeMat(s, 0xa9adb3, .85, .28), ss = makeMat(s, 0xc2c5c8, .95, .22), dk = makeMat(s, 0x54585c, .8, .4);
   put(s, S().ring(.0217,.0225,-1.902,1.902,64), be);

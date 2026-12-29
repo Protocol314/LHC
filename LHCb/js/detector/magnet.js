@@ -9,10 +9,8 @@ import { HALF, MAG, FLOOR, loft, solid } from '../dims.js';
 /* The gap opens by 0.25 rad above and below, to match the cone of particles that LHCb accepts */
 const SLOPE = .25, sn = sin(SLOPE), cs = cos(SLOPE);
 
-build('Dipole magnet', () => {
-  const s = system('dip','mag','Dipole magnet',0x3f6ea5,'z 3.0–7.8 m',[10.5,6.6,-1.6, 0,0,5.1],
-    'Bends charged particles sideways, so that the curve of a track gives its momentum. Two aluminium coils, folded down at the sides, sit in a window of steel plates. The polarity is swapped regularly to cancel small differences between left and right.',
-    [['Bending power','4 T·m'],['Weight','1,600 t, coils 54 t'],['Size','11 × 8 × 5 m'],['Power','4.2 MW, water-cooled'],['Yoke','27 plates per block, 10 cm thick']]);
+build('dip', () => {
+  const s = system('dip','mag',0x3f6ea5,[10.5,6.6,-1.6, 0,0,5.1]);
   const fe = makeMat(s, 0x3c6594, .2, .48,'yoke'), pl = makeMat(s, 0x3c6594, .2, .48,'pillar'), co = makeMat(s, 0xc9c0a8, .1, .55,'coil'), st = makeMat(s, 0x8c9296, .7, .42), ft = makeMat(s, 0x59626a, .6, .45);
   /* Horizontal block. Local x across, y along the plates, z away from the gap. A, C, D: pole edge, top and end of the pocket for the coil. The edge at A is steeper than in the source, so that it clears the coil */
   const sec = (A, C, D, T) => { const d = .57, H = [[A,0],[C,d],[D,d],[D,0],[5.5,0],[5.5,T]]; return [...H, ...H.slice().reverse().map(([x, y]) => [-x, y])]; };

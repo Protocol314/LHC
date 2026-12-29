@@ -5,10 +5,8 @@ import { makeMat } from '../../../shared/js/material.js';
 import { system, put, CU, build } from '../../../shared/js/systems.js';
 import { PIPE, pipe } from '../dims.js';
 
-build('Beam pipe', () => {
-  const s = system('beam','inf','Beam pipe',0xc9ccd0,'z −26 to +30 m',[1.5,.7,1.4, 0,0,2.6],
-    'The vacuum tube that carries the beams. It widens like a cone, always pointing at the collision point, and is made of beryllium up to the calorimeters. Particles in LHCb fly close to the beam, so every gram of pipe matters.',
-    [['Beryllium section','12 m, three pieces'],['Inner radius','25 mm at z 2.4 m, 119 mm at 11.9 m'],['Wall','1 to 2.4 mm beryllium'],['After the calorimeters','steel, 4 mm']]);
+build('beam', () => {
+  const s = system('beam','inf',0xc9ccd0,[1.5,.7,1.4, 0,0,2.6]);
   s.clip = false;
   const be = makeMat(s, 0xa9adb3, .85, .28), st = makeMat(s, 0x9da2a6, .9, .3), cu = makeMat(s, CU, .85, .32), dk = makeMat(s, 0x54585c, .8, .4), rope = makeMat(s, 0x2b2d30, .2, .6);
   const wall = (s, P) => s.revolve([...P.map(([z, r, t]) => [r+t, z]), ...P.slice().reverse().map(([z, r]) => [r, z])], 48), a = S(), b = S(), c = S(), f = S();

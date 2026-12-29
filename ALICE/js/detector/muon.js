@@ -10,10 +10,8 @@ const move = (x, y, z, a = 0) => new THREE.Matrix4().makeRotationZ(a).setPositio
 /* Value on a polyline [[distance, value], ...] */
 const line = P => d => { let i = 1; while (i < P.length-1 && d > P[i][0]) i++; const [a, u] = P[i-1], [b, v] = P[i]; return u+(v-u)*(d-a)/(b-a); };
 
-build('Front absorber', () => {
-  const s = system('abs','mu','Front absorber',0x7d858a,'z −0.9 to −5.0 m',[5.4,3.4,-1.4, 0,0,-3.1],
-    'A cone of graphite, concrete and steel, 4 m long, that stops almost every particle except muons. Lead, tungsten and plastic around it keep stray particles out of the central detectors.',
-    [['Length','4.1 m'],['Opening','2° to 10° around the beam'],['Core','graphite, concrete, steel'],['Weight','about 35 t']]);
+build('abs', () => {
+  const s = system('abs','mu',0x7d858a,[5.4,3.4,-1.4, 0,0,-3.1]);
   const gr = makeMat(s, 0x3d4043, .15, .6,'graph'), cc = makeMat(s, 0x9a958a, 0, .85,'conc'), fe = makeMat(s, 0x858d92, .75, .4), w = makeMat(s, 0x5d6166, .7, .4,'lead'), pb = makeMat(s, 0x777d86, .5, .55,'lead'), ch = makeMat(s, 0xd8d2bc, 0, .6), sk = makeMat(s, 0x9aa1a4, .7, .4), st = makeMat(s, 0x667079, .65, .45);
   const lo = d => .045+.0289*(d-.92), hi = d => .162+.17645*(d-.92), band = (a, b) => [[lo(a),a],[hi(a),a],[hi(b),b],[lo(b),b]];
   put(s, muon(band(.92,3.168)), gr); put(s, muon(band(3.171,4.428)), cc); put(s, muon(band(4.431,4.678)).revolve(band(4.681,4.986).map(([r, d]) => [r,-d]),72), fe);
@@ -29,10 +27,8 @@ build('Front absorber', () => {
   put(s, f, st);
 });
 
-build('Beam shield', () => {
-  const s = system('sab','mu','Beam shield',0x6b7780,'z −5.1 to −18.8 m',[5,2.6,-11, 0,0,-13],
-    'Tungsten and lead around the beam pipe along the whole muon arm. Without it, particles that hit the pipe wall would flood the tracking chambers.',
-    [['Length','13.8 m'],['Materials','tungsten, lead, steel'],['Outer radius','0.18 to 0.48 m'],['End block','2.4 × 2.4 m of iron']]);
+build('sab', () => {
+  const s = system('sab','mu',0x6b7780,[5,2.6,-11, 0,0,-13]);
   const w = makeMat(s, 0x5d6166, .7, .4,'lead'), pb = makeMat(s, 0x777d86, .5, .55,'lead'), sk = makeMat(s, 0x9aa1a4, .75, .36), fe = makeMat(s, 0x6f7376, .35, .55,'iron');
   const inn = line([[4.99,.0665],[5.99,.0885],[12.5,.1835],[18.0,.2585]]), W = S(), P = S(), K = S();
   /* Between two distances: a tungsten sleeve, lead around it and a steel skin that follows the outer profile */
@@ -49,10 +45,8 @@ build('Beam shield', () => {
 /* Corner points of a box whose side towards the beam pipe is cut out in a circle of radius R around the axis */
 const cutBox = (x0, x1, y0, y1, R) => { const P = [[x1,y0],[x1,y1]], n = 10; for (let i = n; i >= 0; i--) { const y = y0+(y1-y0)*i/n; P.push([Math.max(x0, Math.abs(y) < R ? Math.sqrt(R*R-y*y) : 0), y]); } return P; };
 
-build('Muon tracking chambers', () => {
-  const s = system('mch','mu','Muon tracking chambers (MCH)',0xd0a860,'z −5.3 to −14.5 m',[11,6,-17.5, 0,0,-11],
-    'Ten chambers in five stations record where each muon passes: two stations before the dipole, one inside and two behind it. The wire chambers get larger with distance, from 2 m to more than 5 m across.',
-    [['Chambers','10 in 5 stations'],['Area','about 100 m²'],['Channels','about 1.1 million'],['Resolution','better than 0.1 mm'],['Stations 3–5','140 slats, up to 2.4 m long']]);
+build('mch', () => {
+  const s = system('mch','mu',0xd0a860,[11,6,-17.5, 0,0,-11]);
   const pad = makeMat(s, 0xc49a50, .5, .4,'quad'), fr = makeMat(s, 0xa9b0b3, .75, .38), pcb = makeMat(s, 0x35704f, .15, .5,'slat'), core = makeMat(s, 0xd9cfae, .1, .55,'comb'), cf = makeMat(s, 0x3a3d41, .25, .5,'weave'), st = makeMat(s, 0x667079, .65, .45);
   /* Stations 1 and 2: four quadrants that overlap along the axes */
   const quarter = (r0, r1, m) => { const arc = (r, n) => Array.from({ length: n+1 }, (_, i) => { const a = Math.asin(m/r), t = a+(PI/2-2*a)*i/n; return [r*cos(t), r*sin(t)]; }); return [...arc(r1, 28), ...arc(r0, 12).reverse()]; };
@@ -74,17 +68,13 @@ build('Muon tracking chambers', () => {
   for (const x of [-1,1]) f.box(...[2.9*x, 3.35*x].sort((a, b) => a-b),-4.42,-4.263,-14.60,-12.55); put(s, f, st);
 });
 
-build('Muon filter', () => {
-  const s = system('filter','mu','Muon filter',0x6f7376,'z −14.7 to −15.9 m',[8,4,-19, 0,0,-15.3],
-    'A solid iron wall. Whatever still accompanies the muons after the front absorber stops here.',
-    [['Size','5.5 × 6.2 × 1.2 m'],['Weight','about 300 t'],['Hole for the beam','1.0 m across']]);
+build('filter', () => {
+  const s = system('filter','mu',0x6f7376,[8,4,-19, 0,0,-15.3]);
   put(s, S().extrude(rect(5.5,6.2),-15.859,-14.659,'z',[circle(.50,64)]), makeMat(s, 0x74797c, .3, .55,'iron'));
 });
 
-build('Muon identifier', () => {
-  const s = system('mid','mu','Muon identifier (MID)',0xb5764a,'z −16.0 to −17.2 m',[8.5,4.5,-23, 0,0,-16.6],
-    'Four planes of flat gas chambers behind the iron wall. Only muons get this far, so a hit in at least three planes marks a track as a muon.',
-    [['Chambers','72 resistive plate chambers'],['Planes','4 in 2 stations'],['Area','about 140 m²'],['Channels','20,992'],['Chamber','up to 2.7 m long']]);
+build('mid', () => {
+  const s = system('mid','mu',0xb5764a,[8.5,4.5,-23, 0,0,-16.6]);
   const rp = makeMat(s, 0xc08a5c, .25, .45,'rpc'), al = makeMat(s, AL, .8, .38), el = makeMat(s, 0x35704f, .15, .5), st = makeMat(s, 0x667079, .65, .45);
   for (const [z, k] of [[-16.035,1],[-16.205,1.0106],[-17.035,1.06236],[-17.205,1.07296]]) { const M = [move(0,0,z), move(0,0,z,PI)], g = S(), a = S(), e = S();
     for (let i = -4; i <= 4; i++) { const y = i*.68*k, h = .3385*k, d = i%2 ? .036 : -.036, x0 = (i ? .02 : .53)*k, x1 = 2.57*k, R = .505; g.extrude(cutBox(x0,x1,y-h,y+h,R),d-.017,d+.017); a.extrude(cutBox(x0,x1,y-h,y+h,R),d-.0215,d-.0190).extrude(cutBox(x0,x1,y-h,y+h,R),d+.0190,d+.0215); e.box(x1+.004,x1+.06,y-h*.9,y+h*.9,d-.02,d+.02); }

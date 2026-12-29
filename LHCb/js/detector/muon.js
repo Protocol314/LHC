@@ -22,10 +22,8 @@ export function chambers(k) {
   return L;
 }
 
-build('Muon chambers', () => {
-  const s = system('muon','muo','Muon chambers',0xc7a24a,'z 15.1–19.1 m',[10,6.4,9, 0,0,17],
-    'Four walls of gas chambers behind the calorimeters. Only muons get this far, because almost everything else has stopped in the iron. Many of the rare decays that LHCb looks for end in two muons.',
-    [['Chambers','1,104 in 4 stations'],['Type','multiwire, four gas gaps each'],['Stations','M2 to M5'],['Chamber size','smaller towards the beam']]);
+build('muon', () => {
+  const s = system('muon','muo',0xc7a24a,[10,6.4,9, 0,0,17]);
   const ch = makeMat(s, 0xc2b07c, .35, .45,'mwpc'), al = makeMat(s, 0x9aa1a4, .75, .4);
   MUON.forEach((z, k) => { const L = chambers(k);
     WIDE[k].forEach((w, r) => put(s, S().box(-w/2,w/2,-TALL[k]/2,TALL[k]/2,-.0335,.0335), ch, L.filter(c => c[0] === r).map(([, x, y, d]) => at(x,y,z+d))));
@@ -34,10 +32,8 @@ build('Muon chambers', () => {
     put(s, p, al); });
 });
 
-build('Muon filters', () => {
-  const s = system('mfil','muo','Iron filters',0x6b7077,'z 15.5–19.9 m',[11,6.6,9.4, 0,-.4,17.4],
-    'Walls of iron blocks between the muon stations. Together with the calorimeters they stop everything but muons. A muon needs at least about 6 GeV to pass all of them.',
-    [['Walls','three of 11.4 × 10 m, each 80 cm thick'],['Last wall','7.2 × 4.1 m, behind M5'],['Blocks','up to 1.6 × 0.8 × 0.8 m']]);
+build('mfil', () => {
+  const s = system('mfil','muo',0x6b7077,[11,6.6,9.4, 0,-.4,17.4]);
   const fe = makeMat(s, 0x7a7f86, .3, .5,'blocks'), st = makeMat(s, 0x4e555c, .55, .5), w = S(), b = S();
   [.173,.185,.198].forEach((r, i) => { const z = FILTER[i], a = Math.asin(.002/r);
     for (const q of [1,-1]) { const P = [...Array.from({ length: 25 }, (_, n) => { const t = PI/2-a-(PI-2*a)*n/24; return [r*cos(t), r*sin(t)]; }),[.002,-5.175],[5.685,-5.175],[5.685,4.775],[.002,4.775]].map(([x, y]) => [q*x, y]); w.extrude(q > 0 ? P : P.reverse(),z-.4,z+.4); }

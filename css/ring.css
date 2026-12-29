@@ -1,17 +1,19 @@
 /* Ring page: laid out like the status screens in the CERN control centre. Adds to shared/css/style.css */
 :root{--bg:#07090c;--panel:#0d1014;--raise:#1a212b;--line:#34404f;--mode:#1b3f94;--true:#3fa650;--false:#7c2b26;--left:300px;--right:340px}
 html,body{font:13px/1.5 Verdana,"DejaVu Sans",Geneva,system-ui,sans-serif}
+:lang(ko) body{font-family:Verdana,"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
 body{display:grid;grid-template:56px minmax(0,1fr) auto/var(--left) minmax(0,1fr) var(--right);grid-template-areas:"top top top" "left stage right" "left band band";gap:1px;background:var(--line)}
 h1{font-size:16px} h2{font-size:13px;margin:0 0 6px}
 .sub,.lab,.chk,.btn,.row button,.row small,dl,#info p,#views button{font-size:13px}
 #top{grid-area:top;display:grid;grid-template-columns:subgrid;grid-column:1/-1;background:var(--panel)}
 #top>*{margin:0;display:flex;align-items:center;padding:0 16px}
-#name{flex-direction:column;align-items:flex-start!important;justify-content:center}
-#name p{margin:0;color:var(--muted)}
+#name{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-content:center;gap:0 8px;padding:0 12px}
+#name p{grid-column:1;margin:0;color:var(--muted);font-size:12px} #name .lang{grid-area:1/2/span 2/3} .lang button{font-size:13px;padding:4px 7px}
 #mode b{font-weight:400;white-space:pre}
-#mode{justify-content:center;background:var(--mode);color:#fff;font-size:22px;text-transform:uppercase;white-space:nowrap}
+#mode{flex-direction:column;justify-content:center;background:var(--mode);color:#fff;white-space:nowrap}
+#mode p{margin:0;font-size:20px;line-height:26px;text-transform:uppercase} #mode small{font-size:12px;line-height:16px}
 #energy{display:grid!important;grid-template-columns:auto 1fr;align-content:center;gap:0 12px;font-size:20px;line-height:26px;white-space:nowrap;font-variant-numeric:tabular-nums}
-#energy output,#energy small{text-align:right} #energy small{grid-column:1/-1;font-size:12px;line-height:16px;color:var(--muted)}
+#rE1,#energy small{text-align:right} #energy small{grid-column:1/-1;font-size:12px;line-height:16px;color:var(--muted)}
 .panel{position:static;width:auto;max-height:none;border:0}
 #left{grid-area:left;display:flex;flex-direction:column;overflow:hidden}
 #left .scroll{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
@@ -44,10 +46,16 @@ h1{font-size:16px} h2{font-size:13px;margin:0 0 6px}
 #view{position:relative;flex:1;min-height:0;overflow:hidden}
 #view canvas,#overlay,.lab{position:absolute}
 .go{background:var(--accent);color:#1a1206;border-color:var(--accent);font-weight:700;text-decoration:none;white-space:nowrap}
-.go[hidden]{display:none}
+.go[hidden]{display:none} .card .go:disabled{background:none;border-color:var(--line);color:var(--muted)}
 #info .go{display:block;text-align:center;margin-top:10px}
 #info .sub{color:var(--muted)}
 dl .small{display:none} /* the header shows it on large screens */
+/* Kind of evidence next to a value, and the note it opens */
+.start{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px} #info .start .btn{margin:0;padding:7px 6px} #info .start .btn:first-child{background:var(--accent);border-color:var(--accent);color:#1a1206;font-weight:700}
+.four>div{border-top:1px solid var(--line);padding:8px 0} .four p{display:flex;justify-content:space-between;gap:8px} #info .four p{margin:0} .four span{color:var(--muted)} #info .four .btn{flex:1 1 0;margin-top:6px;color:var(--text);text-align:center;text-decoration:none}
+#table{border-collapse:collapse;width:100%;margin:4px 0 8px;font-variant-numeric:tabular-nums} #table th{font-weight:400;text-align:left;vertical-align:top;padding:4px 8px 4px 0} #table td,#table thead th+th{text-align:right;padding:1px 0} #table small{display:block;font-size:12px;color:var(--muted)} #table thead th{font-weight:700;vertical-align:bottom} #table tr:nth-child(odd)>*{border-top:1px solid var(--line);padding-top:4px} #table tr:nth-child(even)>td{padding-bottom:4px}
+#sentence:empty{display:none}
+#strip{position:absolute;z-index:1;top:8px;left:8px;display:flex;align-items:stretch;background:var(--panel);border:1px solid var(--line);line-height:26px} #strip>span{padding:0 8px;color:var(--muted)} #strip .example{display:none} #strip .example+span{border-left:0} #strip .sketch{border-left:1px solid var(--line);color:var(--accent)} #strip .btn{border-width:0 0 0 1px;padding:0 10px} #strip [hidden]{display:none}
 .stack{display:grid}
 .stack>*{grid-area:1/1;visibility:hidden}
 .stack>.shown{visibility:visible}
@@ -90,19 +98,23 @@ dl .small{display:none} /* the header shows it on large screens */
 #toggles{display:none!important}
 body.bare{display:block} body.bare .panel{display:none!important} body.bare #top,body.bare #tools,body.bare #band{display:none} body.bare #stage{position:fixed;inset:0}
 /* Card with a lesson. It covers the right edge of the view, or the bottom on small screens */
-#card{position:absolute;z-index:1;top:8px;right:8px;width:304px;max-height:calc(100% - 76px);overflow:auto;background:var(--panel);border:1px solid var(--line);scrollbar-width:thin;scrollbar-color:var(--line) transparent}
-#card[hidden],#card [hidden]{display:none}
-#card .head{position:sticky;top:0;z-index:1;display:flex;background:var(--panel);border-bottom:1px solid var(--line)}
-#card .tabs{display:flex;flex:1} #card .tabs button,#card .x{background:none;border:0;border-right:1px solid var(--line);padding:9px 10px;color:var(--muted);cursor:pointer;font:inherit} #card .tabs button:hover,#card .x:hover{color:var(--text)} #card .tabs button[aria-pressed=true]{background:var(--raise);color:var(--accent)}
-#card .x{border:0;width:40px;font-size:18px;line-height:1}
-#card .page{padding:10px 12px 12px} #card p{margin:0 0 8px} #card h2{margin:10px 0 4px}
-#card .btn{width:100%;padding:6px 4px} #card .btn:disabled{opacity:.45;cursor:default}
+.card{position:absolute;z-index:1;top:8px;right:8px;width:304px;max-height:calc(100% - 76px);overflow:auto;background:var(--panel);border:1px solid var(--line);scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.card[hidden],.card [hidden]{display:none}
+.card .head{position:sticky;top:0;z-index:1;display:flex;background:var(--panel);border-bottom:1px solid var(--line)}
+.card .tabs{display:flex;flex:1} .card .tabs button,.card .x{background:none;border:0;border-right:1px solid var(--line);padding:9px 10px;color:var(--muted);cursor:pointer;font:inherit} .card .tabs button:hover,.card .x:hover{color:var(--text)} .card .tabs button[aria-pressed=true]{background:var(--raise);color:var(--accent)}
+.card .x{border:0;width:40px;font-size:18px;line-height:1}
+.card .page{padding:10px 12px 12px} .card p{margin:0 0 8px} .card h2{margin:10px 0 4px}
+.card .btn{width:100%;padding:6px 4px} .card .btn:disabled{opacity:.45;cursor:default}
+.card .head .x{width:auto;padding:9px 12px;font-size:13px;line-height:inherit;border-left:1px solid var(--line)} .card .tabs+.x{width:40px;padding:0;border-left:0;font-size:18px;line-height:1}
+.card dl{margin:0 0 8px} .card dl[hidden]{display:none}
+.card .at{flex:1;margin:0;padding:9px 12px;color:var(--muted)} .moments{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px} .card .moments .btn{width:auto;flex:1 1 auto} .card .moments .btn[aria-pressed=true]{border-color:var(--accent);color:var(--accent)} .card [role=status] h2{margin-top:0}
 .pick{display:grid;grid-template-columns:1fr 1fr;gap:4px} .pick.two{margin-bottom:8px} .pick.three{grid-template-columns:1fr 1fr 1.6fr;margin-bottom:4px} .pick.three+.btn{margin-bottom:8px} .pick .btn[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
 .parts{display:grid;grid-template-columns:1fr 1fr;margin-bottom:8px} .parts .chk{padding:2px 0}
-#card details{border-top:1px solid var(--line);padding:6px 0} #card summary{cursor:pointer} #card details p{margin:6px 0} #card details:last-of-type{border-bottom:1px solid var(--line);margin-bottom:8px}
-#card table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums} #card th{font-weight:400;text-align:left;color:var(--muted)} #card td,#card thead th+th{text-align:right;padding:2px 0 2px 6px}
+.card details{border-top:1px solid var(--line);padding:6px 0} .card summary{cursor:pointer} .card details p{margin:6px 0} .card details:last-of-type{border-bottom:1px solid var(--line);margin-bottom:8px}
+.card table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums} .card th{font-weight:400;text-align:left;color:var(--muted)} .card td,.card thead th+th{text-align:right;padding:2px 0 2px 6px}
 .bunches{margin:4px 0 8px} .batch{position:relative;height:16px;border-bottom:1px solid var(--line)} .batch i{position:absolute;top:5px;width:6px;height:6px;margin-left:-3px;border:1px solid var(--muted);border-radius:50%} .batch i.full{background:var(--beam1);border-color:var(--beam1)}
-#card.sheet{top:auto;right:0;left:0;bottom:0;width:auto;max-height:48%;border-width:1px 0 0}
+#guide .pick.three{position:sticky;bottom:0;margin:0;padding:8px 0;background:var(--panel)} #guide .page{padding-bottom:0}
+.card.sheet{top:auto;right:0;left:0;bottom:0;width:auto;max-height:48%;border-width:1px 0 0}
 #view #scale,#view #north{bottom:calc(12px + var(--bottom,0px))} .lab.arrow{border-color:var(--accent)}
 /* Long stage names wrap here. The row keeps one height for both simulations */
 @media (min-width:1241px) and (max-width:1490px){#stages{min-height:68px} #stages button{font-size:12px}}
@@ -110,13 +122,13 @@ body.bare{display:block} body.bare .panel{display:none!important} body.bare #top
 @media (max-width:1240px){
   :root{--left:284px;--right:300px}
   #band{display:block} #notes{display:block;border-top:1px solid var(--line)} #comments{border-bottom:1px solid var(--line)}
-  #mode{font-size:18px}
+  #mode p{font-size:17px}
 }
 @media (max-width:1000px){
   body{grid-template:48px minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"top" "stage" "band"}
   #top{display:flex;padding:0 8px} #name,#energy{display:none!important}
   #toggles{display:flex!important;position:static;gap:6px;padding:0}
-  #mode{flex:1;font-size:13px;align-self:stretch;margin:0 -8px 0 8px;padding:0 6px}
+  #mode{flex:1;min-width:0;align-self:stretch;margin:0 -8px 0 8px;padding:0 6px;text-align:center} #mode p{font-size:13px;line-height:16px;white-space:normal} #mode small{font-size:11px;line-height:14px;white-space:normal}
   dl .small{display:block}
   .panel{display:none!important;position:fixed;z-index:2;top:49px;bottom:0;width:min(320px,100vw);border:solid var(--line);border-width:0 1px;overflow:auto!important}
   .panel.open{display:block!important} #left{left:0} #right{right:0}
@@ -125,5 +137,5 @@ body.bare{display:block} body.bare .panel{display:none!important} body.bare #top
   #modes{border-width:0 1px 0 0} #stages{margin:0;border:0} #stages button{padding:0 1px;font-size:12px;min-height:44px}
   #mode b{display:none}
 }
-@media (max-width:600px){#fill{grid-template-columns:64px minmax(0,1fr)} #modes{grid-column:1/-1;border-width:0 0 1px} #beamat{order:3;grid-column:1/-1;padding:4px 12px;border-top:1px solid var(--line)} #beamat small{display:inline;margin-left:8px} #modes button{flex:1;min-height:40px} #tools{flex-wrap:wrap} #tools #go{order:-1;flex:1 0 100%;text-align:center}}
+@media (max-width:600px){#mode small{display:none} #strip{right:8px;flex-wrap:wrap;width:fit-content;line-height:24px;font-size:12px} #strip .example{display:inline} #toggles{gap:4px!important} #toggles button{padding:6px 8px} #fill{grid-template-columns:64px minmax(0,1fr)} #modes{grid-column:1/-1;border-width:0 0 1px} #beamat{order:3;grid-column:1/-1;padding:4px 12px;border-top:1px solid var(--line)} #beamat small{display:inline;margin-left:8px} #modes button{flex:1;min-height:40px} #tools{flex-wrap:wrap} #tools #go{order:-1;flex:1 0 100%;text-align:center}}
 body.bare #north{bottom:56px}

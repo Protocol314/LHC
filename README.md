@@ -37,6 +37,9 @@ You need a browser with WebGL 2 and an internet connection, because Three.js 0.1
 
 ## The ring page
 
+- **Three ways in.** **Follow the protons** sends the view along with a shot from Linac4, **Explore facilities** leaves the way to you, and **Explore detectors** lists the four experiments. Drag or scroll at any time to look around: the simulation keeps its place, and **Follow the beam again** takes you back to it.
+- **A guided tour in six steps.** From the shape of the ring to the collisions, with a question at each step. It moves only when you press **Next**.
+- **Where a number comes from.** Small notes next to the values say whether they are published, calculated, estimated or only a sketch, with the source.
 - **True shape.** The ring is not a circle. It is built magnet by magnet from the published lattice: eight arcs joined by eight 528 m straight sections. **Compare with a perfect circle** in the right panel shows the difference.
 - **The injectors.** Linac4, the Booster, the PS and the SPS lie at their true places and heights, joined by the lines that carry the protons, including TI 2 and TI 8 down to the LHC. Pick one in the list on the left to stand in its tunnel, next to its magnets or cavities. The lines TT10, TI 2 and TI 8 have tunnels of their own. Click their names on the map, or pick them under **Injectors**, to see where each one leaves a machine, how its magnets guide the beam, and where it enters the next machine.
 - **A fill of the machine.** Follow protons through injection, ramp, collisions, dump and ramp down, with their energy, speed and the dipole field. The dots show which of the 3,564 places for bunches are taken. Cavities speed the protons up, dipoles bend their way, and quadrupoles keep the beam narrow. Select a stage to jump to it.
@@ -58,11 +61,16 @@ The rectangles cover the real 528 m straight sections, but their width is not to
 | Right-drag | Pan |
 | Click a rectangle or a name | Fly there and show the facts |
 | Space | Play or pause |
+| Esc | Close the open panel or card |
 | H | Hide or show the panels |
 
 ## The detector pages
 
 All four work the same way. Click a part to see its specifications, cut the detector open along three kinds of section, or choose **Walk** to see it at eye height from the cavern floor and the walkways. The [ATLAS README](ATLAS/README.md#controls) lists all controls.
+
+## Languages
+
+Every page is in English and Korean. Switch with **EN** and **KO** at the top. The view, the cut and the simulation stay as they are. The browser remembers the choice, and a link with `?lang=ko` or `?lang=en` opens a page in that language.
 
 ## Project structure
 
@@ -72,7 +80,7 @@ index.html, js/, css/   Ring page
   js/injectors.js       Linac4, Booster, PS, SPS and transfer lines
   js/survey.js          Where every magnet and cavity of the injectors stands
   js/chain.js           Tunnels, magnets and cavities of the injectors
-  js/injectors/         Magnets and cavities cut open, the moments to stop at, and the texts
+  js/injectors/         Magnets and cavities cut open, and the moments to stop at
   js/transfers/         Way, tunnels and magnets of TT10, TI 2 and TI 8, and the places where they meet the rings
   js/tunnel.js          Tunnel, magnets, helium line, cables and lamps
   js/layout.js          What stands where in the straight sections
@@ -87,14 +95,19 @@ index.html, js/, css/   Ring page
   js/beams.js           Beams and the stages of a fill
   js/physics/           Energy, speed, field, distances and bunch slots as plain functions, without any drawing
   js/previews.js        Simplified detectors
-  js/text.js            Descriptions and facts
+  js/guide.js           The six steps of the guided tour
+  js/table.js           The five steps of a simulation as a table
+  js/text.js            The places, and which of their facts carry a source
 ATLAS/ CMS/ ALICE/ LHCb/
   js/config.js          Views, cuts, labels, walkways and obstacles
   js/dims.js            Dimensions used by several files
   js/patterns.js        GLSL patterns for internal structure
   js/detector/          One file per detector group
-shared/                 Code and styles used by every detector page
-tests/                  Tests of the calculations and of the drawn bunches
+shared/                 Code and styles used by all pages
+  locales/              All texts in English and Korean
+  js/i18n.js            Languages
+  js/evidence.js        Where the numbers come from
+tests/                  Tests of the calculations, the drawn bunches, the texts and the tour
 docs/geometry/          Where the dimensions come from, and which ones are estimates
 docs/qa/                What was checked, how, and what was not
 ```

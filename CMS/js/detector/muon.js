@@ -13,10 +13,8 @@ for (const [k, x, y, w] of [[0,7.202,-.94895,2.082],[1,6.7116,2.7792,2.082],[2,4
   [7,-5.8046,-4.3501,2.063],[8,-3.5614,-6.2882,1.046],[9,1.3677,-7.202,1.305],[9,-1.3677,-7.202,1.305],[10,3.5614,-6.2882,1.046],[11,5.8046,-4.3501,2.063]]) MB.push([k, ...local(k,x,y), w, 4]);
 const slots = WHEELS.flatMap((z, w) => MB.map(([k, r, y, h, st]) => { const short = CHIM.some(([a, b]) => a === w && b === k), s = Math.sign(z); return { k, r, y, h, st, z: short ? z+s*.196 : z, l: short ? 1.06 : HL }; }));
 
-build('Drift tubes', () => {
-  const s = system('dt','mu','Drift tube chambers (DT)',0xb8bfc4,'250 chambers',[13,8,13, 2.5,2.5,1],
-    'Four stations of chambers sit between the iron layers of the barrel. Each chamber has two or three packs of four tube layers. A muon frees electrons in the gas, and their drift time gives its position.',
-    [['Chambers','250 in 4 stations'],['Cell','42 × 13 mm'],['Layers','12 per chamber, 8 in station 4'],['Chamber length','2.5 m'],['Coverage','|η| < 1.2']]);
+build('dt', () => {
+  const s = system('dt','mu',0xb8bfc4,[13,8,13, 2.5,2.5,1]);
   const ph = makeMat(s, 0xc3c8cb, .75, .34,'dtP'), th = makeMat(s, 0xb2b8bc, .75, .36,'dtT'), hc = makeMat(s, 0xa9afb3, .7, .4,'honey'), mc = makeMat(s, 0x6f777d, .7, .4), pc = makeMat(s, 0x2f6b4f, .15, .5);
   const groups = new Map(); for (const c of slots) { const id = `${c.st} ${c.h} ${c.l}`; if (!groups.has(id)) groups.set(id, []); groups.get(id).push(c); }
   for (const L of groups.values()) { const { st, h, l } = L[0], far = st > 2, at = x => L.map(c => place(SEC[c.k], { r: c.r+x, y: c.y, z: c.z })), t = .0255;
@@ -27,10 +25,8 @@ build('Drift tubes', () => {
     const e = S(); for (const q of [1,-1]) for (let y = -h+.12; y < h-.15; y += .22) e.box(-.018,.018,y,y+.17,q*(l+.002),q*(l+.016)); put(s, e, pc, at(far ? .0995 : .1175)); }
 });
 
-build('Outer hadron calorimeter', () => {
-  const s = system('ho','cal','Hadron calorimeter, outer (HO)',0xcdbb7a,'r 3.8–4.1 m',[9.5,6,9, 1.6,1.6,0],
-    'Scintillator tiles just outside the solenoid catch the last part of the most energetic showers. The coil itself acts as extra absorber. The central wheel has two layers with an iron plate between them.',
-    [['Scintillator','10 mm thick'],['Layers','2 in the central wheel, 1 elsewhere'],['Trays','6 per sector'],['Coverage','|η| < 1.26']]);
+build('ho', () => {
+  const s = system('ho','cal',0xcdbb7a,[9.5,6,9, 1.6,1.6,0]);
   const sc = makeMat(s, 0xe2e6cf, 0, .4), al = makeMat(s, AL, .85, .32), W = [.137,.1715,.166,.1635,.1635,.134], t = S(), c = S(); let y = -.9355;
   for (const w of W) { t.box(-.005,.005,y+.003,y+2*w-.003,-1.25,1.25); c.box(-.0075,-.0055,y+.001,y+2*w-.001,-1.255,1.255).box(.0055,.0075,y+.001,y+2*w-.001,-1.255,1.255); y += 2*w; }
   const M = [...SEC.flatMap(a => [3.820,4.092].map(r => place(a, { r, y: .3458 }))), ...WHEELS.filter(z => z).flatMap(z => SEC.map(a => place(a, { r: 4.070, y: .3458, z })))];
@@ -39,10 +35,8 @@ build('Outer hadron calorimeter', () => {
 
 /* End-cap chamber centred on its own middle: half height d, half widths a and b, half thickness t */
 const fan = (d, a, b, t, o = S()) => trap(-d, d, a, b, -t, t, o);
-build('Cathode strip chambers', () => {
-  const s = system('csc','mu','Cathode strip chambers (CSC)',0xc9b46a,'540 chambers',[12,7,17.5, 0,0,8.2],
-    'Trapezoid chambers with six gas layers each, mounted on both sides of the end-cap iron. Wires run one way and strips the other, so a single chamber measures a point precisely even in a strong, uneven field.',
-    [['Chambers','540, 270 per side'],['Gas layers','6'],['Stations','4 per side'],['Largest chamber','3.4 × 1.5 m'],['Coverage','0.9 < |η| < 2.4']]);
+build('csc', () => {
+  const s = system('csc','mu',0xc9b46a,[12,7,17.5, 0,0,8.2]);
   const ch = makeMat(s, 0xc4c8c6, .6, .36,'csc'), fr = makeMat(s, 0x9fa6aa, .85, .32), pc = makeMat(s, 0x2f6b4f, .15, .5), cu = makeMat(s, 0xb87348, .85, .35);
   /* [radius, half height, inner and outer half width, chambers per ring, z of the two overlapping layers] */
   const R = [[1.815,.810,.1507,.3045,36,5.8615,6.1545,.0735],[3.697,.947,.3761,.5386,36,6.8386,7.1126],[5.9515,.8965,.4321,.5892,36,6.9366,6.9366],
@@ -59,10 +53,8 @@ build('Cathode strip chambers', () => {
   put(s, S().ring(.940,2.62,6.0,6.03,72), fr, both(q => [place(0, { side: q })]));
 });
 
-build('Resistive plate chambers', () => {
-  const s = system('rpc','mu','Resistive plate chambers (RPC)',0x5f7f9a,'1,056 chambers',[12,7,15.5, 2,1.5,4],
-    'Thin gas gaps between plastic plates, attached to the drift tubes and to the end-cap discs. They are less precise than the other chambers but respond within nanoseconds, which tells the trigger which bunch crossing a muon came from.',
-    [['Chambers','480 barrel, 576 end cap'],['Gas gap','2 × 2 mm'],['Time resolution','about 2 ns'],['Coverage','|η| < 1.9']]);
+build('rpc', () => {
+  const s = system('rpc','mu',0x5f7f9a,[12,7,15.5, 2,1.5,4]);
   const b = makeMat(s, 0x9eabb4, .6, .38,'rpc'), e = makeMat(s, 0x8fa2b0, .55, .38,'rpcE'), al = makeMat(s, 0x9fa6aa, .85, .32);
   const groups = new Map(), add = (h, l, m) => { const id = h+' '+l; if (!groups.has(id)) groups.set(id, { h, l, M: [] }); groups.get(id).M.push(m); };
   for (const c of slots) for (const x of c.st < 3 ? [-.175,.175] : [.1565]) add(c.h, c.l, place(SEC[c.k], { r: c.r+x, y: c.y, z: c.z }));
@@ -73,10 +65,8 @@ build('Resistive plate chambers', () => {
     put(s, fan(d-.022,r0*T5+g-.02,r1*T5+g-.02,.012), e, M); put(s, traps([-d,-d+.019,r0*T5+g,r0*T5+g,-.0135,.0135],[d-.019,d,r1*T5+g,r1*T5+g,-.0135,.0135]), al, M); }
 });
 
-build('GEM detector', () => {
-  const s = system('gem','mu','GEM detector (GE1/1)',0xc77f3a,'z ±5.69 m',[4.6,2.9,8.6, 0,0,5.5],
-    'Gas electron multiplier chambers added before Run 3. Three foils with millions of tiny holes amplify the signal. Together with the strip chambers behind them, they measure how much a muon bends where tracks are densest.',
-    [['Super-chambers','36 per side, two detectors each'],['z position','±5.69 m'],['Radius','1.27–2.55 m'],['Coverage','1.55 < |η| < 2.18'],['Installed','2019–2020']]);
+build('gem', () => {
+  const s = system('gem','mu',0xc77f3a,[4.6,2.9,8.6, 0,0,5.5]);
   const g = makeMat(s, 0xc98d4c, .6, .35,'gem'), pc = makeMat(s, 0x2f6b4f, .15, .5), al = makeMat(s, AL, .85, .32);
   [[1.9065,.6415,.141,.255,.5],[1.8325,.5675,.141,.242,1.5]].forEach(([r, d, a, b, o]) => { const M = both(q => Array.from({ length: 18 }, (_, i) => place(TAU*(2*i+o)/36, { side: q, r, z: 5.686+(o > 1 ? .017 : -.017) })));
     put(s, traps([-d,d,a,b,-.0145,-.0085],[-d,d,a,b,.0025,.0085]), g, M);

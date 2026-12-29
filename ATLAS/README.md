@@ -102,6 +102,10 @@ shared/                 Used by every detector page
     patterns.js         GLSL helpers and common patterns
     material.js         PBR material and filled section caps
     scene.js            Renderer, camera, controls, lights
+    i18n.js             Languages, texts from shared/locales/
+    evidence.js         Where the numbers come from
+    words.js            Short explanations of eight terms
+    keys.js             Which key presses belong to the page
     systems.js          Subsystem registry
     state.js            Section cut, visibility, opacity
     camera.js           Animated camera moves

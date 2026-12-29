@@ -13,14 +13,8 @@ import { BOOSTER, LINAC4 } from './survey.js';
 import { strip, line } from './lines.js';
 
 const end = path => path.at(-1).s, COLORS = [0x6fb1f0, 0xf0705c];
-/* Machine or line, real duration, seconds on screen, place described in the panel, text */
-export const STEPS = [
-  ['Linac4', '< 1 ms', SECONDS[0], 'linac4', 'A pulse of hydrogen ions (H⁻) runs down Linac4 and reaches half the speed of light. On the way into the Booster a thin foil strips off the electrons. The Booster fills its rings one after another.'],
-  ['Booster', '1.2 s', SECONDS[1], 'booster', 'Each ring of the Booster gathers its protons into one bunch and takes it from 160 MeV to 2 GeV. Three of the four rings are enough for one shot to the PS.'],
-  ['PS', '3.6 s', SECONDS[2], 'ps', 'The PS splits each of the three bunches into three, speeds them up and then splits them in two, twice. That makes 36 bunches, 25 ns apart.'],
-  ['SPS', '~20 s', SECONDS[3], 'sps', 'Four batches from the PS arrive 3.6 s apart and line up in the SPS. Then radio-frequency cavities raise all 144 bunches to 450 GeV in about 8 s. The dipole field rises to keep them on the same orbit.'],
-  ['LHC', '~10 µs', SECONDS[4], 'injectors', 'Fast magnets send the whole train down to the LHC: beam 1 through TI 2, beam 2 through TI 8. In this model each beam takes 17 such trains and a short one.'],
-];
+/** Name of the step in the locale files (stage.chain.<name>), seconds on screen, place described in the panel */
+export const STEPS = [['linac4', SECONDS[0], 'linac4'], ['booster', SECONDS[1], 'booster'], ['ps', SECONDS[2], 'ps'], ['sps', SECONDS[3], 'sps'], ['lhc', SECONDS[4], 'injectors']];
 export { PER_SHOT } from './physics/chain.js';
 
 /** Speed on screen (m/s). Next to the magnets the beam passes at walking pace */

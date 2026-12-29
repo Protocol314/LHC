@@ -6,9 +6,9 @@ import { FLOOR, DECKS } from './dims.js';
 const full = { mode: 'wedge', a: 0, w: 90, z0: -23 };
 /* name, orbit camera (position, target), cut, eye-level stop (x, level, z, target, field of view) */
 const views = [
-  ['Overview', [40,22,50, 0,-.8,0], full, [13.35,5,14, 0,-1,1]], ['Exterior', [40,16,48, 0,-.8,0], { mode: 'none' }, [11.5,0,20, 7.5,-7,0]], ['Beam view', [0,0,62, 0,0,0], { mode: 'z', z: .6 }, [0,0,17, 0,-1.5,0]],
-  ['Side section', [66,3,0, 0,0,0], { mode: 'x', x: 0 }, [13.35,3,2, 0,.4,2]], ['Toroids', [21,14,24, 2,.5,3], { ...full, a: -22.5 }, [13.35,4,10, 0,0,2]], ['Calorimeters', [10.5,7,11.5, 0,.4,2.2], full, [13.35,4,6, 0,.4,2, 40]],
-  ['Inner detector', [2.7,1.9,3.0, 0,.15,.55], full, [13.35,3,2, 0,.15,.4, 14]], ['Muon wheels', [20,11,36, 0,0,15], full, [11,0,19.5, 0,-3,15]],
+  ['overview', [40,22,50, 0,-.8,0], full, [13.35,5,14, 0,-1,1]], ['exterior', [40,16,48, 0,-.8,0], { mode: 'none' }, [11.5,0,20, 7.5,-7,0]], ['beamView', [0,0,62, 0,0,0], { mode: 'z', z: .6 }, [0,0,17, 0,-1.5,0]],
+  ['sideSection', [66,3,0, 0,0,0], { mode: 'x', x: 0 }, [13.35,3,2, 0,.4,2]], ['toroids', [21,14,24, 2,.5,3], { ...full, a: -22.5 }, [13.35,4,10, 0,0,2]], ['calorimeters', [10.5,7,11.5, 0,.4,2.2], full, [13.35,4,6, 0,.4,2, 40]],
+  ['innerDetector', [2.7,1.9,3.0, 0,.15,.55], full, [13.35,3,2, 0,.15,.4, 14]], ['muonWheels', [20,11,36, 0,0,15], full, [11,0,19.5, 0,-3,15]],
 ];
 /* [system, radius, z, size (m), fixed azimuth] */
 const labels = [
@@ -17,7 +17,7 @@ const labels = [
   ['nsw',3.4,7.6,8],['tgc',9.6,13.44,17],['mdte',7.5,21.424,20],['shield',1.42,16.5,6],['beam',.026,1.1,.25],['support',12.6,3,8,-67],
 ];
 const dims = [ // [end A, end B, text]
-  [[12.9,FLOOR+.05,-23],[12.9,FLOOR+.05,23],'Length 46 m'], [[0,-12.5,23.6],[0,12.5,23.6],'Diameter 25 m'], [[-11.4,11.4,-12.65],[-11.4,11.4,12.65],'Barrel toroid 25.3 m'],
+  [[12.9,FLOOR+.05,-23],[12.9,FLOOR+.05,23],'length'], [[0,-12.5,23.6],[0,12.5,23.6],'diameter'], [[-11.4,11.4,-12.65],[-11.4,11.4,12.65],'barrelToroid'],
 ];
 /* Label positions on the outside, when nothing is cut: [radius, azimuth, z] */
 const outer = { mdtb: [10.85,PI/8,3], rpc: [9.87,OCT,-1.2], tgc: [11.2,1.25,15.3], mdte: [7.5,1.2,22.1], shield: [1.46,1.2,20] };
@@ -40,7 +40,8 @@ function frame(camera, walking) {
 }
 
 export const config = {
+  proof: { pixel: { 2: ['atlas.pixel.disc1', 'atlas.pixel.disc2', 'atlas.pixel.disc3'] } }, // rows of the specifications with evidence
   id: 'ATLAS', views, labels, dims, outer, extent, phiZ, walk, frame,
-  groups: [['id','Inner detector'],['mag','Magnets'],['cal','Calorimeters'],['mu','Muon spectrometer'],['inf','Beam line and structure']],
+  groups: ['id', 'mag', 'cal', 'mu', 'inf'],
   cut: { mode: 'wedge', a: 0, w: 90, z0: -23, x: 0, z: 0 }, bounds: { x: [-12.5, 12.5], z: [-23, 23] },
 };

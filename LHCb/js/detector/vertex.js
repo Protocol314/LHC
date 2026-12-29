@@ -9,10 +9,8 @@ import { HALF, at, solid } from '../dims.js';
 /* z of the 26 stations. The two halves are shifted by 12.5 mm, so that their modules overlap */
 const STATIONS = [-281.25,-256.25,-231.25,-206.25,-131.25,-56.25,-31.25,-6.25,18.75,43.75,68.75,93.75,118.75,143.75,168.75,193.75,218.75,243.75,268.75,318.75,393.75,493.75,593.75,643.75,693.75,743.75].map(z => z/1000);
 
-build('Vertex locator', () => {
-  const s = system('velo','trk','Vertex locator (VELO)',0x4a76b8,'z −0.29 to +0.75 m',[.92,.62,-.62, 0,0,.16],
-    'Pixel detectors that come within 5.1 mm of the beams, closer than anything else at the LHC. They move in only when the beams are stable. The two halves fit into each other around the collision point and find particles that decay after a few millimetres.',
-    [['Modules','52, each with 12 pixel chips'],['Pixels','41 million of 55 × 55 µm'],['Distance to the beam','5.1 mm closed, 3 cm open'],['Cooling','liquid CO₂ at −30 °C'],['New in','2022']]);
+build('velo', () => {
+  const s = system('velo','trk',0x4a76b8,[.92,.62,-.62, 0,0,.16]);
   const si = makeMat(s, 0x3b5f96, .55, .26,'tile'), sub = makeMat(s, 0x4c5258, .5, .38), pcb = makeMat(s, 0x2f6b4f, .15, .5), cab = makeMat(s, 0xb98a3c, .35, .42), cf = makeMat(s, 0x2a2c2f, .3, .5,'weave'), al = makeMat(s, AL, .85, .32), foil = makeMat(s, 0xc4c8ca, .9, .3), cu = makeMat(s, CU, .8, .35);
   /* Half -x as in the geometry of the collaboration, half +x is the same turned by 180 degrees */
   const M = STATIONS.flatMap(z => [HALF[0].clone().setPosition(0,0,z-.00625), HALF[1].clone().setPosition(0,0,z+.00625)]), all = l => M.flatMap(m => l.map(q => m.clone().multiply(q)));
@@ -40,10 +38,8 @@ build('Vertex locator', () => {
   const w = S(); for (const z of [.876]) w.ring(.0282,.0292,z-.01,z+.01,48); w.revolve([[.0079,.788],[.0082,.788],[.0284,.8658],[.0281,.8658]],48).revolve([[.0060,-.346],[.0063,-.346],[.0272,-.52],[.0272,-.866],[.0269,-.866],[.0269,-.52]],48); put(s, w, cu);
 });
 
-build('Vacuum vessel', () => {
-  const s = system('tank','inf','VELO vacuum vessel',0x9aa1a4,'z −0.9 to +1.0 m',[2.5,1.4,-1.2, 0,0,.25],
-    'Steel vessel around the vertex locator. Its thin curved exit window lets particles pass into the first RICH detector. The hoods on both sides cover the bellows and cable connections and are simplified.',
-    [['Main vessel','1.44 m long, 0.96 m across'],['Exit window','2 mm aluminium, curved'],['Pressure inside','about 10⁻⁹ mbar around the beam']]);
+build('tank', () => {
+  const s = system('tank','inf',0x9aa1a4,[2.5,1.4,-1.2, 0,0,.25]);
   const st = makeMat(s, 0x9da3a6, .85, .33), al = makeMat(s, AL, .9, .3), dk = makeMat(s, 0x5b6167, .75, .42), pcb = makeMat(s, 0x2f4d74, .2, .5);
   const c = S(), z0 = -.440, z1 = .890, a0 = .4451, a1 = PI-.4451; for (const q of [0, PI]) c.ring(.475,.481,z0,z1,48,a0+q,a1+q);
   for (const q of [-1,1]) { const X = (a, b) => [q*a, q*b].sort((x, y) => x-y); c.extrude([[-.205,z0],[.205,z0],[.205,z1],[-.205,z1]],...X(.446,.484),'x',[[[-.130,-.365],[.130,-.365],[.130,.815],[-.130,.815]]]);

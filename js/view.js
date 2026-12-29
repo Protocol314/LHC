@@ -7,7 +7,7 @@ import { rtS, rtA, fsCam, fsScene, fsTri, aoMat, outMat } from '../shared/js/pos
 export const canvas = $('c');
 export let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
-catch (e) { window.bootFail('WebGL 2 is not available in this browser. Turn on hardware acceleration and try again.'); throw e; }
+catch (e) { window.bootFail('webgl'); throw e; }
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
 export const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0d1014);
 const SKY = scene.background.clone(), SKY_CLOSE = new THREE.Color(0x1e2126); // the second one ends up the same after the tone mapping of close-ups
@@ -29,6 +29,8 @@ export const view = { w: 1, h: 1, right: 0, bottom: 0 };
 /* What the camera looks at stands in the middle of the free part */
 const centre = () => view.right || view.bottom ? camera.setViewOffset(view.w, view.h, view.right/2, view.bottom/2, view.w, view.h) : camera.clearViewOffset();
 export function cover(right, bottom) { if (right === view.right && bottom === view.bottom) return; view.right = right; view.bottom = bottom; $('view').style.setProperty('--right', `${right}px`); $('view').style.setProperty('--bottom', `${bottom}px`); centre(); wake(); }
+/** On wide screens a card stands at the right edge of the view, on small ones at the bottom. The rest of the view stays free for the model */
+export function dock(card) { const sheet = view.w < 640; card.classList.toggle('sheet', sheet); cover(sheet ? 0 : card.offsetWidth+8, sheet ? card.offsetHeight : 0); }
 /* Distance factor that fits a detector into the view */
 export const fit = () => max(1, 1.12*view.h/view.w);
 

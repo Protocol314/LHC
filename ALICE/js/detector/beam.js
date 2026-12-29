@@ -4,10 +4,8 @@ import { S } from '../../../shared/js/solid.js';
 import { makeMat } from '../../../shared/js/material.js';
 import { system, put, CU, build } from '../../../shared/js/systems.js';
 
-build('Beam pipe', () => {
-  const s = system('beam','inf','Beam pipe',0xc9ccd0,'z −26 to +19 m',[.9,.35,1.2, 0,0,.3],
-    'The vacuum tube that carries the beams. Its beryllium centre is narrower than in ATLAS and CMS, so the first silicon layer sits only 23 mm from the beam. On the muon side the pipe widens inside the absorbers.',
-    [['Inner radius (centre)','18.2 mm'],['Beryllium wall','0.8 mm'],['Beryllium section','88.8 cm long'],['Radius at the muon filter','about 215 mm']]);
+build('beam', () => {
+  const s = system('beam','inf',0xc9ccd0,[.9,.35,1.2, 0,0,.3]);
   s.clip = false;
   const be = makeMat(s, 0xa9adb3, .85, .28), al = makeMat(s, 0xc2c5c8, .95, .22), cu = makeMat(s, CU, .85, .32), dk = makeMat(s, 0x54585c, .8, .4);
   put(s, S().ring(.0182,.0190,-.444,.444,64), be);

@@ -9,10 +9,8 @@ import { HALF, RICH2, at, sheet, cutBox, wall } from '../dims.js';
 const tiltX = (y, z, a) => new THREE.Matrix4().makeRotationX(a).setPosition(0, y, z), turnY = (x, z, a, y = 0) => new THREE.Matrix4().makeRotationY(a).setPosition(x, y, z);
 const twice = M => HALF.flatMap(h => M.map(m => h.clone().multiply(m)));
 
-build('RICH 1', () => {
-  const s = system('rich1','pid','RICH 1',0x6f8fa6,'z 0.99–2.27 m',[3.4,2.2,-.9, 0,.1,1.65],
-    'Fast particles in this gas give off light in rings, and the size of a ring gives the speed. Curved mirrors in the path of the particles and flat mirrors outside it lead the light up and down to photon detectors, which sit in thick iron boxes against the field of the magnet.',
-    [['Gas','C₄F₁₀'],['Momentum range','2 to 60 GeV'],['Curved mirrors','4, radius 3.65 m, carbon fibre'],['Flat mirrors','16'],['Magnetic shield','iron, 10 cm thick']]);
+build('rich1', () => {
+  const s = system('rich1','pid',0x6f8fa6,[3.4,2.2,-.9, 0,.1,1.65]);
   const fe = makeMat(s, 0x54708a, .2, .48,'iron'), mir = makeMat(s, 0xe6ebed, .6, .2, 'none', { env: 1.5 }), cf = makeMat(s, 0x2a2c2f, .3, .5,'weave'), pm = makeMat(s, 0x4a3c26, .3, .3,'pmt'), el = makeMat(s, 0x35704f, .15, .5), al = makeMat(s, AL, .85, .34), win = makeMat(s, 0xb9b49c, .1, .5,'comb');
   put(s, S().extrude([[.55,.99],[2,.99],[2,2.61],[1.6,2.61],[1.6,2.56],[1.8,2.56],[1.8,2.165],[.83,2.165],[.83,2.065],[1.9,2.065],[1.9,1.04],[.55,1.04]],-.922,.922,'x'), fe, HALF);
   const side = [[.28,.99],[2,.99],[2,2.165],[.83,2.165],[.83,1.76],[.28,1.76]]; put(s, S().extrude(side,.925,1.025,'x').extrude(side,-1.025,-.925,'x'), fe, HALF);
@@ -30,10 +28,8 @@ build('RICH 1', () => {
   put(s, S().extrude(rect(1.555,1.321),2.234,2.252,'z',[circle(.0635,40)]), win);
 });
 
-build('RICH 2', () => {
-  const s = system('rich2','pid','RICH 2',0x8fa9bd,'z 9.5–11.8 m',[9.5,5.5,4.2, 0,0,10.6],
-    'The second RICH covers the faster particles that fly closest to the beam. Its light goes sideways: 56 hexagonal curved mirrors and 40 flat ones send it to photon detectors at the left and right, out of the way of the particles.',
-    [['Gas','CF₄, about 100 m³'],['Momentum range','15 to 100 GeV'],['Curved mirrors','56 hexagons, radius 8.6 m'],['Flat mirrors','40'],['Height','7.2 m']]);
+build('rich2', () => {
+  const s = system('rich2','pid',0x8fa9bd,[9.5,5.5,4.2, 0,0,10.6]);
   const al = makeMat(s, 0xb4babd, .85, .34), pan = makeMat(s, 0x8ea3b2, .35, .45), win = makeMat(s, 0xc9c5b2, .1, .55,'comb'), mir = makeMat(s, 0xe6ebed, .6, .2, 'none', { env: 1.5 }), hc = makeMat(s, 0xb7b9b4, .4, .45,'comb'), fe = makeMat(s, 0x54708a, .2, .48,'iron'), pm = makeMat(s, 0x4a3c26, .3, .3,'pmt'), el = makeMat(s, 0x35704f, .15, .5), cf = makeMat(s, 0x2a2c2f, .3, .5,'weave'), qz = makeMat(s, 0xcfe0e6, .1, .08);
   const O = [at(0,0,RICH2)], put2 = (g, m) => put(s, g, m, twice(O)), P = m => twice(O.map(o => o.clone().multiply(m)));
   put(s, S().extrude(rect(6.0,6.36),-1.181,-1.151,'z',[circle(.1475,48)]).extrude(rect(7.4,6.36),1.151,1.181,'z',[circle(.1815,48)]), win, O);

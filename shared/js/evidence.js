@@ -1,0 +1,62 @@
+// Where the values on the pages come from. The notes are in the locale files under noteKey, the records themselves are not translated
+import { el } from './util.js';
+import { t, say } from './i18n.js';
+
+/** published: compared with the place named by locator. calculated: worked out here, the note gives the formula.
+    estimated: no source that settles it was found, the note says what is missing. illustrative: drawn or chosen so that something can be seen */
+export const KINDS = ['published', 'calculated', 'estimated', 'illustrative'];
+export const SOURCES = {
+  'cern-2020-010': { title: 'HL-LHC Technical Design Report, CERN-2020-010', url: 'https://e-publishing.cern.ch/index.php/CYRM/article/download/1188/986/4985#page=2' },
+  'jinst-3-s08003': { title: 'The ATLAS Experiment at the CERN LHC, JINST 3 (2008) S08003', url: 'https://jinst.sissa.it/LHC/ATLAS/ch01.pdf' },
+  'cern-2018-003': { title: 'P. Kramer and C. Vollinger, CERN-2018-003-CP', url: 'https://github.com/Protocol314/LHC/blob/main/docs/geometry/ps-sps.md#sps-rf' },
+  'cern-lhc': { title: 'CERN, The Large Hadron Collider', url: 'https://home.cern/science/accelerators/large-hadron-collider' },
+  'model-kinematics': { title: 'js/physics/kinematics.js', url: 'https://github.com/Protocol314/LHC/blob/main/js/physics/kinematics.js' },
+  'model-beams': { title: 'js/beams.js', url: 'https://github.com/Protocol314/LHC/blob/main/js/beams.js' },
+  'model-sites': { title: 'js/sites.js', url: 'https://github.com/Protocol314/LHC/blob/main/js/sites.js' },
+  'model-previews': { title: 'js/previews.js', url: 'https://github.com/Protocol314/LHC/blob/main/js/previews.js' },
+  'model-rooms': { title: 'docs/geometry/ps-sps.md', url: 'https://github.com/Protocol314/LHC/blob/main/docs/geometry/ps-sps.md' },
+  'atlas-readme': { title: 'ATLAS/README.md, Accuracy', url: 'https://github.com/Protocol314/LHC/blob/main/ATLAS/README.md#accuracy' },
+};
+const A1 = { sourceKind: 'published', sourceRef: 'cern-2020-010', revision: '2020', locator: 'Table A-1, p. 345' }, own = (sourceKind, sourceRef, more) => ({ sourceKind, sourceRef, revision: 'M4', locator: '', ...more });
+/** referencePlane: from where to where a height or a depth is measured. null: not known. derivedFrom: ids of other records or names of constants */
+export const EVIDENCE = [
+  { id: 'lhc.circumference', ...A1, noteKey: 'evidence.ringLength', value: 26658.883, unit: 'm' },
+  { id: 'lhc.dipoles', ...A1, noteKey: 'evidence.dipoles', value: 1232, unit: '' },
+  { id: 'lhc.dipoleLength', ...A1, noteKey: 'evidence.dipoleLength', value: 14.3, unit: 'm' },
+  { id: 'lhc.designEnergy', ...A1, noteKey: 'evidence.designEnergy', value: 7000, unit: 'GeV' },
+  { id: 'run3.beamEnergy', sourceKind: 'published', sourceRef: 'cern-lhc', revision: '2026-12', locator: 'key figures of the LHC', noteKey: 'evidence.runEnergy', value: 6800, unit: 'GeV' },
+  { id: 'run3.collisionEnergy', ...own('calculated', 'model-kinematics'), noteKey: 'evidence.collision', value: 13600, unit: 'GeV', derivedFrom: ['run3.beamEnergy'] },
+  { id: 'beam.speed', ...own('calculated', 'model-kinematics', { locator: 'fromKinetic()' }), noteKey: 'evidence.speed', unit: '%', derivedFrom: ['MASS'] },
+  { id: 'beam.turns', ...own('calculated', 'model-kinematics', { locator: 'ringReadings()' }), noteKey: 'evidence.turns', unit: 'Hz', derivedFrom: ['beam.speed', 'lhc.circumference'] },
+  { id: 'beam.field', ...own('calculated', 'model-kinematics', { locator: 'ringReadings()' }), noteKey: 'evidence.field', unit: 'T', derivedFrom: ['RINGS'] },
+  { id: 'beam.slow', ...own('illustrative', 'model-beams'), noteKey: 'evidence.slow' },
+  { id: 'beam.dot', ...own('illustrative', 'model-beams'), noteKey: 'evidence.dot' },
+  { id: 'tracks.preview', ...own('illustrative', 'model-previews'), noteKey: 'sketch.tracks' },
+  { id: 'atlas.depth', ...own('estimated', 'atlas-readme'), noteKey: 'evidence.depth', value: 92.5, unit: 'm', referencePlane: null },
+  { id: 'site1.ground', ...own('calculated', 'model-sites', { locator: 'site 1' }), noteKey: 'evidence.ground', value: 75.3, unit: 'm', referencePlane: 'beam axis to surface', derivedFrom: ['shaft depths'] },
+  { id: 'sps.sectionLength', sourceKind: 'published', sourceRef: 'cern-2018-003', revision: '2018', locator: 'sps-rf', noteKey: 'evidence.cavityLength', value: 4.114, unit: 'm' },
+  { id: 'sps.frequency', sourceKind: 'published', sourceRef: 'cern-2018-003', revision: '2018', locator: 'sps-rf', noteKey: 'evidence.cavityField', value: 200, unit: 'MHz' },
+  { id: 'ps.tunnelWidth', ...own('estimated', 'model-rooms'), noteKey: 'evidence.tunnelWidth', value: 5.8, unit: 'm' },
+  { id: 'booster.tunnelWidth', ...own('estimated', 'model-rooms'), noteKey: 'evidence.tunnelWidthBooster', value: 4.9, unit: 'm' },
+  { id: 'atlas.pixel.disc1', sourceKind: 'published', sourceRef: 'jinst-3-s08003', revision: '2008', locator: 'Table 1.2, p. 7', noteKey: 'evidence.disc1', value: 495, unit: 'mm' },
+  { id: 'atlas.pixel.disc2', ...own('estimated', 'atlas-readme'), noteKey: 'evidence.disc2', value: 580, unit: 'mm' },
+  { id: 'atlas.pixel.disc3', sourceKind: 'published', sourceRef: 'jinst-3-s08003', revision: '2008', locator: 'Table 1.2, p. 7', noteKey: 'evidence.disc3', value: 650, unit: 'mm' },
+];
+const byId = new Map(EVIDENCE.map(r => [r.id, r]));
+export const evidence = id => byId.get(id);
+
+/** A small button with the kind of evidence, and the note it opens. Both keep their keys, so a change of language reaches them. named: show the value, too */
+export function proof(id, tag = 'dd', named = false) {
+  const r = evidence(id), s = SOURCES[r.sourceRef], button = el('button', { type: 'button', className: `chip ${r.sourceKind}`, ariaExpanded: 'false' }), note = el(tag, { className: 'why', hidden: true }, say(el('span'), r.noteKey), ' ');
+  if (named) button.append(`${r.value} ${r.unit}: `); button.append(say(el('span'), `source.${r.sourceKind}`)); say(button, 'source.more', undefined, 'tTitle');
+  note.append(el('a', { href: s.url, target: '_blank', rel: 'noopener', textContent: s.title }), r.locator ? `, ${r.locator}` : ''); button.dataset.evidence = id;
+  button.onclick = () => { note.hidden = !note.hidden; button.ariaExpanded = String(!note.hidden); }; return [button, note];
+}
+/** Name and value pairs with their evidence. ids: { row: id or list of ids } */
+export function facts(rows, ids = {}) {
+  const dl = el('dl'); rows.forEach(([name, value], i) => {
+    const list = [ids[i] ?? []].flat().map((id, _, all) => proof(id, 'dd', all.length > 1)), dd = el('dd', {}, value); dl.append(el('dt', {}, name), dd);
+    if (list.length > 1) dl.append(el('dd', { className: 'chips' }, ...list.map(p => p[0]))); else if (list.length) dd.append(' ', list[0][0]); dl.append(...list.map(p => p[1]));
+  });
+  return dl;
+}

@@ -4,10 +4,8 @@ import { S, place } from '../../../shared/js/solid.js';
 import { makeMat } from '../../../shared/js/material.js';
 import { system, put, CU, build } from '../../../shared/js/systems.js';
 
-build('Beam pipe', () => {
-  const s = system('beam','inf','Beam pipe',0xc9ccd0,'46 m',[1.6,.5,1.8, 0,0,.6],
-    'The ultra-high-vacuum tube that carries the proton beams. Around the collision point it is beryllium, which hardly disturbs the particles flying out.',
-    [['Inner radius','23.5 mm'],['Beryllium section','7.1 m (±3.55 m)'],['Beryllium wall','0.87 mm average'],['Modelled length','46 m']]);
+build('beam', () => {
+  const s = system('beam','inf',0xc9ccd0,[1.6,.5,1.8, 0,0,.6]);
   s.clip = false;
   const be = makeMat(s, 0xa9adb3, .85, .28), ss = makeMat(s, 0xc2c5c8, .95, .22), dk = makeMat(s, 0x54585c, .8, .4), cu = makeMat(s, CU, .9, .35);
   put(s, S().ring(.0235,.02437,-3.55,3.55,64), be);

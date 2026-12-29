@@ -2,11 +2,13 @@
 import * as THREE from 'three';
 import { Solid } from './solid.js';
 import { scene } from './scene.js';
+import { t } from './i18n.js';
 
 export const SYS = {};
-export function system(id, grp, name, sw, size, view, text, spec) {
+/** The name, the text and the specifications of a part come from the locale files, part.<id> */
+export function system(id, grp, sw, view) {
   const g = new THREE.Group(); g.name = id; scene.add(g);
-  return SYS[id] = { id, grp, name, sw, size, view, text, spec, g, mats: [], pulse: { value: 0 }, on: true, opacity: 1, clip: true, shadow: true };
+  return SYS[id] = { id, grp, sw, view, get name() { return t(`part.${id}.name`); }, get text() { return t(`part.${id}.text`); }, get spec() { return t(`part.${id}.spec`); }, g, mats: [], pulse: { value: 0 }, on: true, opacity: 1, clip: true, shadow: true };
 }
 export function put(sys, solid, mat, mats, { cast = true, receive = true } = {}) {
   const geo = solid instanceof Solid ? solid.geo() : solid, list = mats || [new THREE.Matrix4()];
@@ -19,4 +21,4 @@ export function put(sys, solid, mat, mats, { cast = true, receive = true } = {})
 export const AL = 0xb9bdbf, CU = 0xb87348;
 
 export const steps = [];
-export const build = (label, fn) => steps.push([label, fn]);
+export const build = (id, fn) => steps.push([id, fn]);

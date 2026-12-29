@@ -1,10 +1,18 @@
 // Classic script: runs before the modules load, shows the loading animation and reports start-up problems
-window.bootFail = message => {
-  const el = document.getElementById('loadmsg'); document.getElementById('accel')?.remove();
-  if (el) el.textContent = message ?? (location.protocol === 'file:'
-    ? 'Browsers block JavaScript modules in pages opened directly from disk. Start a local web server as described in README.md.'
-    : 'The scripts could not be loaded. Check your internet connection and reload the page.');
-};
+/* These few texts are kept here, because they are also needed when no module can be loaded. The order of the languages is the one in i18n.js */
+(() => {
+  const known = v => v === 'en' || v === 'ko' ? v : null, stored = () => { try { return known(localStorage.getItem('lhc.locale.v1')); } catch { return null; } };
+  const lang = known(new URLSearchParams(location.search).get('lang')) ?? stored() ?? 'en', el = document.getElementById('loadmsg');
+  const TEXT = {
+    en: { build: 'Something went wrong while building the model. See the browser console for details.', webgl: 'WebGL 2 is not available in this browser. Turn on hardware acceleration and try again.',
+      file: 'Browsers block JavaScript modules in pages opened directly from disk. Start a local web server as described in README.md.', load: 'The scripts could not be loaded. Check your internet connection and reload the page.' },
+    ko: { wait: '모델을 만드는 중', build: '모델을 만드는 중 문제가 생겼습니다. 자세한 내용은 브라우저 콘솔에 있습니다.', webgl: '이 브라우저에서는 WebGL 2를 쓸 수 없습니다. 하드웨어 가속을 켜고 다시 시도해 주세요.',
+      file: '브라우저는 디스크에서 바로 연 페이지의 JavaScript 모듈을 막습니다. README.KO.md의 설명대로 로컬 웹 서버를 실행해 주세요.', load: '스크립트를 불러오지 못했습니다. 인터넷 연결을 확인하고 페이지를 새로 고쳐 주세요.' },
+  }[lang];
+  document.documentElement.lang = lang; if (el && TEXT.wait) el.textContent = TEXT.wait;
+  /** reason: 'build', 'webgl', or nothing when the scripts did not load */
+  window.bootFail = reason => { document.getElementById('accel')?.remove(); if (el) el.textContent = TEXT[reason] ?? TEXT[location.protocol === 'file:' ? 'file' : 'load']; };
+})();
 
 /* Loading animation: a simplified LHC seen from above, with two beams that swap sides in the four experiments.
    The particles only use transforms, so they keep moving while the page is busy building the model */

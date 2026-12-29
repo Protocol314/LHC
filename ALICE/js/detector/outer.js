@@ -8,10 +8,8 @@ import { HOLE, T10, trap, sectors } from '../dims.js';
 
 const box = (r0, r1, h0, h1, r2, r3, h2, h3, z0, z1, s = S()) => s.extrude([[r0,-h0],[r1,-h1],[r1,h1],[r0,h0]], z0, z1, 'z', [[[r2,-h2],[r3,-h3],[r3,h3],[r2,h2]]]); // hollow trapezoid
 
-build('Transition radiation detector', () => {
-  const s = system('trd','pid','Transition radiation detector (TRD)',0x9a86b8,'r 2.9–3.7 m',[8.5,5.5,8.6, 0,.4,.6],
-    'Fast electrons give off X-rays when they pass through fibre mats. Six layers of xenon-filled chambers catch them, which separates electrons from the far more common pions.',
-    [['Chambers','522 in 18 sectors'],['Channels','1.15 million'],['Layers','6'],['Gas','xenon and CO₂'],['Sector','7.0 m long']]);
+build('trd', () => {
+  const s = system('trd','pid',0x9a86b8,[8.5,5.5,8.6, 0,.4,.6]);
   const ch = makeMat(s, 0xb4b8ba, .3, .45,'trd'), al = makeMat(s, AL, .85, .34), el = makeMat(s, 0x3f6d55, .2, .5), hose = makeMat(s, 0x3a3f45, .2, .6);
   const W = [.904,.948,.993,1.037,1.081,1.126], L = [1.24,1.24,1.31,1.38,1.45,1.47], mid = S(), side = S();
   for (let i = 0; i < 6; i++) { const r = 2.914+.126*i, bar = (z0, z1, s) => s.box(r,r+.1082,-W[i]/2,W[i]/2,z0,z1); bar(-.549,.549,mid); bar(.551,.549+L[i],side); bar(.551+L[i],.549+2*L[i],side); }
@@ -21,10 +19,8 @@ build('Transition radiation detector', () => {
   put(s, e, el, both(d => sectors({ side: d }))); put(s, h, hose, both(d => sectors({ side: d })));
 });
 
-build('Time of flight', () => {
-  const s = system('tof','pid','Time of flight (TOF)',0xc9b26a,'r 3.7–4.0 m',[9,5.8,8.8, 0,.8,.6],
-    'Measures the time a particle needs from the collision to this layer. With the momentum from the TPC, the speed gives the mass and so tells pions, kaons and protons apart. Each strip is a stack of thin glass plates with ten gas gaps.',
-    [['Strips','1,593 glass resistive plate chambers'],['Channels','152,928'],['Area','141 m²'],['Strip','122 cm long, 10 gas gaps of 0.25 mm'],['Time resolution','about 56 ps']]);
+build('tof', () => {
+  const s = system('tof','pid',0xc9b26a,[9,5.8,8.8, 0,.8,.6]);
   const st = makeMat(s, 0x8fb0a8, .15, .3,'mrpc'), al = makeMat(s, 0xc3bda6, .5, .42), el = makeMat(s, 0x3f6d55, .2, .5), cr = makeMat(s, 0x59636b, .5, .45);
   /* Strip tilt (degrees), height in the module and z (cm) for one half of a sector, from TOF/base/Geo.h */
   const A = [6.30,5.31,4.25,3.19,2.12,1.06, 27.26,26.28,25.30,24.31,23.31,22.31,21.30,20.29,19.26,18.24,17.20,16.16,15.11,14.05,13.00,11.93,10.87,9.80,8.74, 43.99,43.20,42.40,41.59,40.77,39.94,39.11,38.25,37.40,36.53,35.65,34.76,33.87,32.96,32.05,31.13,30.19,29.24,12.33];
@@ -40,10 +36,8 @@ build('Time of flight', () => {
   put(s, S().box(3.73,3.97,-.60,-.02,3.712,3.90).box(3.73,3.97,.02,.60,3.712,3.90), cr, both(d => sectors({ side: d })));
 });
 
-build('Space frame', () => {
-  const s = system('frame','inf','Space frame',0x9aa0a2,'r 2.8–4.2 m',[10,6,10, 0,0,0],
-    'An 18-sided steel structure that holds the TPC, TRD and TOF. It stands on two rails that run through the magnet, so the inner detectors can be slid out for work.',
-    [['Outer diameter','8.45 m'],['Length','7.5 m'],['Sectors','18'],['Rails','2, supported inside the magnet (simplified)']]);
+build('frame', () => {
+  const s = system('frame','inf',0x9aa0a2,[10,6,10, 0,0,0]);
   const st = makeMat(s, 0x9aa1a4, .7, .42), dk = makeMat(s, 0x59626a, .6, .45), B = [-3.725,-3.395,-2.285,-.715,.715,2.285,3.395,3.725], C = [-3.725,-2.975,-1.75,-.50,.50,1.75,2.975,3.725];
   /* A flat lattice panel or web: each bay is divided by a diagonal bar */
   const lattice = (s, h0, h1, zs, w, c0, c1, axis) => { const holes = []; for (let i = 0; i+1 < zs.length; i++) { const a = zs[i]+w/2, b = zs[i+1]-w/2, d = w*.9; if (b-a < .5) { holes.push([[h0,a],[h1,a],[h1,b],[h0,b]]); continue; }
@@ -57,10 +51,8 @@ build('Space frame', () => {
   put(s, k, dk);
 });
 
-build('Ring imaging detector', () => {
-  const s = system('hmpid','pid','Ring imaging detector (HMPID)',0x8a6fae,'r 4.7–5.2 m',[9.5,5.4,3.4, 4.2,2.6,.2],
-    'Seven modules on one side identify fast particles. A particle crossing a layer of liquid gives off a cone of light. The size of the ring it draws on a layer of caesium iodide gives the speed.',
-    [['Modules','7'],['Active area','10 m²'],['Radiator','liquid C₆F₁₄, 15 mm'],['Photocathode','caesium iodide'],['Channels','161,280']]);
+build('hmpid', () => {
+  const s = system('hmpid','pid',0x8a6fae,[9.5,5.4,3.4, 4.2,2.6,.2]);
   const al = makeMat(s, AL, .85, .32), rad = makeMat(s, 0xc3d2d8, .1, .08), pad = makeMat(s, CU, .6, .4,'pads'), el = makeMat(s, 0x3f6d55, .2, .5,'rocBack'), cr = makeMat(s, 0x667079, .65, .45);
   const M = [[19.5,10],[0,10],[19.5,30],[0,30],[-19.5,30],[0,50],[-19.5,50]].map(([t, p]) => new THREE.Matrix4().makeRotationZ(p*D2R).multiply(new THREE.Matrix4().makeRotationY(-t*D2R)).multiply(new THREE.Matrix4().makeTranslation(.07,0,0)));
   put(s, S().extrude(rect(1.463,1.422),4.65,4.95,'x',[rect(1.403,1.362)]).extrude(rect(1.400,1.358),4.651,4.656,'x'), al, M);

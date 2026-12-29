@@ -4,10 +4,8 @@ import { S, place, around, both } from '../../../shared/js/solid.js';
 import { makeMat } from '../../../shared/js/material.js';
 import { system, put, AL, build } from '../../../shared/js/systems.js';
 
-build('Pixel detector', () => {
-  const s = system('pixel','id','Pixel',0x4a6fa8,'r 33.5–150 mm',[.62,.34,.86, 0,0,.02],
-    'The silicon detector closest to the collision point. Four barrel layers, including the IBL, and three discs on each side record the first points of a track.',
-    [['Barrel r','33.5 / 50.5 / 88.5 / 122.5 mm'],['Staves','14 / 22 / 38 / 52'],['Disc z','±495, 580, 650 mm'],['Pixels','about 92 million']]);
+build('pixel', () => {
+  const s = system('pixel','id',0x4a6fa8,[.62,.34,.86, 0,0,.02]);
   const si = makeMat(s, 0x35568c, .55, .26,'silicon'), flex = makeMat(s, 0xc08a3a, .35, .4), carbon = makeMat(s, 0x26282b, .3, .5), chip = makeMat(s, 0x8f979f, .7, .3), al = makeMat(s, AL, .8, .35);
   const stave = (lens, w) => {
     const a = S(), f = S(), c = S(), k = S(), L = lens.reduce((p, q) => p+q, 0)/2; let e = -L;
@@ -46,10 +44,8 @@ build('Pixel detector', () => {
   const sd = [place(0), place(0,{side:-1})]; put(s, q, carbon, sd); put(s, qp, al, sd);
 });
 
-build('Semiconductor tracker', () => {
-  const s = system('sct','id','SCT',0x6d93c4,'r 0.30–0.56 m',[1.9,1.1,2.4, 0,0,.3],
-    'A tracker built from 4,088 silicon strip modules. Four barrel layers and nine discs on each side measure how a track curves.',
-    [['Barrel r','299 / 371 / 443 / 514 mm'],['Barrel modules','2,112'],['End-cap modules','1,976'],['Strip pitch','80 µm']]);
+build('sct', () => {
+  const s = system('sct','id',0x6d93c4,[1.9,1.1,2.4, 0,0,.3]);
   const si = makeMat(s, 0x54789f, .6, .24,'silicon'), hy = makeMat(s, 0xb98235, .3, .42), carbon = makeMat(s, 0x232528, .35, .42), al = makeMat(s, AL, .85, .32);
   const L = .749;
   [[.299,32],[.371,40],[.443,48],[.514,56]].forEach(([r, n]) => {
@@ -78,10 +74,8 @@ build('Semiconductor tracker', () => {
   put(s, c, carbon, [place(0), place(0,{side:-1})]);
 });
 
-build('Transition radiation tracker', () => {
-  const s = system('trt','id','TRT',0xb98a4d,'r 0.56–1.08 m',[3.2,1.8,3.9, 0,0,.6],
-    'About 300,000 straw tubes, each 4 mm across. They typically give 36 hits per track and identify electrons by transition radiation.',
-    [['Barrel radius','0.56–1.07 m'],['Barrel modules','3 layers × 32'],['End-cap wheels','20 per side'],['Straw diameter','4 mm']]);
+build('trt', () => {
+  const s = system('trt','id',0xb98a4d,[3.2,1.8,3.9, 0,0,.6]);
   const st = makeMat(s, 0xa8763c, 0, .55,'trtB'), se = makeMat(s, 0xa8763c, 0, .55,'trtE'), carbon = makeMat(s, 0x2a2b2d, .3, .45), pcb = makeMat(s, 0x2f6b4f, .15, .5), al = makeMat(s, AL, .85, .33);
   [[.566,.697,.055],[.703,.861,-.05],[.867,1.062,.045]].forEach(([r0, r1, sk]) => { // skewed trapezoidal module section
     const h = PI/32-.0016, P = (r, a) => [r*cos(a), r*sin(a)];

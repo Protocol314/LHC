@@ -6,9 +6,9 @@ import { FLOOR, DECKS, GAL } from './dims.js';
 const full = { mode: 'wedge', a: 0, w: 90, z0: -14.4 };
 /* name, orbit camera (position, target), cut, eye-level stop (x, level, z, target, field of view) */
 const views = [
-  ['Overview', [23,13,27, 0,-1.2,1.5], full, [8.8,4,9.4, 0,-1,0]], ['Exterior', [24,8,27, 0,-1.4,1.5], { mode: 'none' }, [8.6,0,16.5, 1.5,-3.6,6]], ['Beam view', [0,0,37, 0,0,0], { mode: 'z', z: .5 }, [0,0,21.6, 0,-1.2,0]],
-  ['Side section', [37,1.6,0, 0,-.6,0], { mode: 'x', x: 0 }, [8.8,3,1.35, 0,.2,1.35]], ['Muon chambers', [14,9,20, 0,0,5], full, [8.8,4,10.2, 0,0,6]], ['Calorimeters', [6.4,4.2,8.6, 0,.2,1.9], full, [8.8,3,6.6, 0,.3,2, 40]],
-  ['Tracker', [2.6,1.7,3.4, 0,.1,.75], full, [8.8,3,3.2, 0,.1,.6, 17]], ['Coil and yoke', [10,6.2,8.2, 2.2,2.2,1.5], full, [8.8,4,4.05, 1.5,2.5,1]],
+  ['overview', [23,13,27, 0,-1.2,1.5], full, [8.8,4,9.4, 0,-1,0]], ['exterior', [24,8,27, 0,-1.4,1.5], { mode: 'none' }, [8.6,0,16.5, 1.5,-3.6,6]], ['beamView', [0,0,37, 0,0,0], { mode: 'z', z: .5 }, [0,0,21.6, 0,-1.2,0]],
+  ['sideSection', [37,1.6,0, 0,-.6,0], { mode: 'x', x: 0 }, [8.8,3,1.35, 0,.2,1.35]], ['muonChambers', [14,9,20, 0,0,5], full, [8.8,4,10.2, 0,0,6]], ['calorimeters', [6.4,4.2,8.6, 0,.2,1.9], full, [8.8,3,6.6, 0,.3,2, 40]],
+  ['tracker', [2.6,1.7,3.4, 0,.1,.75], full, [8.8,3,3.2, 0,.1,.6, 17]], ['coilAndYoke', [10,6.2,8.2, 2.2,2.2,1.5], full, [8.8,4,4.05, 1.5,2.5,1]],
 ];
 /* [system, radius, z, size (m), fixed azimuth] */
 const labels = [
@@ -16,7 +16,7 @@ const labels = [
   ['ho',4.0,-.6,4.5],['sol',3.35,4.6,9],['yb',5.66,1.2,14],['ye',4.6,7.6,15],['dt',6.18,4.2,13],['csc',5.2,8.3,13],['rpc',4.6,7.25,8],['gem',1.85,5.69,2.6],['shield',1.0,16.5,8],['beam',.0225,1.2,.3],['support',7.6,3,9,-100],
 ];
 const dims = [ // [end A, end B, text]
-  [[7.9,FLOOR+.05,-10.8],[7.9,FLOOR+.05,10.8],'Length 21.6 m'], [[0,-7.5,14.5],[0,7.5,14.5],'Diameter 15 m'], [[-3.3,7.75,-6.25],[-3.3,7.75,6.25],'Solenoid coil 12.5 m'],
+  [[7.9,FLOOR+.05,-10.8],[7.9,FLOOR+.05,10.8],'length'], [[0,-7.5,14.5],[0,7.5,14.5],'diameter'], [[-3.3,7.75,-6.25],[-3.3,7.75,6.25],'solenoidCoil'],
 ];
 /* Label positions on the outside, when nothing is cut: [radius, azimuth, z] */
 const outer = { yb: [7.0,PI/2-.55,2.69], ye: [6.96,PI/3,8.8], dt: [7.37,PI/6,5.3], hf: [2.2,1.2,13], shield: [1.79,1.2,20.5], csc: [5.3,.9,10.5], rpc: [6.0,.3,10.64] };
@@ -42,6 +42,6 @@ function frame(camera, walking) {
 
 export const config = {
   id: 'CMS', views, labels, dims, outer, extent, phiZ, walk, frame,
-  groups: [['trk','Tracker'],['cal','Calorimeters'],['mag','Magnet and yoke'],['mu','Muon chambers'],['inf','Beam line and structure']],
+  groups: ['trk', 'cal', 'mag', 'mu', 'inf'],
   cut: { mode: 'wedge', a: 0, w: 90, z0: -14.4, x: 0, z: 0 }, bounds: { x: [-7.5, 7.5], z: [-14.4, 14.4] },
 };

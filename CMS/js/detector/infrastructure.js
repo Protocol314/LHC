@@ -9,10 +9,8 @@ import { FLOOR as Y, DECKS, GAL, HALL, SHAFT, WHEELS, WH, DISCS, SIDES } from '.
 
 const mir = [new THREE.Matrix4(), new THREE.Matrix4().makeRotationY(PI)];
 
-build('Shielding and supports', () => {
-  const s = system('shield','inf','Forward shielding',0x6b7780,'z 13–21.7 m',[9,4.5,25, 0,0,17],
-    'Steel and concrete around the beam pipe, against particles that scatter back from the machine. Its halves swing aside on hinges when CMS is opened, so it is also called the rotating shielding.',
-    [['z position','±13–21.7 m'],['Outer radius','up to 1.79 m'],['TAS aperture radius','17 mm'],['TAS length','1.8 m, copper']]);
+build('shield', () => {
+  const s = system('shield','inf',0x6b7780,[9,4.5,25, 0,0,17]);
   const fe = makeMat(s, 0x596268, .6, .5,'layers'), sk = makeMat(s, 0x8b979d, .55, .45), cu = makeMat(s, CU, .85, .35), st = makeMat(s, 0x565b5f, .7, .45);
   put(s, S().revolve([[.33,13.0],[.40,13.0],[.985,13.35],[.985,14.40],[1.163,14.72],[1.163,17.75],[1.615,18.2],[1.750,21.7],[.33,21.7]],72), fe, SIDES);
   put(s, S().revolve([[1.166,14.72],[1.2,14.72],[1.2,17.74],[1.166,17.74]],72).revolve([[1.618,18.21],[1.653,18.21],[1.785,21.7],[1.752,21.7]],72).ring(1.2,1.27,14.72,14.80,72).ring(1.2,1.27,17.66,17.74,72).ring(1.79,1.84,21.60,21.70,72), sk, SIDES);
@@ -21,9 +19,7 @@ build('Shielding and supports', () => {
     for (const q of [1,-1]) lg.box(q*1.1-.16,q*1.1+.16,Y+.18,-r-.55,z-.16,z+.16); lg.rod([-1.1,Y+.35,z],[1.1,-r-.75,z],.05,8).rod([1.1,Y+.35,z+.12],[-1.1,-r-.75,z+.12],.05,8); }
   put(s, lg, st, mir);
 
-  const p = system('support','inf','Supports and galleries',0xc9a23f,'',[19,2,20, 0,-5,0],
-    'Steel feet carry each barrel wheel, and the end-cap discs stand on carts. For access the pieces ride on air pads. The galleries on both sides hold the readout and control racks. The human figures are 1.75 m tall.',
-    [['Barrel feet','2 per wheel'],['Beam height above floor','8.8 m'],['Rack galleries','2 sides, 21.6 m long, 10 m high'],['Human figures','1.75 m']]);
+  const p = system('support','inf',0xc9a23f,[19,2,20, 0,-5,0]);
   const re = makeMat(p, 0x96352b, .2, .45,'yoke'), ste = makeMat(p, 0x8c9296, .75, .42), dk = makeMat(p, 0x4b5257, .6, .45), ri = makeMat(p, 0x7d8890, .5, .5);
   // barrel feet, with a pocket for the lowest outer chamber
   const f = S(), g = S(), h = S();
@@ -60,9 +56,7 @@ build('Shielding and supports', () => {
   addPeople(p, [[7.6,Y,9.2,.4],[8.2,Y,9.9,-1.9],[6.9,Y,-4.5,2],[-7.4,Y,5,.6],[5.2,Y,16.4,-2.2]]);
   p.gal[1][1].push(...addPeople(p, [[-8.8,-2.5,4.2,1.4],[-8.7,2.5,-5.6,1.6]])); // these two stand on the gallery and are hidden with it
 
-  const c0 = system('cavern','inf','Cavern (UXC55)',0x6a6762,'53 × 26.6 × 24 m',[38,20,48, 0,0,0],
-    'The hall below Cessy in France, 100 m underground. CMS was built and tested at the surface and lowered through the shaft in 15 pieces. Walls between you and the detector are hidden automatically.',
-    [['Length','53 m'],['Width','26.6 m'],['Height','24 m'],['Access shaft','20.4 m wide'],['Heaviest piece lowered','about 2,000 t']]);
+  const c0 = system('cavern','inf',0x6a6762,[38,20,48, 0,0,0]);
   c0.clip = false; c0.fixed = true;
   const wall = makeMat(c0,0x7c7973,0,.92,'hall',{side:THREE.BackSide,env:.55}), sh = makeMat(c0,0x7c7973,0,.92,'shaft',{side:THREE.BackSide,env:.55}), flr = makeMat(c0,0x6e706c,.05,.6,'floor',{env:.6}), pl = makeMat(c0,0x656b6e,.45,.5,'plate',{env:.6}), lamp = makeMat(c0,0xffffff,0,.5,'none',{emissive:0xfff0d8,ei:5}), tun = makeMat(c0,0x3c4043,.4,.6), cc = makeMat(c0,0x807d76,0,.85);
   const a0 = Math.asin(Y/HALL.b), prof = Array.from({ length: 61 }, (_, i) => { const a = a0+(PI-2*a0)*i/60; return [HALL.a*cos(a), HALL.b*sin(a)]; }), W = HALL.a*cos(a0);

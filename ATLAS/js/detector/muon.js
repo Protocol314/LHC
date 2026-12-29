@@ -30,10 +30,8 @@ function mdtEnd(r0, r1, w0, w1, z, nl = 3, k = 3) {
   return [tb, fr, sv].map(g => ({ g, m }));
 }
 
-build('Muon chambers', () => {
-  const s = system('mdtb','mu','Barrel MDT',0xa9b4bd,'r 5 / 7.5 / 10 m',[24,14,25, 0,0,0],
-    'Precision chambers made of stacked 30 mm aluminium drift tubes. Three stations in and around the toroid field measure how muon tracks bend.',
-    [['Layer radii','about 5 / 7.5 / 10 m'],['Sectors','8 large + 8 small'],['Tube diameter','29.97 mm'],['Resolution','about 80 µm per tube'],['Gas','93% Ar, 7% CO₂, 3 bar']]);
+build('mdtb', () => {
+  const s = system('mdtb','mu',0xa9b4bd,[24,14,25, 0,0,0]);
   const tb = makeMat(s, 0xc6ced3, .62, .36,'mdtB'), fr = makeMat(s, 0x8f979d, .8, .4), sv = makeMat(s, 0x4e6d86, .35, .45), rail = makeMat(s, 0x70777c, .8, .42);
   const lay = (secs, r, w, z0, z1, n, nl, k, gap = .05, skip = () => false) => {
     const { L, c } = seg(z0, z1, n, gap), [a, b, d] = mdtBarrel(w, L, nl, k), M = [];
@@ -52,9 +50,7 @@ build('Muon chambers', () => {
   const rl = S(); for (const y of [-1.45,1.45]) rl.box(6.62,6.70,y-.04,y+.04,-9.6,9.6).box(9.92,10.0,y*1.35-.04,y*1.35+.04,-12.5,12.5);
   put(s, rl, rail, K8.map(k => place(LG(k))));
 
-  const e = system('mdte','mu','End-cap MDT',0x8fa0ae,'z 14 / 21.5 m',[19,11,34, 0,0,16],
-    'Giant wheels of chambers for muons leaving close to the beam direction. They stand beyond the end-cap toroids and near the cavern end walls.',
-    [['Middle wheel','z ±13.88 / 14.29 m'],['Outer wheel','z ±21.42 / 21.84 m'],['Extra chambers','z ±11.32 m (large)'],['Wheel diameter','about 25 m'],['Sectors','8 large + 8 small']]);
+  const e = system('mdte','mu',0x8fa0ae,[19,11,34, 0,0,16]);
   const te = makeMat(e, 0xc2ccd2, .55, .38,'mdtE'), fe = makeMat(e, 0xa2aab0, .6, .42), se = makeMat(e, 0x4e6d86, .35, .45), gir = makeMat(e, 0xb3b9bc, .6, .42);
   const wheel = (edges, zL, zS, aL = 14.2, aS = 9.3) => { for (const [z, ang, sec] of [[zL,aL,LG],[zS,aS,SM]]) for (let i = 0; i < edges.length-1; i++) {
       const r0 = edges[i]+.015, r1 = edges[i+1]-.015, w = r => 2*r*tan(ang*D2R), P = mdtEnd(r0,r1,w(r0),w(r1),z);
@@ -67,10 +63,8 @@ build('Muon chambers', () => {
   frame(14.545,16,1.95,12.25,[1.86,12.32]); frame(21.632,16,3.2,12.25,[3.1,12.32],.045);
 });
 
-build('Muon trigger chambers', () => {
-  const s = system('rpc','mu','RPC (barrel trigger)',0xd8cda8,'3 layers',[21,13,21, 0,2,0],
-    'Barrel trigger chambers whose thin gas gap gives nanosecond signals. They sit on both sides of the middle MDT layer and next to the outer one.',
-    [['Large sector r','6.80 / 7.48 / 9.83 m'],['Small sector r','7.82 / 8.37 / 10.23 m'],['Gas gap','2 mm'],['Time resolution','about 1.5 ns'],['Coverage','|η| < 1.05']]);
+build('rpc', () => {
+  const s = system('rpc','mu',0xd8cda8,[21,13,21, 0,2,0]);
   const p = makeMat(s, 0xcfc6a6, .25, .5,'rpc'), f = makeMat(s, 0x9fa6aa, .8, .4);
   const lay = (secs, r, w, t, z0, z1, n) => { const { L, c } = seg(z0,z1,n,.06), g = S().box(-t/2+.01,t/2-.01,-w/2+.02,w/2-.02,-L/2+.02,L/2-.02), q = S();
     for (const y of [-w/2,w/2-.02]) q.box(-t/2,t/2,y,y+.02,-L/2,L/2); for (const z of [-L/2,L/2-.02]) q.box(-t/2,t/2,-w/2+.02,w/2-.02,z,z+.02);
@@ -78,9 +72,7 @@ build('Muon trigger chambers', () => {
   lay(K8.map(LG),6.80,3.6,.10,.18,9.50,6); lay(K8.map(LG),7.478,3.7,.10,.18,9.50,6); lay(K8.map(LG),9.832,5.0,.09,.18,12.45,6);
   for (let i = 0; i < 3; i++) { const a = i*3.3+.24, b = i*3.3+3.06; lay(K8.map(SM),7.82,3.0,.09,a,b,2); lay(K8.map(SM),8.365,3.1,.09,a,b,2); lay(K8.map(SM),10.229,3.7,.09,a,b,2); }
 
-  const n = system('nsw','mu','New Small Wheel (NSW)',0xc28f5a,'z ±7–7.8 m',[8.5,5,15.5, 0,0,7.4],
-    'The inner wheel installed for Run 3. Layers of sTGC and Micromegas chambers handle both triggering and tracking at high background rates.',
-    [['z position','about ±7.0–7.8 m'],['Radius','0.92–4.65 m (model)'],['Sectors','8 large + 8 small'],['Active layers','8 sTGC + 8 MM'],['Coverage','1.3 < |η| < 2.7']]);
+  const n = system('nsw','mu',0xc28f5a,[8.5,5,15.5, 0,0,7.4]);
   const tg = makeMat(n, 0xb98a52, .35, .45,'mm'), mm = makeMat(n, 0xb9c0c4, .75, .36,'mm'), sp = makeMat(n, 0xd9dcdd, .6, .4), el = makeMat(n, 0x3b7058, .15, .5), jd = makeMat(n, 0x5c6468, .6, .5);
   const tz = (r0,r1,w0,w1,z0,z1) => S().extrude([[r0,-w0/2],[r1,-w1/2],[r1,w1/2],[r0,w0/2]],z0,z1);
   for (const [sec, z, w0, w1] of [[LG,7.60,.70,2.28],[SM,7.22,.52,1.62]]) { const M = both(d => K8.map(k => place(sec(k),{side:d})));
@@ -93,9 +85,7 @@ build('Muon trigger chambers', () => {
   put(n, S().ring(.62,.90,6.98,7.84,64).ring(.90,1.02,6.98,7.03,64), sp, [place(0), place(0,{side:-1})]);
   put(n, S().ring(.62,2.25,6.86-.02,6.93,96).ring(2.26,4.36,6.80,6.93,96), jd, [place(0), place(0,{side:-1})]);
 
-  const t = system('tgc','mu','TGC (end-cap trigger)',0x7f9f8a,'z 13–15 m',[21,12,31, 0,0,14],
-    'End-cap trigger chambers. Closely spaced wires make them fast, and they form three wheels in front of and behind the middle MDT wheel.',
-    [['Wheel z','±13.44 / 14.73 / 15.15 m'],['Outer radius','10.68 / 11.92 / 11.92 m'],['Wire pitch','1.8 mm'],['Coverage','1.05 < |η| < 2.7']]);
+  const t = system('tgc','mu',0x7f9f8a,[21,12,31, 0,0,14]);
   const pn = makeMat(t, 0x9db3a0, .15, .5,'tgc'), pf = makeMat(t, 0xc79a5c, .5, .42,'tgc'), fr = makeMat(t, 0xa7adb0, .75, .4), bx = makeMat(t, 0x3f5f78, .3, .5);
   for (const [z, r0, r1] of [[13.440,1.9,10.682],[14.733,2.526,11.917],[15.153,2.610,11.917]]) {
     [[r0,4.0,24],[4.0,5.5,48],[5.5,7.1,48],[7.1,8.8,48],...(r1 < 11 ? [[8.8,r1,48]] : [[8.8,10.4,48],[10.4,r1,48]])].forEach(([a, b, c], i) => {

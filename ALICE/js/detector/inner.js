@@ -8,10 +8,8 @@ import { SIDES, SEC, T10, trap } from '../dims.js';
 
 const move = (x, y, z, a = 0) => new THREE.Matrix4().makeRotationZ(a).setPosition(x, y, z);
 
-build('Inner tracking system', () => {
-  const s = system('its','trk','Inner tracking system (ITS2)',0x4a76b8,'r 23–393 mm',[1.15,.7,1.35, 0,0,.1],
-    'Seven cylinders of silicon pixel chips around the beam pipe, installed in 2021. Each chip senses and reads out in one piece of silicon only 50 µm thick, so that even slow particles pass almost undisturbed.',
-    [['Pixels','12.5 billion on 24,120 chips'],['Silicon area','10 m²'],['Layer radii','23, 31, 39, 196, 245, 344, 393 mm'],['Pixel size','27 × 29 µm'],['Length','27 cm (inner) to 147.5 cm (outer)']]);
+build('its', () => {
+  const s = system('its','trk',0x4a76b8,[1.15,.7,1.35, 0,0,.1]);
   const si = makeMat(s, 0x3b5f96, .55, .26,'chip'), cf = makeMat(s, 0x2a2c2f, .3, .5,'weave'), flex = makeMat(s, 0xb98a3c, .35, .42), al = makeMat(s, AL, .8, .35), cab = makeMat(s, 0x2e4d74, .1, .6);
   /* Inner barrel: 9 chips per stave on a carbon spine, tilted like a turbine */
   const ib = S().box(-.0002,.0002,-.0075,.0075,-.1355,.1355), sp = S().extrude([[.0005,-.0068],[.0010,-.0068],[.0036,-.0012],[.0036,.0012],[.0010,.0068],[.0005,.0068]],-.145,.145);
@@ -37,10 +35,8 @@ build('Inner tracking system', () => {
   const e = S(); for (const z of [-.86,.80,1.81,2.58]) e.ring(z > 0 ? .470 : .520,.5385,z,z+.015,96); put(s, e, al);
 });
 
-build('Muon forward tracker', () => {
-  const s = system('mft','trk','Muon forward tracker (MFT)',0x6f9c8c,'z −460 to −780 mm',[.55,.34,-.05, 0,0,-.6],
-    'Five discs of silicon pixels between the collision point and the absorber. They measure muons before the absorber scatters them, which shows whether a muon was born in the collision or a few millimetres away.',
-    [['Chips','936'],['Discs','5, each with two sensitive sides'],['Disc positions','z −46.0, −49.3, −53.1, −68.4, −76.8 cm'],['Coverage','−3.6 < η < −2.5']]);
+build('mft', () => {
+  const s = system('mft','trk',0x6f9c8c,[.55,.34,-.05, 0,0,-.6]);
   const si = makeMat(s, 0x3b5f96, .55, .26,'chipT'), cf = makeMat(s, 0x2a2c2f, .3, .5), flex = makeMat(s, 0xb98a3c, .35, .42), pcb = makeMat(s, 0x2f6b4f, .15, .5), al = makeMat(s, AL, .8, .35);
   /* Discs: z, plate radii, then for each side the first ladder x (cm), chips per ladder, first ladder next to the pipe and the distances of those ladders from the axis */
   const F = '233333333322', B = '223333333332', T = '2334433344332', Y0 = [2.006,2.26,2.166], Y3 = [1.96,3.195,3.36,3.3,2.43], Y4 = [2.585,3.615,3.76,3.705,2.96], rev = a => a.slice().reverse();
@@ -54,10 +50,8 @@ build('Muon forward tracker', () => {
   put(s, S().ring(.1875,.1885,-.79,-.461,64,PI+.012,TAU-.012), cf, halves); put(s, S().ring(.045,.186,-.7885,-.7845,64,PI+.012,TAU-.012), al, halves);
 });
 
-build('Time projection chamber', () => {
-  const s = system('tpc','trk','Time projection chamber (TPC)',0x7fb0c8,'r 0.85–2.47 m',[6.2,4,6.4, 0,0,.3],
-    'The largest detector of its kind. Particles leave trails of electrons in the gas. The central electrode, at 100 kV, pushes them to both ends, where chambers record where and when they arrive. This gives up to 152 points on every track.',
-    [['Gas volume','88 m³, neon, CO₂, nitrogen'],['Length','5 m, two halves of 2.5 m'],['Central electrode','100 kV'],['Readout','72 GEM chambers, 524,160 pads'],['Longest drift time','about 100 µs']]);
+build('tpc', () => {
+  const s = system('tpc','trk',0x7fb0c8,[6.2,4,6.4, 0,0,.3]);
   const fc = makeMat(s, 0xd0cdbc, .55, .3,'strips',{env:1.2}), sh = makeMat(s, 0xb9c4c9, .35, .42), al = makeMat(s, AL, .85, .34), ce = makeMat(s, 0x868c90, .4, .55,'none',{env:.7}), roc = makeMat(s, 0xb48a46, .55, .38,'roc'), pc = makeMat(s, 0x8f9a9f, .5, .45,'rocBack'), dk = makeMat(s, 0x55606a, .6, .42);
   put(s, S().ring(.7668,.788,-2.495,2.495,144).ring(2.580,2.601,-2.495,2.495,144), fc);
   put(s, S().ring(2.748,2.780,-2.51,2.51,144).revolve([[.612,-.74],[.615,-.74],[.615,.74],[.662,2.51],[.659,2.51],[.612,.74]],96).revolve([[.612,-.742],[.681,-2.51],[.684,-2.51],[.615,-.742]],96), sh);
@@ -72,10 +66,8 @@ build('Time projection chamber', () => {
   put(s, r, makeMat(s, 0xe2dfd2, .05, .4), SIDES); put(s, t, al, SIDES);
 });
 
-build('Interaction trigger', () => {
-  const s = system('fit','trk','Fast interaction trigger (FIT)',0xc98f4e,'z +3.2, +3.4, −0.8 m',[1.9,1.2,5.6, 0,0,3.3],
-    'Small fast detectors close to the beam on both sides. They tell when a collision happened to within 20 trillionths of a second, how central it was, and at which point along the beam. Two outer pairs of scintillators sit 17 and 20 m away.',
-    [['FT0 modules','24 at z +3.35 m, 28 at z −0.82 m'],['FT0 time resolution','about 17 ps'],['FV0','scintillator ring, 1.44 m across, 40 cells'],['FDD','z +17.0 m and −19.5 m']]);
+build('fit', () => {
+  const s = system('fit','trk',0xc98f4e,[1.9,1.2,5.6, 0,0,3.3]);
   const qz = makeMat(s, 0xbfd3da, .1, .08), bd = makeMat(s, 0x35393d, .5, .45), sc = makeMat(s, 0xb9cbdc, .05, .18), fb = makeMat(s, 0xd9d6c8, .05, .5), al = makeMat(s, AL, .8, .36), pm = makeMat(s, 0x4a4f54, .6, .4);
   const q = S().box(-.0265,.0265,-.0265,.0265,0,.020), b = S().box(-.0290,.0290,-.0290,.0290,.0205,.062), X = [-.1225,-.0615,-.0005,.0615,.1225], A = [];
   for (const d of [1,-1]) for (const x of X) A.push([x,d*(x === -.0005 ? .1353 : .122)],[x,d*(x === -.0005 ? .0743 : .061)]); for (const x of [.0748,.1358]) A.push([x,0],[-x,0]);

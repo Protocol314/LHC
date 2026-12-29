@@ -7,17 +7,18 @@ import { scene, camera } from './scene.js';
 import { SYS } from './systems.js';
 import { cut, state, wake, isRemoved } from './state.js';
 import { select } from './ui.js';
+import { say, onLocaleChange } from './i18n.js';
 
 const labUI = [], dimUI = [], svgNS = 'http://www.w3.org/2000/svg', svg = $('overlay');
 const svgEl = (t, a = {}) => { const e = document.createElementNS(svgNS, t); for (const k in a) e.setAttribute(k, a[k]); svg.append(e); return e; };
 const dimG = new THREE.Group(); dimG.visible = false; scene.add(dimG);
 export function buildOverlay() {
-  for (const L of site.labels) { const d = el('button', { type: 'button', className: 'lab', textContent: SYS[L[0]].name, tabIndex: -1 }); d.onclick = () => select(L[0]); $('labels').append(d);
+  for (const L of site.labels) { const d = say(el('button', { type: 'button', className: 'lab', tabIndex: -1 }), `part.${L[0]}.name`); d.onclick = () => select(L[0]); $('labels').append(d);
     labUI.push({ L, d, ln: svgEl('line'), c: svgEl('circle', { r: 3 }), w: 0 }); }
   const mat = new THREE.MeshBasicMaterial({ color: 0xe0924a });
   for (const [a, b, t] of site.dims) { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), u = B.clone().sub(A).normalize(), g = S().rod(a,b,.035,8);
     for (const [P, s] of [[A,1],[B,-1]]) { const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1), u.clone().multiplyScalar(s)); g.add(S().revolve([[0,0],[.16,.6],[0,.6]],12), new THREE.Matrix4().compose(P, q, new THREE.Vector3(1,1,1))).add(S().ring(0.001,.5,-.02,.02,24), new THREE.Matrix4().compose(P, q, new THREE.Vector3(1,1,1))); }
-    dimG.add(new THREE.Mesh(g.geo(), mat)); const d = el('div', { className: 'lab dim', textContent: t }); $('labels').append(d); dimUI.push({ d, p: A.add(B).multiplyScalar(.5) }); }
+    dimG.add(new THREE.Mesh(g.geo(), mat)); const d = say(el('div', { className: 'lab dim' }), `dim.${t}`); $('labels').append(d); dimUI.push({ d, p: A.add(B).multiplyScalar(.5) }); }
 }
 const V = new THREE.Vector3();
 function anchor([id, r, z, , phi, modes], out) {
@@ -47,5 +48,6 @@ export function updateLabels() {
     u.ln.setAttribute('x1', ex); u.ln.setAttribute('y1', u.ty+12); u.ln.setAttribute('x2', u.x); u.ln.setAttribute('y2', u.y); u.c.setAttribute('cx', u.x); u.c.setAttribute('cy', u.y); }
   for (const u of dimUI) { let on = dimG.visible; if (on) { V.copy(u.p).project(camera); on = V.z < 1 && abs(V.x) < 1 && abs(V.y) < 1; } u.d.style.display = on ? 'block' : 'none'; if (on) u.d.style.transform = `translate(${(V.x+1)*W/2}px,${(1-V.y)*H/2}px) translate(-50%,-50%)`; }
 }
+onLocaleChange(() => { for (const u of labUI) u.w = 0; wake(); }); // the widths are measured again
 $('oLab').onchange = () => wake();
 $('oDim').onchange = e => { dimG.visible = e.target.checked; wake(); };

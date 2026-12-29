@@ -6,6 +6,8 @@ import { site } from './site.js';
 import { SYS } from './systems.js';
 import { cut, state, wake, isRemoved } from './state.js';
 import { calm, flyPose } from './camera.js';
+import { say } from './i18n.js';
+import { typing } from './keys.js';
 
 const EYE = 1.65, SPEED = 2.6, RUN = 7, BODY = .3; // eye height of a 1.75 m person, m/s, m/s, body radius (m)
 /* site.walk describes where one can stand:
@@ -43,8 +45,8 @@ function travel(to) {
   Object.assign(me, to); vel.x = vel.z = 0; showLevel(); wake();
 }
 function showLevel() {
-  $('level').textContent = me.level ? `Walkway ${me.level} of ${site.walk.decks.length}` : 'Cavern floor';
-  $('tip').textContent = !matchMedia('(any-pointer: fine)').matches ? 'Drag to look around' : lockable ? 'Click the view to look around' : 'Move the mouse to look around';
+  if (me.level) say($('level'), 'walk.deck', { n: me.level, all: site.walk.decks.length }); else say($('level'), 'walk.floor');
+  say($('tip'), !matchMedia('(any-pointer: fine)').matches ? 'walk.drag' : lockable ? 'walk.click' : 'walk.mouse');
   $('down').disabled = me.level === 0; $('up').disabled = me.level === site.walk.decks.length;
 }
 
@@ -146,9 +148,8 @@ export function stepWalk(dt) {
 
 /* Keyboard: physical key codes, so the active input language does not matter */
 const keys = new Set(), MOVE = /^(Key[WASD]|Arrow(Up|Down|Left|Right)|Shift(Left|Right))$/;
-const typing = e => e.target instanceof HTMLInputElement && e.target.type === 'range' && e.code.startsWith('Arrow');
 addEventListener('keydown', e => {
-  if (!state.walk || e.ctrlKey || e.metaKey || e.altKey || typing(e)) return;
+  if (!state.walk || typing(e)) return;
   if (MOVE.test(e.code)) { keys.add(e.code); if (e.code.startsWith('Arrow')) e.preventDefault(); wake(); }
   else if (e.code === 'KeyE' && !e.repeat) changeLevel(1); else if (e.code === 'KeyQ' && !e.repeat) changeLevel(-1);
 });

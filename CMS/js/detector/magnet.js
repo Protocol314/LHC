@@ -6,10 +6,8 @@ import { makeMat } from '../../../shared/js/material.js';
 import { system, put, build } from '../../../shared/js/systems.js';
 import { WHEELS, WH, SEC, T15, YOKE, TAIL, DISCS, RE, SIDES, trap, traps, twelve } from '../dims.js';
 
-build('Solenoid', () => {
-  const s = system('sol','mag','Superconducting solenoid',0xc2803f,'3.8 T, 13 m',[11,6.5,13.5, 0,0,1.5],
-    'The magnet that gives CMS its name. The niobium-titanium cable is wound in four layers inside high-purity aluminium and cooled to 4.5 K. The tracker and most of the calorimeters fit inside its bore.',
-    [['Field','3.8 T'],['Coil length','12.5 m'],['Coil inner diameter','6.3 m'],['Current','18,164 A'],['Stored energy','2.2 GJ'],['Turns','2,168 in 4 layers']]);
+build('sol', () => {
+  const s = system('sol','mag',0xc2803f,[11,6.5,13.5, 0,0,1.5]);
   const co = makeMat(s, 0x9aa0a4, .8, .35,'coil'), al = makeMat(s, 0xb9bfc3, .88, .32), ss = makeMat(s, 0xc6cacc, .92, .27), sh = makeMat(s, 0xd4d6d5, .95, .18), ti = makeMat(s, 0x8b8579, .85, .35), bolt = makeMat(s, 0x50555a, .85, .4);
   const c = S(), m = S(); for (let i = -2; i <= 2; i++) { c.ring(3.185,3.430,i*2.503-1.245,i*2.503+1.245,160); m.ring(3.4325,3.480,i*2.503-1.245,i*2.503+1.245,160); }
   for (let i = -3; i <= 2; i++) { const z = (i+.5)*2.503; m.ring(3.20,3.530,z-.006,z+.006,160).ring(3.4825,3.530,z-.045,z-.008,160).ring(3.4825,3.530,z+.008,z+.045,160); }
@@ -32,10 +30,8 @@ build('Solenoid', () => {
 
 /* One barrel wheel: inner tail catcher, three plate layers and the brackets between them */
 const flat = (r0, r1, g = .001) => [r0, r1, r0*T15-g, r1*T15-g];
-build('Barrel yoke', () => {
-  const s = system('yb','mag','Iron yoke, barrel (YB)',0x9e2f27,'5 wheels, Ø 14 m',[17,10,18, 0,-.4,0],
-    'Five iron wheels guide the magnetic field back outside the solenoid and hold the muon chambers. The central wheel carries the solenoid. The others slide along the beam when CMS is opened.',
-    [['Wheels','5, each 2.54 m wide'],['Flat-to-flat diameter','13.99 m'],['Iron layers','3, plus the tail catcher'],['Layer thickness','0.29 / 0.62 / 0.62 m'],['Whole yoke','about 12,500 t']]);
+build('yb', () => {
+  const s = system('yb','mag',0x9e2f27,[17,10,18, 0,-.4,0]);
   const re = makeMat(s, 0x96352b, .2, .45,'yokeB'), gr = makeMat(s, 0x9aa1a5, .6, .4), pb = makeMat(s, 0x6d7278, .5, .55), bolt = makeMat(s, 0x53585c, .85, .4), blk = makeMat(s, 0x24272a, .1, .65);
   const full = S(), M = [], cut = [S(), S()];
   for (const [r0, r1] of YOKE) trap(...flat(r0,r1), -WH, WH, full);
@@ -55,10 +51,8 @@ build('Barrel yoke', () => {
   put(s, S().box(7.392,7.492,-1.442,1.442,-1.222,1.222), pb, WHEELS.filter((_, i) => i !== 2).flatMap(z => [1.6075,-1.6075].map(y => place(PI/2, { y, z }))));
 });
 
-build('End-cap yoke', () => {
-  const s = system('ye','mag','Iron yoke, end caps (YE)',0x7d2a24,'4 discs per side',[17,10,23, 0,-.4,8],
-    'Iron discs close the magnetic circuit at both ends. The first three on each side are up to 60 cm thick. The fourth, a steel shell filled with special concrete, was added in 2013–2014 to protect the outermost chambers.',
-    [['Discs','3 iron + 1 shielding, per side'],['Thickness','592 / 592 / 232 / 125 mm'],['Flat-to-flat diameter','13.91 m'],['Force on the first disc','about 10,000 t towards the centre'],['Outer end','±10.8 m']]);
+build('ye', () => {
+  const s = system('ye','mag',0x7d2a24,[17,10,23, 0,-.4,8]);
   const re = makeMat(s, 0x8c332a, .2, .45,'disc'), gr = makeMat(s, 0x8f969a, .7, .4), cc = makeMat(s, 0x8a877f, 0, .85), yl = makeMat(s, 0xc7962c, .15, .5), pe = makeMat(s, 0xd8d6c6, 0, .6), pb = makeMat(s, 0x6d7278, .5, .55);
   const poly = twelve(RE).flatMap((p, i, P) => { const q = P[(i+1)%12], o = P[(i+11)%12], cutc = (a, b) => [a[0]+(b[0]-a[0])*.022, a[1]+(b[1]-a[1])*.022]; return [cutc(p,o), cutc(p,q)]; }), d = S(); // corners slightly cut
   for (const [z0, z1, r] of DISCS) d.extrude(poly,z0,z1,'z',[circle(r,72)]);

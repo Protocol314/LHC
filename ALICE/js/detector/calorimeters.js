@@ -10,10 +10,8 @@ const LEN = .2567, W = .1226, ROWS = []; { let z = .008; for (let i = 0; i < 24;
 const row = n => { const y = n*W/2, b = .06+LEN*tan(.75*D2R); return S().extrude([[0,-.06],[LEN,-b],[LEN,b],[0,.06]],-y,y,'y'); }; // (radial, z, azimuth)
 const rows = (angles, from) => both(d => angles.flatMap(a => ROWS.slice(from).map(([r, z, t]) => place(a*D2R, { side: d, r, z }).multiply(new THREE.Matrix4().makeRotationY(-t)))));
 
-build('Sampling calorimeter', () => {
-  const s = system('emcal','cal','Sampling calorimeters (EMCal, DCal)',0x7fae8a,'r 4.3–4.6 m',[-7,10,8, -1.6,3.4,1.2],
-    'Lead and plastic scintillator in 77 layers measure electrons, photons and jets. The large part covers the upper side, the smaller DCal lies opposite, so that pairs of jets flying back to back are caught.',
-    [['Supermodules','20'],['Towers','17,664, each 6 × 6 cm'],['Layers','77 of 1.44 mm lead and 1.76 mm scintillator'],['EMCal','80° < φ < 187°, |η| < 0.7'],['DCal','260° < φ < 327°']]);
+build('emcal', () => {
+  const s = system('emcal','cal',0x7fae8a,[-7,10,8, -1.6,3.4,1.2]);
   const em = makeMat(s, 0xaeb7a4, .25, .45,'emc'), al = makeMat(s, AL, .85, .34), st = makeMat(s, 0x7b868d, .7, .42), el = makeMat(s, 0x59636b, .4, .5,'rack');
   const big = [90,110,130,150,170], low = [270,290,310], third = [183.3], z0 = 3.500, S1 = (a, f) => both(d => a.map(q => place(q*D2R, { side: d })));
   put(s, row(12), em, [...rows(big, 0), ...rows(low, 8)]); put(s, row(4), em, rows([183.3,323.3], 0));
@@ -25,10 +23,8 @@ build('Sampling calorimeter', () => {
   put(s, S().box(4.612,4.717,-.035,.035,.99,z0), st, S1([80,100,120,140,160,180,260,280,300,320])); put(s, S().box(4.612,4.717,-.035,.035,-.985,.985), st, [80,100,120,140,160,180].map(a => place(a*D2R)));
 });
 
-build('Photon spectrometer', () => {
-  const s = system('phos','cal','Photon spectrometer (PHOS)',0x5f9aa0,'r 4.4–5.3 m',[6,-1.5,5.5, .6,-4.6,0],
-    'Lead tungstate crystals below the beam measure photons very precisely, including the glow of the hot matter itself. The crystals work at −25 °C, where they give more light. A wire chamber (CPV) in front marks charged particles.',
-    [['Crystals','12,544'],['Crystal','22 × 22 × 180 mm'],['Distance from the beam','4.60 m'],['Modules','3 full and 1 half'],['Operating temperature','−25 °C']]);
+build('phos', () => {
+  const s = system('phos','cal',0x5f9aa0,[6,-1.5,5.5, .6,-4.6,0]);
   const pw = makeMat(s, 0xa9cfd6, .05, .12,'pwo'), al = makeMat(s, AL, .8, .36), ins = makeMat(s, 0xc9c1a4, 0, .85), el = makeMat(s, 0x3f6d55, .2, .5,'rocBack'), cp = makeMat(s, CU, .6, .4,'pads'), fr = makeMat(s, 0x667079, .65, .45);
   for (const [list, h] of [[[250,270,290],.7216],[[310],.3608]]) { const M = list.map(a => place(a*D2R)), H = h+.058;
     put(s, S().box(4.602,4.780,-h,h,-.6314,.6314), pw, M);

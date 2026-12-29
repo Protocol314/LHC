@@ -12,10 +12,8 @@ const bar = (l, a, b, ay = a, by = b) => { const s = S(), F = [[0,-ay/2,-a/2],[0
   s.quad(...F, [-1,0,0]); s.quad(...R, [1,0,0]); const ty = (by-ay)/2/l, tz = (b-a)/2/l;
   s.quad(F[0],F[1],R[1],R[0],[-tz,0,-1]); s.quad(F[3],F[2],R[2],R[3],[-tz,0,1]); s.quad(F[0],F[3],R[3],R[0],[-ty,-1,0]); s.quad(F[1],F[2],R[2],R[1],[-ty,1,0]); return s; };
 
-build('Crystal calorimeter', () => {
-  const s = system('eb','cal','Crystal calorimeter, barrel (EB)',0x8fb7c4,'r 1.24–1.77 m',[4.4,2.6,4.8, 0,0,.7],
-    'Transparent lead tungstate crystals, almost all metal by weight, stop electrons and photons and turn their energy into light. Every crystal points close to the collision point, tilted by 3 degrees so that no particle slips through a gap.',
-    [['Crystals','61,200'],['Supermodules','36, 1,700 crystals each'],['Crystal','22 × 22 × 230 mm'],['Front face radius','1.29 m'],['Coverage','|η| < 1.479']]);
+build('eb', () => {
+  const s = system('eb','cal',0x8fb7c4,[4.4,2.6,4.8, 0,0,.7]);
   const cr = makeMat(s, 0xa9cfd9, .05, .12,'xtal'), al = makeMat(s, AL, .85, .32), el = makeMat(s, 0x4e6f63, .2, .5,'tower'), cf = makeMat(s, 0x35383b, .3, .5);
   /* 17 crystal types along the beam: front and rear width (mm) and the gap before each group of five (ebalgo.xml) */
   const BF = [23.592,22.22,22.342,22.464,22.605,22.601,22.545,22.672,22.822,23.078,23.142,23.29,23.466,23.706,23.874,24.062,24.285], BR = [25.484,26.223,26.283,26.314,26.341,26.182,25.953,25.92,25.902,26.001,25.883,25.858,25.864,25.946,25.955,25.991,26.071];
@@ -30,9 +28,7 @@ build('Crystal calorimeter', () => {
   put(s, S().revolve([[1.545,.012],[1.572,.012],[1.518,1.2],[1.452,2.905],[1.500,3.030],[1.474,3.036],[1.424,2.915],[1.492,1.2]], 8, a0, a1).ring(1.745,1.765,.012,3.036,8,a0,a1), al, T);
   put(s, S().revolve([[1.585,.014],[1.735,.014],[1.735,3.030],[1.512,3.030],[1.466,2.905],[1.530,1.2]], 8, a0, a1), el, T);
 
-  const e = system('ee','cal','Crystal calorimeter, end caps (EE)',0x6fa3b5,'z ±3.0–3.9 m',[2.9,1.8,5.9, 0,0,3.1],
-    'Two D-shaped halves per side hold crystals in blocks of 5 × 5. In front of them the preshower, two sheets of lead with silicon strips behind, tells single photons from pairs that arrive close together.',
-    [['Crystals','14,648'],['Crystal','28.6 × 28.6 × 220 mm'],['Radius','0.32–1.5 m'],['Preshower sensors','4,288 silicon, 61 × 61 mm'],['Coverage','1.479 < |η| < 3.0']]);
+  const e = system('ee','cal',0x6fa3b5,[2.9,1.8,5.9, 0,0,3.1]);
   const ce = makeMat(e, 0xa5ccd8, .05, .12,'xtalE'), ae = makeMat(e, AL, .85, .32), cb = makeMat(e, 0x3a3d40, .3, .5), pb = makeMat(e, 0x6d7278, .5, .55), si = makeMat(e, 0x54789f, .6, .24,'silicon'), pe = makeMat(e, 0xd8d6c6, 0, .6), pc = makeMat(e, 0x2f6b4f, .15, .5);
   /* Crystals on an x, y grid, all pointing 1.3 m behind the collision point. 1,831 per quarter */
   const D = 4.505, Z = 3.205, v = k => D*tan((Math.abs(k)-.5)*.0292/D)*Math.sign(k)+.004*Math.sign(k), V = new THREE.Vector3(), X = new THREE.Vector3(1,0,0), Q = new THREE.Quaternion(), P = new THREE.Vector3(), one = new THREE.Vector3(1,1,1);
@@ -53,10 +49,8 @@ build('Crystal calorimeter', () => {
   put(e, S().box(-.0305,.0305,-.0305,.0305,-.0003,.0003), si, [3.038,3.080].flatMap(z => both(d => pads.map(([x, y]) => place(0, { side: d, r: x, y, z: z+(Math.round(y/.0625-.5)&1 ? .002 : 0) })))));
 });
 
-build('Hadron calorimeter', () => {
-  const s = system('hb','cal','Hadron calorimeter, barrel (HB)',0xb08d4a,'r 1.78–2.88 m',[7.2,4.2,8.0, 0,0,1.2],
-    'Flat brass plates alternate with plastic scintillator tiles. Protons, neutrons and pions break up in the brass, and the tiles measure the shower they make.',
-    [['Radius','1.78–2.88 m'],['Wedges','18 per half barrel'],['Brass plates','9 × 50.5 mm, 6 × 56.5 mm'],['Scintillator layers','17'],['Coverage','|η| < 1.39']]);
+build('hb', () => {
+  const s = system('hb','cal',0xb08d4a,[7.2,4.2,8.0, 0,0,1.2]);
   const br = makeMat(s, 0xb39552, .8, .36,'brass'), st = makeMat(s, 0x8d949a, .85, .35), sc = makeMat(s, 0xdfe7dc, .0, .35,'tileH'), pc = makeMat(s, 0x4a5a4e, .3, .5), cab = makeMat(s, 0x2f3438, .1, .7);
   const end = r => r < 1.9275 ? r*tan(60.1*D2R)-.00443 : r < 2.0272 ? r*tan(62.1*D2R)-.00311 : r < 2.6992 ? 2.298+r*tan(37*D2R) : r < 2.75 ? 4.332 : 4.017;
   const b = S(), p = S(), f = S(), plate = (o, r0, r1, g = .0015) => trap(r0, r1, r0*T10-g, r1*T10-g, .001, end(r0), o);
@@ -70,9 +64,7 @@ build('Hadron calorimeter', () => {
   put(s, S().box(2.792,2.868,-.235,.235,4.022,4.325).box(2.81,2.84,-.12,.12,4.325,4.36), pc, W);
   const c = S(); for (const k of [-.75,-.25,.25,.75]) c.revolve([[1.965,3.775],[2.045,3.885],[2.705,4.375],[2.930,4.385],[2.930,4.415],[2.690,4.410],[2.030,3.920],[1.950,3.805]], 2, (k-.2)*10*D2R, (k+.2)*10*D2R); put(s, c, cab, W);
 
-  const e = system('he','cal','Hadron calorimeter, end caps (HE)',0x9a7b3f,'z ±3.9–5.54 m',[6.2,3.6,9.4, 0,0,4.5],
-    'Brass discs with scintillator tiles in between, bolted to the iron end-cap yoke. HE sits in the full magnetic field, which is one reason for choosing non-magnetic brass. Much of that brass came from old naval shell casings.',
-    [['z position','±3.90–5.54 m'],['Brass plates','78 mm'],['Scintillator gaps','9 mm'],['Outer radius','2.64 m'],['Coverage','1.3 < |η| < 3.0']]);
+  const e = system('he','cal',0x9a7b3f,[6.2,3.6,9.4, 0,0,4.5]);
   const b2 = makeMat(e, 0xa98b4a, .8, .36,'brass'), t2 = makeMat(e, 0xdfe7dc, 0, .35,'tileE'), s2 = makeMat(e, 0x8d949a, .85, .35), p2 = makeMat(e, 0x4a5a4e, .3, .5);
   const out = z => z < 4.464 ? 2.0+(z-3.983)*1.32704 : z < 5.169 ? 2.639 : 2.459, hb = S(), ht = S();
   const sect = (o, z0, z1, g, r0 = z0*.0998, r1 = out(z0)) => trap(r0, r1, r0*T10-g, r1*T10-g, z0, z1, o);
@@ -82,9 +74,7 @@ build('Hadron calorimeter', () => {
   put(e, S().revolve([[.675,5.545],[2.51,5.545],[2.51,5.641],[1.15,5.641],[1.15,5.674],[.85,5.674],[.85,6.59],[.675,6.59]],72), s2, SIDES);
   put(e, S().box(2.475,2.66,-.21,.21,5.185,5.53), p2, W);
 
-  const f0 = system('hf','cal','Forward calorimeter (HF)',0xa0a4a0,'z ±11.15–12.8 m',[6.5,3.4,17.5, 0,0,12.2],
-    'Steel blocks threaded with about a thousand kilometres of quartz fibre catch particles that fly close to the beam. Fast shower particles make Cherenkov light in the fibres. HF also measures the luminosity.',
-    [['z position','±11.15–12.80 m'],['Radius','0.125–1.60 m'],['Absorber','steel, 1.65 m deep'],['Wedges','18 per side'],['Coverage','2.9 < |η| < 5.2']]);
+  const f0 = system('hf','cal',0xa0a4a0,[6.5,3.4,17.5, 0,0,12.2]);
   const fb = makeMat(f0, 0x8b9094, .7, .45,'fibre'), fq = makeMat(f0, 0xc9c4a4, 0, .5,'bundle'), pm = makeMat(f0, 0x3f5f86, .3, .5), sh = makeMat(f0, 0x9aa3a6, .55, .5,'layers'), po = makeMat(f0, 0xd8d6c6, 0, .6), rd = makeMat(f0, 0xa83c30, .25, .45);
   put(f0, S().ring(.1249,1.595,11.1495,12.8005,5,-9.94*D2R,9.94*D2R), fb, W);
   put(f0, S().revolve([[.150,12.806],[1.580,12.806],[1.420,13.24],[1.070,13.24],[.420,12.95]], 4, -9.3*D2R, 9.3*D2R), fq, W);

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CMS Detector, 1:1 Model</title>
+<title data-t="page.title">CMS Detector, 1:1 Model</title>
 <meta name="description" content="Interactive full-scale 3D model of the CMS detector at CERN's Large Hadron Collider, with section cuts and specifications for every subsystem.">
 <link rel="canonical" href="https://protocol314.github.io/LHC/CMS/">
 <meta property="og:type" content="website">
@@ -32,11 +32,11 @@
 <link rel="modulepreload" href="js/main.js">
 </head>
 <body>
-<canvas id="c" tabindex="0" aria-label="3D model of the CMS detector. Drag to rotate, scroll to zoom, right-drag to pan"></canvas>
-<aside class="panel" id="left" aria-label="Components">
-  <section><h1>CMS Detector</h1><p class="sub">21.6 m long, 15 m wide, 14,000 t<br>1 unit = 1 m, full scale</p><p class="sub"><a href="../#cms">Back to the LHC ring</a></p></section>
+<canvas id="c" tabindex="0" data-t-label="page.canvas" aria-label="3D model of the CMS detector. Drag to rotate, scroll to zoom, right-drag to pan"></canvas>
+<aside class="panel" id="left" data-t-label="part.components" aria-label="Components">
+  <section><h1 data-t="page.name">CMS Detector</h1><p class="sub"><span data-t="page.size">21.6 m long, 15 m wide, 14,000 t</span><br><span data-t="ui.scale">1 unit = 1 m, full scale</span></p><p class="sub"><a href="../#cms" data-to="../#cms" data-t="part.back">Back to the LHC ring</a></p></section>
 </aside>
-<div id="load" role="status"><p id="loadmsg">Building the detector</p></div>
+<div id="load"><p id="loadmsg">Building the model</p></div>
 <script src="../shared/js/boot.js"></script>
 <script type="module" src="js/main.js" onerror="bootFail()"></script>
 </body>

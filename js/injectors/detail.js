@@ -26,7 +26,7 @@ function psMain(d, F) {
   o.pipe.add(S().add(S().ring(.0305, .034, -3, 3, 40), new THREE.Matrix4().makeScale(2.1, 1, 1)), P.bright);
   for (const x of [-.8, .16]) o.stand.add(S().extrude([[-.64, -2.15], [-.64, 2.15], [-.78, 2.15], [-1.0, 1.1], [-1.0, -1.1], [-.78, -2.15]], x-.03, x+.03, 'x'), K.girder); o.stand.add(S().box(-.83, .19, -.665, -.625, -2.12, 2.12), K.girder);
   for (const z of [-1.55, 1.55]) { o.stand.add(S().box(-.86, .22, -.9, -.8, z-.12, z+.12), K.girder); for (const x of [-.7, .06]) post(o.stand, x, z, F, -1.02, P.yellow, .08); }
-  return { parts: o, labels: [['Iron block', -.7, .625, 0], ['Coil', -.42, .27, 0], ['Beam pipe', 0, .034, -.9]], arrows: [['arrow.bend', [-.1, 0, -.25], [-.5, 0, -.25], PUSH]] };
+  return { parts: o, labels: [['ironBlock', -.7, .625, 0], ['coil', -.42, .27, 0], ['beamPipe', 0, .034, -.9]], arrows: [['arrow.bend', [-.1, 0, -.25], [-.5, 0, -.25], PUSH]] };
 }
 /* SPS dipole: a frame around a flat gap. Type A is low and wide, type B taller and narrower */
 function spsBend(d, F) {
@@ -37,7 +37,7 @@ function spsBend(d, F) {
   for (const e of [-1, 1]) for (const u of [0, PI]) { const a = e*(L/2+.02), b = e*(L/2+.14); o[e < 0 ? 'front' : 'coil'].add(S().add(S().ring(.09, .225, min(a, b), max(a, b), 20, u, u+PI), moved(0, u ? -.022 : .022, 0)), K.resin); }
   o.pipe.add(S().extrude([[-w+.002, -h+.001], [w-.002, -h+.001], [w-.002, h-.001], [-w+.002, h-.001]], -L/2-.3, L/2+.3, 'z', [[[-w+.005, -h+.003], [w-.005, -h+.003], [w-.005, h-.003], [-w+.005, h-.003]]]), P.bright);
   for (const z of [-2.05, 2.05]) { o.stand.add(S().box(-.36, .36, -.33, -.224, z-.1, z+.1), P.iron); for (const x of z < 0 ? [-.27, .27] : [0]) { post(o.stand, x, z, F, -.5); o.stand.add(S().rod([x, -.52, z], [x, -.33, z], .04, 14), P.steel); } }
-  return { parts: o, labels: [['Iron', -.32, .224, 0], ['Coil', -.17, .06, 0], ['Beam pipe', 0, .02, -.9]], arrows: [['arrow.bend', [-.09, 0, -.25], [-.48, 0, -.25], PUSH], ['arrow.field', [.08, -.17, -.06], [.08, .19, -.06], FIELD]] };
+  return { parts: o, labels: [['iron', -.32, .224, 0], ['coil', -.17, .06, 0], ['beamPipe', 0, .02, -.9]], arrows: [['arrow.bend', [-.09, 0, -.25], [-.48, 0, -.25], PUSH], ['arrow.field', [.08, -.17, -.06], [.08, .19, -.06], FIELD]] };
 }
 /* SPS quadrupole: four poles with a round opening */
 function spsQuad(d, F) {
@@ -49,7 +49,7 @@ function spsQuad(d, F) {
   o.pipe.add(S().ring(R-.006, R-.002, -L/2-.3, L/2+.3, 36), P.bright);
   for (const z of [-1, 1]) { o.stand.add(S().box(-.34, .34, -.5, -.4, z-.09, z+.09), P.iron); for (const x of [-.26, .26]) { post(o.stand, x, z, F, -.62); o.stand.add(S().rod([x, -.64, z], [x, -.5, z], .04, 14), P.steel); } }
   const side = ['arrow.focus', PUSH, u => [u*.36, u*.1]], other = ['arrow.defocus', FIELD, u => [u*.1, u*.36]], [x, y] = d.variant === 'F' ? [side, other] : [other, side], z = -.12;
-  return { parts: o, labels: [['Iron pole', -.12, .12, 0], ['Coil', -.24, .06, 0], ['Beam pipe', 0, .04, -1]], arrows: [-1, 1].flatMap(u => { const [a, b] = x[2](u), [c, e] = y[2](u); return [[u < 0 ? x[0] : null, [a, 0, z], [b, 0, z], x[1]], [u > 0 ? y[0] : null, [0, c, z], [0, e, z], y[1]]]; }) };
+  return { parts: o, labels: [['ironPole', -.12, .12, 0], ['coil', -.24, .06, 0], ['beamPipe', 0, .04, -1]], arrows: [-1, 1].flatMap(u => { const [a, b] = x[2](u), [c, e] = y[2](u); return [[u < 0 ? x[0] : null, [a, 0, z], [b, 0, z], x[1]], [u > 0 ? y[0] : null, [0, c, z], [0, e, z], y[1]]]; }) };
 }
 /* SPS cavity: one section with eleven drift tubes on horizontal stems. A quarter of the tank on the near side is left out */
 function spsRf(d, F) {
@@ -60,7 +60,7 @@ function spsRf(d, F) {
   // the wave at one moment: forward in every fourth gap, backward two gaps on, almost nothing between
   const arrows = [], gapZ = i => (zs[i]+zs[i+1])/2, bunch = gapZ(5); [1, 3, 5, 7, 9].forEach((i, n) => { const z = gapZ(i), f = n%2 === 0; arrows.push([i === 5 ? 'arrow.push' : i === 3 ? 'arrow.back' : null, [0, .165, z+(f ? -.14 : .14)], [0, .165, z+(f ? .14 : -.14)], f ? PUSH : BACK]); });
   o.arrows.add(S().add(S().revolve([[0, -.075], [.016, -.05], [.022, 0], [.016, .05], [0, .075]], 20, 0, 2*PI, true), moved(0, 0, bunch)), BUNCH);
-  return { parts: o, labels: [['Drift tube', -.1, .06, zs[2]], ['Stem', -.26, .02, zs[3]], ['Bunch', 0, 0, bunch]], arrows };
+  return { parts: o, labels: [['driftTube', -.1, .06, zs[2]], ['stem', -.26, .02, zs[3]], ['bunch', 0, 0, bunch]], arrows };
 }
 const MODELS = { 'ps.main': psMain, 'sps.bend': spsBend, 'sps.quad': spsQuad, 'sps.rf': spsRf }, made = new Map();
 const kindOf = d => Object.keys(MODELS).find(k => d.familyId.startsWith(k));
