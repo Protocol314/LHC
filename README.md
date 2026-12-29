@@ -6,7 +6,7 @@
 
 English | [한국어](README.KO.md)
 
-[![The ring of the Large Hadron Collider with its four big experiments](assets/og-image.jpg)](https://protocol314.github.io/LHC/)
+[![The ring of the Large Hadron Collider with cutaway models of its four big experiments](assets/og-image.jpg)](https://protocol314.github.io/LHC/)
 
 Interactive, full-scale 3D models of CERN's Large Hadron Collider and its four big experiments, built with Three.js. One scene unit is one metre on every page. All geometry is generated in code from published dimensions, so there are no model files or textures to download.
 

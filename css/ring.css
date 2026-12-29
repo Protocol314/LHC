@@ -1,5 +1,4 @@
 /* Additions to shared/css/style.css for the ring page */
-:root{--beam1:#6fb1f0;--beam2:#f0705c}
 .row{padding-left:0}
 .row button{align-items:baseline}
 .row b{font-weight:600;min-width:16px;font-variant-numeric:tabular-nums}
