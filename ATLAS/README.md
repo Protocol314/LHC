@@ -2,7 +2,7 @@
 
 [![Live demo](https://img.shields.io/badge/demo-GitHub%20Pages-2f6f9f)](https://protocol314.github.io/LHC/ATLAS/)
 [![Three.js 0.170.0](https://img.shields.io/badge/three.js-0.170.0-000000?logo=threedotjs)](https://github.com/mrdoob/three.js/releases/tag/r170)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](../LICENSE)
 
 English | [한국어](README.KO.md)
 
@@ -137,4 +137,4 @@ The smaller extra MDT chambers at z = 10.28 m are not modelled.
 
 ## License
 
-[MIT](LICENSE). Three.js is loaded separately under its own MIT license.
+[MIT](../LICENSE). Three.js is loaded separately under its own MIT license.
