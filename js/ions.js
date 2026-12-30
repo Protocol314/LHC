@@ -8,6 +8,7 @@ import { person } from './machine.js';
 import { paint, Kit } from './surface.js';
 import { along } from './tunnel.js';
 import { plain } from './works.js';
+import { NEAR } from './areas/rooms.js';
 
 const { PI, cos, sin, hypot, atan2, atan } = Math;
 const H = 2434.06, B0 = 78.5437, ARC = 6.69, back = s => B0-s;
@@ -80,14 +81,12 @@ function build() {
   for (let s = 1; s < 13; s += .95) put(L(s), S().box(2.6, 3.4, FLOOR, FLOOR+2.1, -.44, .44), P.box);
   for (let s = 56; s < 78; s++) if (s % 9 > 1.5) put(lineAt(s), S().box(4.2, 5, FLOOR, FLOOR+2.1, -.46, .46), P.box);
 
-  /* Floor, and the outline of building 150 around the ring */
-  const y = (x, z) => height(x, z, H)+FLOOR, slab = [[-1455, 4515], [-1437, 4515], [-1436, 4550], [-1424, 4572], [-1411, 4588], [-1400, 4604], [-1404, 4630], [-1436, 4636], [-1452, 4612]], pos = [], idx = THREE.ShapeUtils.triangulateShape(slab.map(p => new THREE.Vector2(...p)), []); for (const [x, z] of slab) pos.push(x, y(x, z)-.02, z);
-  const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); fg.setIndex(idx.flat()); fg.computeVertexNormals(); const n = fg.attributes.normal; if (n.getY(0) < 0) { fg.setIndex(idx.flatMap(([a, b, c]) => [a, c, b])); fg.computeVertexNormals(); }
-  g.add(new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ color: 0x6b6c67, roughness: .9 })), new THREE.Mesh(kit.geo(), plain));
+  /* The floor belongs to the hall, see js/areas/halls.js */
+  const y = (x, z) => height(x, z, H)+FLOOR; g.add(new THREE.Mesh(kit.geo(), plain));
   for (const [p, out, a] of [[LEIR.at(20), -4, .5], [LEIR.at(21), -4.4, -2.1], [LEIR.at(66), 2.3, 1], [LINAC3.at(9), 1.7, 2]]) { const x = p.x+p.ox*out, z = p.z+p.oz*out; g.add(person(x, y(x, z), z, a)); }
   scene.add(g); return g;
 }
 /** Show the ion machines when the target is near them. They are built the first time */
 export function stepIons(target, mpp, hide) {
-  const on = !hide && mpp < .35 && hypot(target.x+1433, target.z-4575) < 160; if (on) group ??= build(); if (group) group.visible = on; return on;
+  const on = !hide && mpp < NEAR && hypot(target.x+1433, target.z-4575) < 160; if (on) group ??= build(); if (group) group.visible = on; return on;
 }

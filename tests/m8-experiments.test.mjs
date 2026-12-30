@@ -44,7 +44,7 @@ test('Q05: lines and halls are the same numbers as before M8', () => {
   const n = LINES.awake; near(n.slice(1).reduce((s, p, i) => s+Math.hypot(...p.map((v, k) => v-n[i][k])), 0), evidence('awake.line').value, 5, 'length of the line');
 });
 test('the scenes are reached from their parents, and nothing else has changed there', () => {
-  for (const id of IDS) assert.deepEqual(PLACES.filter(p => p[0] === id), [[id, 0]]); assert.deepEqual(ALSO.atlas, [['site1', 'shafts'], ['lhcf-plus', 'lhcfPlus'], ['lhcf-minus', 'lhcfMinus']]); assert.deepEqual(ALSO.areas.map(l => l[0]), ['meyrin', 'injectors', 'awake']); assert.deepEqual(ALSO.site1, [['atlas', 'beams']]);
+  for (const id of IDS) assert.deepEqual(PLACES.filter(p => p[0] === id), [[id, 0]]); assert.deepEqual(ALSO.atlas, [['site1', 'shafts'], ['lhcf-plus', 'lhcfPlus'], ['lhcf-minus', 'lhcfMinus']]); assert.deepEqual(ALSO.areas.map(l => l[0]), ['meyrin', 'injectors', 'targets', 'ehn1', 'ehn2', 'hiradmat', 'awake']); assert.deepEqual(ALSO.site1, [['atlas', 'beams']]);
   assert.deepEqual(Object.keys(PAGES), DETECTORS); assert.deepEqual(INJECTORS, ['linac4', 'booster', 'ps', 'sps']); assert.deepEqual(MOVED, {}); assert.equal(SCENES.length, 3); assert.equal(PROOF.awake[0], 'awake.cell');
   for (const k in ALSO) for (const [to, go] of ALSO[k]) { assert.ok(PLACES.some(p => p[0] === to), `${k} leads to ${to}`); assert.ok(`go.${go}` in en, go); }
 });

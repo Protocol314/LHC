@@ -83,3 +83,6 @@ export function beside(line, end, s) {
   let q = near; if (h.host === 'lhc') for (let i = 0; i < 4; i++) q = ringAt(wrapped(q.s+(p.x-q.x)*q.hx+(p.z-q.z)*q.hz));
   return { out: (p.x-q.x)*q.ox+(p.z-q.z)*q.oz, up: p.y-(q.y ?? 0), s: q.s, frame: q };
 }
+
+/** Cross-sections of the line tunnels, measured from the beam pipe. TI 2 and TI 8 are 3 m wide (LHC Design Report, volume 2, chapter 2). The size of TT10 and all heights are estimates */
+export const BORES = { tt10: { floor: -1.2, bore: { x: -.5, y: .15, r: 1.75 } }, ti2: { floor: -1.1, bore: { x: -.45, y: .05, r: 1.5 } }, ti8: { floor: -1.1, bore: { x: -.45, y: .05, r: 1.5 } } };

@@ -12,7 +12,7 @@ const lhcf = (id, sign, other) => ({
 export const CATALOG = [
   lhcf('lhcf-plus', 1, 'lhcf-minus'), lhcf('lhcf-minus', -1, 'lhcf-plus'),
   { id: 'awake', experiment: 'awake', enabled: true, parent: 'areas', anchor: { type: 'hall', hall: 'awake', line: 'awake' }, titleKey: 'place.awake.name', lessonKey: 'experiment.awake.title', entry: 'awake',
-    links: [['areas', 'back']], sources: { 0: 'awake.cell', 1: 'awake.line', 2: 'awake.hall' }, drawing: 'awake.drawing' },
+    links: [['plasma', 'plasma'], ['areas', 'back']], sources: { 0: 'awake.cell', 1: 'awake.line', 2: 'awake.hall' }, drawing: 'awake.drawing' },
 ];
 
 const HALF = 264; // half of a straight section (m). Beyond it the ring bends, and a distance along it is no longer a distance straight ahead

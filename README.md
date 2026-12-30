@@ -61,7 +61,7 @@ If a browser cannot show the 3D models, the pages give the reason and link to a 
 - **The tunnel at eye height.** **Tunnel** puts you beside the magnets: dipoles and quadrupoles, the bellows between them, the helium line with its valves and connections, cable trays, pipes, lamps and concrete. Everything sits where the published cross-section of the tunnel shows it, all the way round. Zoom out to see the tunnel cut open.
 - **The straight sections.** Select a point on the left to stand next to its equipment: injection magnets at Points 2 and 8, collimators at Points 3 and 7, accelerating cavities at Point 4, and the extraction magnets and dump blocks of Point 6. The two beam pipes move apart and together as they do in the machine.
 - **Above and below ground.** **Shafts and halls** in the description of a point shows what surrounds it: the shafts with their lifts, the caverns, the galleries beside the tunnel and the buildings on the surface, 43 to 135 m above the beams.
-- **Lead ions and other experiments.** The description of the injectors, opened with **Injectors** at the top, leads to Linac3 and LEIR, where the lead ions start, and to maps of the other experiments that share the machines: the North Area, AWAKE, HiRadMat, the East Area, n_TOF, ISOLDE and the antiproton rings.
+- **Lead ions and other experiments.** The description of the injectors, opened with **Injectors** at the top, leads to Linac3 and LEIR, where the lead ions start, and to the other experiments that share the machines: the North Area, AWAKE, HiRadMat, the East Area, n_TOF, ISOLDE and the antiproton rings. On the map each of them has a grey rectangle. Select it, or zoom in with the wheel, to see its tunnel, magnets and hall from close by.
 - **Two smaller experiments.** The description of ATLAS leads to LHCf, which has a detector 140 m away on each side of the collision point. The map of the other experiments leads to AWAKE. Each has a short lesson with a drawing and questions. The marks show where the places are on the map. They do not show the size of the detectors, and their heights are assumed.
 - **All scales.** Zoom from the whole ring down to a single bolt.
 - **Simple view.** Folds away the links and the beam status table, so that more of the screen is left for the ring.
@@ -113,7 +113,8 @@ index.html, js/, css/   Ring page
   js/sites.js           Sizes and places of shafts, caverns and buildings
   js/works.js           Shafts, caverns, galleries and buildings
   js/ions.js            Linac3, LEIR and the line between them
-  js/areas.js           Lines and halls of the other experiments
+  js/areas.js           Lines and halls of the other experiments on the map
+  js/areas/             Their tunnels, magnets and halls from close by, and the views of them
   js/relay.js           One shot of protons on its way through the injectors
   js/beams.js           Beams and the stages of a fill
   js/physics/           Energy, speed, field, distances and bunch slots as plain functions, without any drawing
@@ -161,7 +162,7 @@ The LHC tunnel follows the cross-section in the design paper, read off the drawi
 
 Widths, depths and heights of the shafts, caverns and surface buildings come from the tables of the LHC Design Report. Their places are read off its layout drawings, to within a few metres, and for Point 1 off CERN's site maps. As a check, every shaft that belongs under a building lies under that building. The height of the surface is worked out from the depths of the shafts. At Point 3 the tunnel from the main shaft to the LHC is assumed to be level. The surface is drawn flat, and buildings added after the report are missing. Walls that face the viewer are left out, so that the caverns can be seen into. All cavern walls disappear next to the magnets and the detectors. Vaults, windows, doors and lift towers are representative.
 
-The magnets of LEIR and of the line from Linac3 stand where CERN's survey files put them, and Linac3 follows its layout drawing. The shapes and colours, the side on which the LEIR magnets open, the shielding blocks and the power supplies are representative. The lines to the other experiments follow the survey files as well. Their halls are drawn as simple boxes, with outlines from the site maps and estimated heights. The two halls of the North Area are placed by the end of the muon line.
+The magnets of LEIR and of the line from Linac3 stand where CERN's survey files put them, and Linac3 follows its layout drawing. The shapes and colours, the side on which the LEIR magnets open, the shielding blocks and the power supplies are representative. The lines to the other experiments follow the survey files as well. The outlines of their halls come from the site maps, their heights are estimates, and most things inside the halls are examples. [docs/geometry/areas.md](docs/geometry/areas.md) lists what is surveyed and what is not. The two halls of the North Area are placed by the end of the muon line.
 
 Each detector's README lists its sources and what is simplified.
 

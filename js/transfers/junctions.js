@@ -3,7 +3,9 @@
 import { C, at as ringAt } from '../ring.js';
 import { PS, SPS } from '../survey.js';
 import { PATHS } from '../physics/paths.js';
-import { LINES, beside } from './geometry.js';
+import { LINES, beside, BORES } from './geometry.js';
+import { doorsOf } from '../areas/rooms.js';
+export { BORES };
 
 /** Lines with their own tunnel. A line that is switched off falls back to a plain line on the map and closed walls. For checks, ?plain=ti8 in the address does the same */
 const plain = new URLSearchParams(globalThis.location?.search ?? '').getAll('plain');
@@ -11,8 +13,6 @@ export const DETAIL = Object.freeze(Object.fromEntries(Object.keys(LINES).map(id
 /** Points of a line for the map and for the bunches, with s as in PATHS */
 export const course = id => DETAIL[id] ? LINES[id].points : PATHS[id];
 
-/** Cross-sections of the line tunnels, measured from the beam pipe. TI 2 and TI 8 are 3 m wide (LHC Design Report, volume 2, chapter 2). The size of TT10 and all heights are estimates */
-export const BORES = { tt10: { floor: -1.2, bore: { x: -.5, y: .15, r: 1.75 } }, ti2: { floor: -1.1, bore: { x: -.45, y: .05, r: 1.5 } }, ti8: { floor: -1.1, bore: { x: -.45, y: .05, r: 1.5 } } };
 export const SHELL = .28;
 /* box or bore: inside of the ring tunnel, as in chain.js and surface.js. wall: from the ring pipe to the outer wall. floor: of the ring tunnel. shell: thickness of its wall. free: distance outward from which a magnet of the line has room beside the ring.
    pipe: distance from which the pipe of the line shows, still inside the pipe of the ring. grid: length of one piece of the services on the wall. frame: cross-section of the tunnel at s. The walls of the PS follow a circle */
@@ -41,9 +41,11 @@ export const junction = id => JUNCTIONS.find(j => j.id === id);
 /** Chambers of one ring */
 export const chambers = host => JUNCTIONS.filter(j => j.hostId === host && DETAIL[j.lineId]);
 /** Is place s of a ring inside a chamber, where its outer wall is missing? */
-export const opened = (host, s) => chambers(host).some(({ chamber: c }) => s > c.from+1e-6 && s < c.to-1e-6);
-/** Adds the ends of the chambers to a list of path positions between a and b */
-export const withEnds = (host, list) => { const [a, b] = [list[0], list.at(-1)]; return [...new Set([...list, ...chambers(host).flatMap(({ chamber: c }) => [c.from, c.to]).filter(s => s > a && s < b)])].sort((p, q) => p-q).filter((s, i, l) => !i || s-l[i-1] > 1e-7); };
+export const opened = (host, s) => chambers(host).some(({ chamber: c }) => s > c.from+1e-6 && s < c.to-1e-6) || gone(host, s, 1);
+/** Is the wall missing at s because another tunnel or a hall opens into this one? side: 1 for the wall that o points to, -1 for the other */
+export const gone = (host, s, side) => doorsOf(host, side).some(([a, b]) => s > a+1e-6 && s < b-1e-6);
+/** Adds the ends of the chambers and openings to a list of path positions between a and b */
+export const withEnds = (host, list) => { const [a, b] = [list[0], list.at(-1)]; return [...new Set([...list, ...[...chambers(host).map(({ chamber: c }) => [c.from, c.to]), ...doorsOf(host, 1), ...doorsOf(host, -1)].flatMap(([p, q]) => [p, (p+q)/2, q]).filter(s => s > a && s < b)])].sort((p, q) => p-q).filter((s, i, l) => !i || s-l[i-1] > 1e-7); };
 /** Height of the floor of a line tunnel: it meets the floors of the rings at both ends */
 export function floorAt(id, s) {
   const [a, b] = ['start', 'end'].map(e => junction(`${id}.${e}`)), F = BORES[id].floor, w = d => { const t = Math.min(1, Math.max(0, d/60)); return 1-t*t*(3-2*t); }; return F+(a.floor-F)*w(s-a.mouth)+(b.floor-F)*w(b.mouth-s);

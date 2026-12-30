@@ -9,7 +9,7 @@ import { paint, room, turnTo, Kit, putAt, instanced } from './surface.js';
 import { P, along, band, bolts, folds, moved, tray } from './tunnel.js';
 import { Q, chamfer, flange, ends } from './straights.js';
 import { SPS, PS, BOOSTER, LINAC4 } from './survey.js';
-import { opened, withEnds } from './transfers/junctions.js';
+import { opened, gone, withEnds } from './transfers/junctions.js';
 import { cavityGroups, around, nearby, crowd, psSide } from './injectors/catalog.js';
 
 export const K = {
@@ -35,7 +35,7 @@ const sps = machine('sps', SPS), ps = machine('ps', PS), booster = machine('boos
 
 /* Walls and floor. The side towards the viewer and half of the ceiling are cut away, and shown only to a viewer inside */
 function build(m, from, to, step, shade) {
-  const { floor, bore, box } = m.shape, T = .35, n = Math.ceil((to-from)/step), when = s => !opened(m.id, s);
+  const { floor, bore, box } = m.shape, T = .35, n = Math.ceil((to-from)/step), when = s => !opened(m.id, s), left = s => !gone(m.id, s, -1);
   const list = withEnds(m.id, Array.from({ length: n+1 }, (_, i) => from+(to-from)*i/n)).map(s => ({ ...(box && m.walk.closed ? m.walk.wall(s) : m.walk.at(s === to && m.walk.closed ? s-1e-6 : s)), s, r: shade?.(s) ?? .4, line: false }));
   let skin, back, solid, ground;
   if (box) {
@@ -47,7 +47,7 @@ function build(m, from, to, step, shade) {
     skin = { line: arc(bore.r, OPEN, LOW, 30), open: true, round }; back = { line: arc(bore.r, 180-LOW, OPEN, 30), open: true, round };
     solid = [{ line: [...arc(bore.r*1.003, OPEN, -180-LOW, 44), ...arc(bore.r+.28, -180-LOW, OPEN, 30)], paint: K.side }]; ground = [[bore.x-bore.r*cos(LOW*D2R), floor], [bore.x+bore.r*cos(LOW*D2R), floor], ...arc(bore.r, LOW, -180-LOW, 14).slice(1, -1)];
   }
-  along([{ ...skin, paint: K.wall, when }, ...solid.map((p, i) => i ? p : { ...p, when }), { line: ground, paint: K.ground }], list, m.group, m.mats.swept); along([{ ...back, paint: K.wall }], list, m.inner, m.mats.swept); return list;
+  along([{ ...skin, paint: K.wall, when }, ...solid.map((p, i) => ({ ...p, when: i ? left : when })), { line: ground, paint: K.ground }], list, m.group, m.mats.swept); along([{ ...back, paint: K.wall, when: left }], list, m.inner, m.mats.swept); return list;
 }
 /* The beam pipe itself bends in the magnets only */
 const beamFrames = (m, step) => Array.from({ length: Math.ceil(m.walk.L/step)+1 }, (_, i, l) => ({ ...m.walk.at(Math.min(i*step, m.walk.L-1e-6)), r: .4, line: false }));
@@ -201,9 +201,9 @@ export function joint(r, pump, floor) {
 
 /* ---------- Linac4 ---------- */
 {
-  const m = linac4, F = m.shape.floor, [a, b, top] = m.shape.box, frames = build(m, -9, LINAC4.L+9, 4.05, () => .3);
+  const m = linac4, F = m.shape.floor, [a, b, top] = m.shape.box, frames = build(m, -9, LINAC4.L+15, 4.05, () => .3);
   along([...channel(.6, .27, 1.66, 0, 14), ...channel(.55, .98, 1.66, 0, 13), ...channel(.4, .88, .45, 0, 9), ...channel(.4, .88, .66, 0, 9), pipe(.15, P.pale, .85, .06), pipe(.15, P.pale, 1.19, .06), pipe(.05, P.red, 2.15, -1.1), pipe(.03, P.steel, 2.17, -.8), pipe(.03, P.steel, 2.17, -.64), pipe(.02, P.steel, 2.18, -.32)], frames, m.group, m.mats.swept);
-  along([pipe(.035, P.bright)], frames.filter(q => q.s > 2.5 && q.s < LINAC4.L+5), m.group, m.mats.swept); along([...channel(.3, a+.3, 1.62, 0, 8), pipe(.03, P.black, a+.05, 1.4)], frames, m.inner, m.mats.swept);
+  along([pipe(.035, P.bright)], frames.filter(q => q.s > 2.5 && q.s < LINAC4.L+12), m.group, m.mats.swept); along([...channel(.3, a+.3, 1.62, 0, 8), pipe(.03, P.black, a+.05, 1.4)], frames, m.inner, m.mats.swept);
   const one = (k, s, o) => set(m, k, [[s, { r: .3, ...o }]]), stand = (k, z, top, x = .24) => { for (const u of [-x, x]) post(k, u, z, F, top, K.beam, .055); return k.add(S().box(-x-.08, x+.08, top-.1, top, z-.06, z+.06), K.beam); };
   // racks between the machine and the pipes on the far side
   const rack = new Kit().add(S().box(.57, .62, F, top, -.025, .025).box(.57, 1.3, .4, .44, -.02, .02).box(.57, 1.35, -.14, -.1, -.02, .02), P.zinc); set(m, rack, Array.from({ length: 38 }, (_, i) => [1+i*2]), { group: m.fine });
@@ -244,7 +244,7 @@ export function joint(r, pump, floor) {
   /* Arm with a survey target */
   function arm(k, z) { k.add(S().box(-.33, -.29, .1, .52, z-.03, z+.03), K.girder).add(S().rod([-.31, .52, z], [-.31, .545, z], .06, 18), P.steel).add(S().rod([-.31, .545, z], [-.31, .6, z], .055, 18), K.blue).add(S().rod([-.31, .6, z], [-.31, .63, z], .045, 18), P.steel); }
   // end walls, and the block that takes the beam when it is not sent to the Booster
-  { const k = new Kit().add(S().box(a-.35, b+.35, F-.4, top+.35, -.35, 0), K.side), d = new Kit().add(S().box(-.8, .8, F, .8, -1.1, 1.1), Q.concrete).add(S().box(-.45, .45, -.45, .45, -1.13, -1.1), P.iron).add(S().ring(.035, .16, -1.17, -1.13, 28), P.bright); set(m, k, [[-9], [LINAC4.L+9, { flip: -1 }]]); set(m, d, [[LINAC4.L+5.5]]); }
+  { const k = new Kit().add(S().box(a-.35, b+.35, F-.4, top+.35, -.35, 0), K.side), d = new Kit().add(S().box(-.8, .8, F, .8, -1.1, 1.1), Q.concrete).add(S().box(-.45, .45, -.45, .45, -1.13, -1.1), P.iron).add(S().ring(.035, .16, -1.17, -1.13, 28), P.bright); set(m, k, [[-9], [LINAC4.L+15, { flip: -1 }]]); set(m, d, [[LINAC4.L+12.5]]); }
   lights(m, 19); people(m, 32.8, [[-1.2, -1.75, 2.5], [2.8, -1.6, -.4]]);
 }
 

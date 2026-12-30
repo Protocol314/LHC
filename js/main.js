@@ -30,6 +30,10 @@ import { stepWorks } from './works.js';
 import { LEIR, LINAC3, lineAt, stepIons } from './ions.js';
 import { halls, HALL, ENDS } from './areas.js';
 import { chain, stepChain, HIGH } from './chain.js';
+import { stepLines } from './areas/beamlines.js';
+import { stepHalls } from './areas/halls.js';
+import { NEAR } from './areas/rooms.js';
+import { AREAS, MARKS, heightAlong } from './areas/views.js';
 import { SPS, PS, BOOSTER, LINAC4 } from './survey.js';
 import { lesson, setupLesson, stepLesson, openDevice, openBunches, closeLesson, leaveLesson } from './injectors/lesson.js';
 import { setupGuide, startGuide, endGuide, touring, showValues } from './guidecard.js';
@@ -103,7 +107,7 @@ function pose(key) {
   if (sceneOf(key)) return ringPose(HOME.ring, framing(sceneOf(key)));
   const k = fit();
   if (CLOSE[key]) { const s = spot[key] ?? SPOT, [t, c] = CLOSE[key], q = key === 'tunnel' ? 1 : k; return [from(s, t[0]+c[0]*q, t[1]+c[1]*q, t[2]+c[2]*q), from(s, ...t)]; }
-  const [s, t, c] = GEAR[key] ?? SITE[key] ?? IONS; if (SITE[key]) return [from(s, ...t.map((v, i) => v+c[i]*k)), from(s, ...t)]; return [from(s, ...t.map((v, i) => v+(c[i]-v)*k)), from(s, ...t)];
+  const [s, t, c] = GEAR[key] ?? SITE[key] ?? AREAS[key] ?? IONS; if (SITE[key] || AREAS[key]) return [from(s, ...t.map((v, i) => v+c[i]*k)), from(s, ...t)]; return [from(s, ...t.map((v, i) => v+(c[i]-v)*k)), from(s, ...t)];
 }
 /* Three things that do not depend on each other: follow (the view goes along with the protons until the visitor moves it), the progress of the guided tour (guide.js), and whether the simulation plays (state.playing) */
 let selected = 'ring', follow = false, named = 'ring', opening = false; // named: the last view with a name, which a shared address keeps. opening: a shared scene is being set up, and its address stays
@@ -153,22 +157,39 @@ const WIDE = 300, marks = DETECTORS.map(id => {
   const n = PLACES.find(q => q[0] === id)[1], p = at(POINT(n)), g = new THREE.Group(); g.position.set(p.x, 0, p.z); g.rotation.y = p.turn;
   const face = new THREE.Mesh(new THREE.PlaneGeometry(WIDE, 528).rotateX(-Math.PI/2), new THREE.MeshBasicMaterial({ color: 0xe0924a, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
   const edge = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([V(-WIDE/2, 0, -264), V(WIDE/2, 0, -264), V(WIDE/2, 0, 264), V(-WIDE/2, 0, 264)]), new THREE.LineBasicMaterial({ color: 0xe0924a, transparent: true, depthWrite: false, toneMapped: false }));
-  face.renderOrder = 1; edge.renderOrder = 2; g.add(face, edge); scene.add(g); return { id, p, g, face, edge };
+  face.renderOrder = 1; edge.renderOrder = 2; g.add(face, edge); scene.add(g); return { id, p, g, face, edge, half: [WIDE/2, 264], lo: 1, hi: 1e9, k: [1, 1] };
 });
+/* The other facilities have grey rectangles. They never get smaller than 14 px, so that they can still be seen and selected from far away */
+for (const [id, { x, y, z, turn, half }, lo, hi] of MARKS) {
+  const p = { x, y, z, ox: Math.cos(turn), oz: -Math.sin(turn), hx: Math.sin(turn), hz: Math.cos(turn) }, g = new THREE.Group(), paint = { color: 0xb4c0c9, transparent: true, depthWrite: false, depthTest: false, toneMapped: false }; g.position.set(x, y, z); g.rotation.y = turn; g.name = `mark.${id}`;
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI/2), new THREE.MeshBasicMaterial({ ...paint, side: THREE.DoubleSide })), edge = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([V(-1, 0, -1), V(1, 0, -1), V(1, 0, 1), V(-1, 0, 1)]), new THREE.LineBasicMaterial(paint));
+  face.renderOrder = 1; edge.renderOrder = 2; g.add(face, edge); scene.add(g); marks.push({ id, p, g, face, edge, half, lo, hi, grey: true, k: half });
+}
+const markOn = (m, mpp) => mpp > m.lo && mpp <= m.hi;
 let hover = null;
 const ray = new THREE.Raycaster(), ground = new THREE.Plane(V(0, 1, 0), 0), hit = V(0, 0, 0);
 function markAt(e) {
-  if (metresPerPixel() < 1) return null;
-  ray.setFromCamera(new THREE.Vector2(e.offsetX/view.w*2-1, 1-e.offsetY/view.h*2), camera); if (!ray.ray.intersectPlane(ground, hit)) return null;
-  const pad = 10*metresPerPixel(); return marks.find(({ p }) => { const x = hit.x-p.x, z = hit.z-p.z; return Math.abs(x*p.ox+z*p.oz) < WIDE/2+pad && Math.abs(x*p.hx+z*p.hz) < 264+pad; })?.id ?? null;
+  const mpp = metresPerPixel(), pad = 5*mpp; let best = null, size = 1e9; if (mpp < NEAR) return null;
+  ray.setFromCamera(new THREE.Vector2(e.offsetX/view.w*2-1, 1-e.offsetY/view.h*2), camera);
+  for (const m of marks) {                             // where two rectangles overlap, the smaller one is meant
+    ground.constant = -(m.p.y ?? 0); if (!markOn(m, mpp) || !ray.ray.intersectPlane(ground, hit)) continue; const x = hit.x-m.p.x, z = hit.z-m.p.z, [a, b] = m.half.map(v => max(v, m.grey ? 7*mpp : v)); if (a*b < size && Math.abs(x*m.p.ox+z*m.p.oz) < a+pad && Math.abs(x*m.p.hx+z*m.p.hz) < b+pad) { best = m.id; size = a*b; }
+  }
+  return best;
 }
 const setHover = id => { if (id !== hover) { hover = id; canvas.style.cursor = id ? 'pointer' : ''; wake(); } };
 /* A press becomes a drag after 6 px. Only a drag or the wheel takes the view away from a flight or from the beam. The simulation and its time are not touched */
 const leave = () => { stopFlight(); if (follow) { follow = false; wake(); } }; let press = null;
 canvas.addEventListener('pointerdown', e => { if (e.isPrimary) press = [e.clientX, e.clientY]; else { press = null; leave(); } });
-canvas.addEventListener('wheel', leave, { passive: true });
+canvas.addEventListener('wheel', e => { leave(); aim = [e.offsetX, e.offsetY]; }, { passive: true });
+/* The machines before the LHC lie up to 80 m above it. After the wheel or a drag, the point the view turns around goes along the line of sight to the height of the machine that is meant. The picture stays the same.
+   aim: the place of the wheel, or the middle of the view */
+let aim = null;
+function settleHeight() {
+  const from = camera.position, sight = controls.target.clone().sub(from).normalize(), px = 2*Math.tan(camera.fov*Math.PI/360)/view.h, look = d => [d.x, d.y, d.z]; if (aim !== true) ray.setFromCamera(new THREE.Vector2(aim[0]/view.w*2-1, 1-aim[1]/view.h*2), camera);
+  const y = (aim === true ? null : heightAlong(look(from), look(ray.ray.direction), 70*px)) ?? heightAlong(look(from), look(sight), 220*px), d = y === null || sight.y > -.08 ? 0 : (y-from.y)/sight.y; aim = null; if (d > controls.minDistance && d < 6e4) { controls.target.copy(from).addScaledVector(sight, d); controls.update(); }
+}
 canvas.addEventListener('pointermove', e => { if (press && hypot(e.clientX-press[0], e.clientY-press[1]) >= 6) { press = null; leave(); } if (e.pointerType === 'mouse' && !e.buttons) setHover(markAt(e)); });
-canvas.addEventListener('pointerup', e => { if (press && e.isPrimary) { const id = markAt(e); if (id) select(id); else closePanels(); } press = null; });
+canvas.addEventListener('pointerup', e => { if (!press) aim = true; if (press && e.isPrimary) { const id = markAt(e); if (id) select(id); else closePanels(); } press = null; });
 canvas.addEventListener('pointercancel', () => { press = null; });
 
 /* ---------- labels ---------- */
@@ -181,15 +202,16 @@ function label(text, cls, position, { out, show, key, lead, home }) {
 for (const [key, n] of PLACES) if (n && !EXTRA.includes(key)) { const d = DETECTORS.includes(key); label(d ? nameKey(key) : ['panel.point', { n, ...nameOf(key) }], d ? 'main' : 'small', from(POINT(n), d ? WIDE/2 : 0), { out: from(POINT(n), 900), key, show: m => m > (d ? .9 : 1.2) && (d || !SITE[selected]) }); }
 /* Names of the injectors: text, class, path, place along it (0 to 1), direction to push the label, selected view, range of scales */
 for (const [text, id, f, dx, dz, key, show] of [
-  ['sps', 'sps', .37, 0, -1, 'sps', m => m > .3], ['ps', 'ps', .85, .5, 1, 'ps', m => m > .12 && m < 14], ['booster', 'booster', .45, -1, -.2, 'booster', m => m > .12 && m < 2.6], ['linac4', 'linac4', .4, -1, .3, 'linac4', m => m > .12 && m < 2.6],
+  ['sps', 'sps', .37, 0, 1, 'sps', m => m > .3], ['ps', 'ps', .85, .5, 1, 'ps', m => m > .12 && m < 9], ['aroundThePs', 'ps', .85, .5, 1, 'meyrin', m => m >= 9], ['booster', 'booster', .45, -1, -.2, 'booster', m => m > .12 && m < 2.6], ['linac4', 'linac4', .4, -1, .3, 'linac4', m => m > .12 && m < 2.6],
   ['ti2Beam1', 'ti2', .5, -.5, 1, 'ti2', m => m > .9 && m < 14], ['ti8Beam2', 'ti8', .45, .5, -1, 'ti8', m => m > .9 && m < 14], ['tt10', 'tt10', .6, -1, 0, 'tt10', m => m > .3 && m < 5]]) {
   const p = PATHS[id][Math.floor(f*(PATHS[id].length-1))]; label(text, 'small', V(p.x, p.y, p.z), { out: V(p.x+400*dx, p.y, p.z+400*dz), key, show: (m, near) => !near && show(m) });
 }
 for (const [key, [s, , , parts]] of Object.entries(SITE)) for (const [text, out, up, on, other = s] of parts) label(text, 'fixed', from(other, out, up, on), { lead: true, show: m => selected === key && m > .1 && m < 3.5 });
+for (const [key, [s, , , parts]] of Object.entries(AREAS)) for (const [text, out, up, on, other = s] of parts) label(text, 'fixed', from(other, out, up, on), { lead: true, show: m => selected === key && m > .01 && m < .5 });
 /* Experiments and the ion machines on the map: text, place, direction to push the label, selected view, range of scales */
 for (const [text, p, dx, dz, key, show] of [
-  ['northArea', HALL.ehn1, -1, -.2, 'areas', m => m > .4 && m < 9], ['muonBeam', HALL.ehn2, 1, .2, 'areas', m => m > .4 && m < 9], ['awake', HALL.awake, 1, -.6, sceneOf('awake') ? 'awake' : 'areas', m => m > .4 && m < 9 && selected !== 'injectors' || selected === 'awake'], ['hiRadMat', ENDS.hiradmat, -.6, -1, 'areas', m => m > .4 && m < 5],
-  ['eastArea', HALL.east, 1, .3, 'meyrin', m => m > .2 && m < 2.6], ['antiprotons', HALL.ad, -1, -.2, 'meyrin', m => m > .2 && m < 2.6], ['nTOF', ENDS.ntof, -1, -.4, 'meyrin', m => m > .2 && m < 2.6], ['isolde', HALL.isolde, .5, -1, 'meyrin', m => m > .2 && m < 2.6], ['leadIons', HALL.leir, .2, 1, 'ions', m => m > .2 && m < 2.6]])
+  ['northArea', HALL.ehn1, -1, -.2, 'ehn1', m => m > .4 && m < 40], ['muonBeam', HALL.ehn2, 1, .2, 'ehn2', m => m > .4 && m < 9], ['awake', HALL.awake, 1, -.6, sceneOf('awake') ? 'awake' : 'areas', m => m > .4 && m < 40 && selected !== 'injectors' || selected === 'awake'], ['hiRadMat', ENDS.hiradmat, -.6, -1, 'hiradmat', m => m > .4 && m < 5],
+  ['eastArea', HALL.east, 1, .3, 'eastArea', m => m > .2 && m < 2.6], ['antiprotons', HALL.ad, -1, -.2, 'ad', m => m > .2 && m < 2.6], ['nTOF', ENDS.ntof, -1, -.4, 'ntof', m => m > .2 && m < 2.6], ['isolde', HALL.isolde, .5, -1, 'isolde', m => m > .2 && m < 2.6], ['leadIons', HALL.leir, .2, 1, 'ions', m => m > .2 && m < 2.6]])
   label(text, 'small', p, { out: V(p.x+400*dx, p.y, p.z+400*dz), key, show: (m, near) => !near && show(m) });
 for (const [text, p, out, up, on] of [['ionSource', LINAC3.at(-4.7), 0, .5, 0], ['linac3', LINAC3.at(5.8), 0, .5, 0], ['loop', lineAt(17), 0, .4, 0], ['lineToLEIR', lineAt(58), 0, .1, 0], ['leir', LEIR.at(LEIR.L-55.5), 0, .7, 0], ['electronCooler', LEIR.at(LEIR.L-26.1), 0, 2.5, 1.7], ['acceleratingCavities', LEIR.at(LEIR.L-63.7), 0, 1, 0], ['powerSupplies', lineAt(62), 4.6, .7, 0]])
   label(text, 'fixed', from(p, out, up, on), { lead: true, show: m => selected === 'ions' && m > .05 && m < .5 });
@@ -335,17 +357,19 @@ const ramp = (x, lo, hi) => { const t = min(1, max(0, (x-lo)/(hi-lo))); return t
 let before = 0;
 export function loop(now) {
   requestAnimationFrame(loop); const ms = now-before, dt = min(.1, max(0, ms/1000)); before = now;
-  stepFlight(dt); controls.update(); if (state.dirty <= 0 && !state.playing) return settle(now); state.dirty--;
+  stepFlight(dt); controls.update(); if (aim && !flying()) settleHeight(); if (state.dirty <= 0 && !state.playing) return settle(now); state.dirty--;
   const t = controls.target; let mpp = metresPerPixel(); const high = t.y > HIGH, near = mpp < .25 && !high ? DETECTORS.find(id => { const p = groups[id].position; return hypot(p.x-t.x, p.z-t.z) < 40; }) : undefined;
   const far = ramp(mpp, .7, 1.4);
   const reach = camera.position.distanceTo(t); tunnel.visible = mpp < .9 && !(high && reach < 170); setLens(near ? FOV : lesson.tab === 'device' ? 40 : FOV+22*(1-ramp(reach, 11, 32)));
-  stepStraights(t, reach); const hosted = [stepTunnel(t, reach), stepChain(t, reach, mpp)].some(Boolean), way = stepTransfers(t, reach, mpp, hosted, selected === 'ions' && 'tt10'), // the ion loop shares the tunnel of TT10 and is shown without it
-     inside = hosted || way.inside, close = mpp < .9 && !near && reach < 170; setReach(close, inside, close && high, way.id); const { clock, colliding } = stepBeams(dt, { close: reach < 40, inside, get at() { return pathAt(t.x, t.z); } }); ringLine.u.alpha.value = ramp(mpp, .12, .4); ringLine.visible = ringLine.u.alpha.value > 0;
+  stepStraights(t, reach); const hosted = [stepTunnel(t, reach), stepChain(t, reach, mpp)].some(Boolean), way = stepTransfers(t, reach, mpp, hosted), low = !!near || !high && reach < 45, lined = stepLines(t, mpp, low), inside = hosted || way.inside || lined, close = mpp < .9 && !near && reach < 170; setReach(close, inside, close && high, way.id); const { clock, colliding } = stepBeams(dt, { close: reach < 40, inside, get at() { return pathAt(t.x, t.z); } }); ringLine.u.alpha.value = ramp(mpp, .12, .4); ringLine.visible = ringLine.u.alpha.value > 0;
   for (const id of DETECTORS) groups[id].visible = mpp < 1.4;
-  stepWorks(t, mpp, !!near || !high && reach < 45 || sceneOf(selected)?.experiment === 'lhcf'); // a viewer in the tunnel would look at the back of the cavern walls, and the buildings above would cover LHCf
-  stepIons(t, mpp, way.inside || selected === 'tt10'); halls.visible = !near && mpp > .4 && mpp < 9;
-  injectors.visible = !near && mpp > .12; for (const l of injectors.children) l.u.alpha.value = ramp(mpp, .12, .4);
-  for (const m of marks) { m.g.visible = far > 0; const on = hover === m.id; m.face.material.opacity = far*(on ? .55 : .3); m.edge.material.opacity = far; }
+  stepWorks(t, mpp, low || sceneOf(selected)?.experiment === 'lhcf'); // a viewer in the tunnel would look at the back of the cavern walls, and the buildings above would cover LHCf
+  stepIons(t, mpp, way.inside); stepHalls(t, mpp, low); halls.visible = !near && mpp > NEAR && mpp < 9;
+  injectors.visible = !near && mpp > .12; for (const l of injectors.children) l.u.alpha.value = high ? ramp(mpp, .35, NEAR) : ramp(mpp, .12, .4); // the machines themselves take the place of their lines
+  for (const m of marks) {
+    const on = hover === m.id, fade = m.grey ? markOn(m, mpp) ? ramp(mpp, m.lo, m.lo*1.12) : 0 : far; m.g.visible = fade > 0; m.face.material.opacity = fade*(m.grey ? on ? .5 : .14 : on ? .55 : .3); m.edge.material.opacity = fade; if (!m.grey) continue;
+    m.g.scale.set(max(m.half[0], 7*mpp), 1, max(m.half[1], 7*mpp)); for (const o of [m.face, m.edge]) o.material.color.set(on ? 0xe0924a : 0xb4c0c9);
+  }
   for (const h of hits) h.visible &&= mpp > .3;
   stepLesson(); stepTracks(near, clock, colliding); if (near && near !== selected && !flying()) select(near, false);
   camera.updateMatrixWorld(); showStrip(!!near && colliding); placeLabels(mpp, near, inside); readouts(mpp); draw(close, now, ms);

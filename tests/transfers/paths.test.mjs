@@ -18,8 +18,9 @@ test('distances of the earlier paths from the rings', () => { for (const [id, en
   const p = PATHS[id].at(end ? -1 : 0); let q; if (host === 'lhc') { q = { s: LINES[id].ends[1].station }; for (let i = 0; i < 6; i++) { q = at(q.s); q = at(q.s+(p.x-q.x)*q.hx+(p.z-q.z)*q.hz); } q.y = 0; } else q = (host === 'ps' ? PS : SPS).nearest(p.x, p.z);
   near(Math.hypot(p.x-q.x, p.z-q.z), flat, .001, `${id} ${host}`); near(p.y-q.y, up, .001, `${id} ${host} height`); if (host === 'lhc') assert.ok(flat < .1);
 } });
+// TT10 is drawn up to 1.3 m higher than the path behind the readings: TT2 climbs by 0.6 m, which the path does not know
 test('the drawn way keeps to the earlier path and to its distances', () => { for (const id of ids) {
-  const l = LINES[id]; near(l.L, F.lines[id].sModelM, .001, id); let far = 0; for (const p of PATHS[id]) far = Math.max(far, gap(l.at(p.s), p)); assert.ok(far < 1.1, `${id}: ${far} m from the path`); near(l.arcLength, l.L, .0015*l.L, `${id} length`);
+  const l = LINES[id]; near(l.L, F.lines[id].sModelM, .001, id); let far = 0; for (const p of PATHS[id]) far = Math.max(far, gap(l.at(p.s), p)); assert.ok(far < (id === 'tt10' ? 1.4 : 1.1), `${id}: ${far} m from the path`); near(l.arcLength, l.L, .0015*l.L, `${id} length`);
 } });
 test('both distances grow all the way, and lead back to each other', () => { for (const id of ids) {
   const l = LINES[id]; l.points.forEach((p, i) => { if (i) assert.ok(p.s > l.points[i-1].s && p.arc > l.points[i-1].arc, `${id} point ${i}`); }); for (let i = 0; i <= 1000; i++) { const s = l.L*i/1000; near(l.sOf(l.arcOf(s)), s, .001, `${id} at ${s}`); }

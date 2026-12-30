@@ -13,7 +13,7 @@ The way of the lines is computed in [js/transfers/geometry.js](../../js/transfer
 
 | Line | Last `s` | Length drawn | Largest distance from the earlier path |
 |---|---:|---:|---:|
-| TT10, with TT2 | 1,165.355 m | 1,164.834 m | 0.83 m |
+| TT10, with TT2 | 1,165.355 m | 1,164.865 m | 1.32 m |
 | TI 2 | 3,188.058 m | 3,188.739 m | 0.25 m |
 | TI 8 | 2,693.613 m | 2,696.973 m | 0.97 m |
 
@@ -76,7 +76,9 @@ In reality the caverns UJ22 and UJ88 connect TI 2 and TI 8 to the LHC. Their sha
 
 Left out means that a magnet of the ring or the helium line of the LHC stands in the same place in this model. The five septum and four kicker magnets at each entrance of the LHC are drawn once, by [js/straights.js](../../js/straights.js). Vacuum pumps, valves between sections of TT10, cables between magnets and safety equipment are not drawn.
 
-The lines from Linac3 and LEIR share the tunnel of TT2. The model shows them in the view "Lead ions" and hides them in the view "TT10", because their magnets were placed without a tunnel.
+The lines from Linac3 and LEIR cross TT2 beside the PS. The model shows this place as one cave, see [areas.md](areas.md).
+
+The first two magnets that bend TT2 upwards had the wrong sign in an earlier version, so the line ran about 1 m too low. With the right sign it lies at the height that CERN's survey gives for the lines to n_TOF and to the antiproton target, which leave from it. The path behind the readings of the simulation was not changed and stays up to 1.3 m below the drawn line.
 
 ## Switching a line off
 

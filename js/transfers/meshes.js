@@ -7,7 +7,8 @@ import { room, turnTo, Kit, putAt, instanced, surface, swept } from '../surface.
 import { P, along, moved, tray, tunnel, inner as lhcInner } from '../tunnel.js';
 import { K, all as rings, lamp, pipe, joint } from '../chain.js';
 import { LINES, upright, beside } from './geometry.js';
-import { BORES, SHELL, DETAIL, JUNCTIONS, CAP, arc, lowOf, ringShape, opening, endWall, hostFrame, junction, floorAt, placed } from './junctions.js';
+import { BORES, SHELL, DETAIL, JUNCTIONS, CAP, arc, lowOf, ringShape, opening, endWall, hostFrame, junction, floorAt, placed, gone, withEnds } from './junctions.js';
+import { hallAt } from '../areas/rooms.js';
 import { kindOf, shapeOf } from './equipment.js';
 
 const EVERY = 8, REACH = 230, OPEN = 84, PIPE = .035, LIFT = [0, 1, 0];
@@ -16,10 +17,11 @@ const EVERY = 8, REACH = 230, OPEN = 84, PIPE = .035, LIFT = [0, 1, 0];
 function chamber(j) {
   const R = ringShape(j.hostId), m = rings[j.hostId], group = m?.group ?? tunnel, mats = m?.mats ?? { surface, swept }, { from, to, wide: W, portal } = j.chamber, T = .35, e = .004, n = Math.max(2, Math.ceil((to-from)/6));
   const list = Array.from({ length: n+1 }, (_, i) => { const s = from+(to-from)*i/n; return { ...hostFrame(j.hostId, s), s, r: .4, line: j.hostId === 'lhc' }; });
-  along([{ line: [[R.x0, R.top], [W, R.top], [W, R.floor]], open: true, paint: K.wall }, { line: [[R.x0, R.top+e], [W+e, R.top+e], [W+e, R.floor], [W+T, R.floor], [W+T, R.top+T], [R.x0, R.top+T]], paint: K.side },
+  const open = s => { const p = hostFrame(j.hostId, s); return !hallAt(p.x+p.ox*W, (p.y ?? 0)+.3, p.z+p.oz*W); };      // a hall takes the place of the chamber
+  along([{ line: [[R.x0, R.top], [W, R.top], [W, R.floor]], open: true, paint: K.wall, when: open }, { line: [[R.x0, R.top+e], [W+e, R.top+e], [W+e, R.floor], [W+T, R.floor], [W+T, R.top+T], [R.x0, R.top+T]], paint: K.side, when: open },
     { line: [[R.foot, R.floor], [W+T, R.floor], [W+T, R.floor-R.deep], [R.foot, R.floor-R.deep]], paint: K.ground }], list, group, mats.swept);
   for (const end of [0, 1]) {
-    const hole = end === portal ? [opening(j)] : [], mesh = instanced(new Kit().add(S().extrude(endWall(j), end ? 0 : -CAP, end ? CAP : 0, 'z', hole), K.wall).geo(), 1, mats.surface);
+    if (!open(end ? to : from)) continue; const hole = end === portal ? [opening(j)] : [], mesh = instanced(new Kit().add(S().extrude(endWall(j), end ? 0 : -CAP, end ? CAP : 0, 'z', hole), K.wall).geo(), 1, mats.surface);
     putAt(mesh, 0, { ...hostFrame(j.hostId, end ? to : from), s: end ? to : from }, 0, 0, { r: .4, line: j.hostId === 'lhc' }); mesh.computeBoundingSphere(); mesh.name = `${j.id}.wall${end}`; group.add(mesh);
   }
 }
@@ -44,8 +46,9 @@ function build(id) {
   /* walls: a new cross-section every 24 m, or wherever the direction has changed by 6 mrad */
   const list = [{ ...cutOff(a), r: .3, line: false }]; let last = a.mouth, from = line.at(last);
   for (const p of line.points) { if (p.s < a.mouth+4 || p.s > b.mouth-4) continue; const turn = hypot(p.hx-from.hx, p.hz-from.hz, p.pitch-from.pitch); if (p.s-last < 20 && !(turn > .006 && p.s-last > 3.5)) continue; list.push(frame(p.s)); last = p.s; from = p; } list.push({ ...cutOff(b), r: .3, line: false });
+  const ends = withEnds(id, list.map(p => p.s)).filter(s => !list.some(p => abs(p.s-s) < 1e-6)); list.push(...ends.map(frame)); list.sort((p, q) => p.s-q.s); const right = s => !gone(id, s, 1), left = s => !gone(id, s, -1);
   const low = lowOf(bore, floor), round = [bore.x, bore.y, -1], shift = s => [0, lift(s)], side = (r, p, q, n) => arc(bore, p, q, n, r);
-  const profiles = [{ line: side(bore.r, OPEN, low, 24), open: true, round, paint: K.wall }, { line: side(bore.r, 180-low, OPEN, 24), open: true, round, paint: K.wall }, { line: [...side(bore.r*1.003, OPEN, -180-low, 36), ...side(bore.r+SHELL, -180-low, OPEN, 24)], paint: K.side },
+  const profiles = [{ line: side(bore.r, OPEN, low, 24), open: true, round, paint: K.wall, when: right }, { line: side(bore.r, 180-low, OPEN, 24), open: true, round, paint: K.wall, when: left }, { line: [...side(bore.r*1.003, OPEN, low, 24), ...side(bore.r+SHELL, low, OPEN, 24)], paint: K.side, when: right }, { line: [...side(bore.r*1.003, low, -180-low, 12), ...side(bore.r+SHELL, -180-low, low, 12)], paint: K.side },
     { line: [[bore.x-bore.r*cos(low*D2R), floor], [bore.x+bore.r*cos(low*D2R), floor], ...side(bore.r, low, -180-low, 10).slice(1, -1)], paint: K.ground }].map(p => ({ ...p, shift }));
   for (let i = 0; i < list.length-1; i += 40) along(profiles, list.slice(i, i+41), group, mats.swept);
   /* the pipe follows every bend. It begins and ends inside the pipe of the ring */
@@ -64,7 +67,7 @@ function build(id) {
   for (const [deg, w, n] of [[56, .36, 10], [38, .36, 9]]) { tray(wall, w, .07, on(deg), n, [-E, E]); for (const z of [-3, -1, 1, 3]) wall.add(S().add(S().box(-w/2-.04, w/2+.04, -.04, -.005, z-.02, z+.02), on(deg)), P.zinc); }
   for (const [deg, r, p] of [[14, .05, P.pale], [6, .05, P.pale]]) { const R = bore.r-.1, x = bore.x+R*cos(deg*D2R), y = bore.y+R*sin(deg*D2R); wall.add(S().rod([x, y, -E], [x, y, E], r, 16), p); for (const z of [-2, 2]) wall.add(S().ring(0, 0, 0, 0, 3).box(x, x+.12, y-.012, y+.012, z-.02, z+.02), P.zinc); }
   lamp(top, bore.x-.2, bore.y+bore.r-.3, 0, bore.y+bore.r-.03); top.add(S().rod([bore.x+.18, bore.y+bore.r-.14, -E], [bore.x+.18, bore.y+bore.r-.14, E], .05, 16), P.zinc);
-  near(wall, spots, fine, .25, stands); near(top, spots, roof, .25, stands); const busy = placed(id).shown; near(joint(PIPE), spots.filter(s => !busy.some(e => abs(e.s-s) < e.long/2+.3)));
+  near(wall, spots.filter(s => right(s) && right(s-E) && right(s+E)), fine, .25, stands); near(top, spots, roof, .25, stands); const busy = placed(id).shown; near(joint(PIPE), spots.filter(s => !busy.some(e => abs(e.s-s) < e.long/2+.3)));
   const signs = new THREE.InstancedMesh(new THREE.PlaneGeometry(.8, .2).rotateY(-Math.PI/2).translate(bore.x+bore.r-.32, bore.y+.36, 0), board(NAMES[id]), Math.ceil(2*REACH/(EVERY*4))+2); signs.count = 0; signs.frustumCulled = false; fine.add(signs); windows.push({ mesh: signs, places: spots.filter((_, i) => i%4 === 1), sign: true, at: stands });
   return { id, line, group, roof, fine, windows, mats, bore, lift, from: a.mouth, to: b.mouth, centre: null };
 }

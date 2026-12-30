@@ -24,7 +24,7 @@ h1{font-size:16px} h2{font-size:13px;margin:0 0 6px}
 .row.on b,.row.on button{color:var(--accent)}
 #legend p{display:flex;gap:8px;margin:0 0 6px}
 #legend .sw{margin-top:4px}
-.b1{background:var(--beam1)} .b2{background:var(--beam2)} .box{background:rgba(224,146,74,.35);border-color:var(--accent)}
+.b1{background:var(--beam1)} .b2{background:var(--beam2)} .box{background:rgba(224,146,74,.35);border-color:var(--accent)} .place{background:rgba(180,192,201,.16);border-color:#b4c0c9}
 #links{display:grid;gap:8px;justify-items:start}
 #links a{display:flex;align-items:center;gap:12px;color:var(--text);text-decoration:none}
 #links a:hover{color:var(--accent)}
