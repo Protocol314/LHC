@@ -7,7 +7,7 @@ import { rtS, fsTri, aoMat, outMat } from '../shared/js/postfx.js';
 import { C, POINT, LHCB, ring, at, magnets, apart } from './ring.js';
 import { girthAt, coldAt } from './layout.js';
 import { figure } from './machine.js';
-import { opened, withEnds } from './transfers/junctions.js';
+import { opened, withEnds, face, recess } from './transfers/junctions.js';
 import { FLOOR, BORE, VESSEL, QRL, LAMP, STEP, paint, surface, swept, turnTo, Kit, putAt, instanced } from './surface.js';
 
 export const tunnel = new THREE.Group(); scene.add(tunnel);
@@ -60,20 +60,21 @@ export function along(profiles, list, group, material = swept) {
 }
 const arc = (r, from, to, n) => Array.from({ length: n+1 }, (_, i) => { const a = (from+(to-from)*i/n)*D2R; return [BORE.x+r*cos(a), BORE.y+r*sin(a)]; });
 const walled = s => !opened('lhc', s);             // the outer wall is missing where the injection lines come in
+/** The two halves of the lining with what is fixed to them. The one towards the viewer is left out, and a viewer inside sees both */
+export const outer = new THREE.Group(), inner = new THREE.Group(); tunnel.add(outer, inner);
 const OPEN = 84, LOW = Math.asin((FLOOR-BORE.y)/BORE.r)/D2R, EDGE = .51, DITCH = -1.41, foot = Math.asin((DITCH-BORE.y)/BORE.r)/D2R; // the lining is cut open from the top to the floor on the inner side
 {
-  const lining = [...arc(BORE.r, OPEN, -180-LOW, 44), ...arc(BORE.r+.28, -180-LOW, OPEN, 30)];
+  const shell = (from, to, n) => ({ line: [...arc(BORE.r*1.004, from, to, n), ...arc(BORE.r+.28, to, from, n)], paint: P.cut });
+  sweep([{ line: arc(BORE.r, OPEN, foot, 34), paint: P.lining, open: true, round: [BORE.x, BORE.y, -1], when: walled }, { ...shell(OPEN, foot, 34), when: walled }], outer);
   sweep([
-    { line: arc(BORE.r, OPEN, foot, 34), paint: P.lining, open: true, round: [BORE.x, BORE.y, -1], when: walled }, { line: lining.map(([x, y], i) => i <= 44 ? [BORE.x+(x-BORE.x)*1.004, BORE.y+(y-BORE.y)*1.004] : [x, y]), paint: P.cut, when: walled },
+    shell(foot, -180-LOW, 14),
     { line: [[BORE.x-BORE.r*cos(LOW*D2R), FLOOR], [EDGE, FLOOR], [EDGE, DITCH], ...arc(BORE.r, foot, -180-LOW, 14)], paint: P.floor },
     { line: circle(QRL.r, 30, QRL.x, QRL.y), paint: P.qrl, round: [QRL.x, QRL.y, 1], when: hasLine },
     ...[-1, 1].map(e => ({ line: circle(.04, 12), paint: P.bright, round: [0, 0, 1], when: s => !inArc(s) && apart(s) > .13, shift: s => [e*apart(s)/2, 0] })), // two beam pipes through the straight sections
     { line: circle(.106, 20), paint: P.steel, round: [0, 0, 1], when: s => !inArc(s) && apart(s) < .15 },                                                       // one for both beams beside the experiments
   ], tunnel);
 }
-/* The rest of the lining and what hangs from it. Shown only to a viewer inside the tunnel */
-export const inner = new THREE.Group(); tunnel.add(inner);
-sweep([{ line: arc(BORE.r, 180-LOW, OPEN, 30), paint: P.lining, open: true, round: [BORE.x, BORE.y, -1] }], inner);
+sweep([{ line: arc(BORE.r, 180-LOW, OPEN, 30), paint: P.lining, open: true, round: [BORE.x, BORE.y, -1] }, { line: [...arc(BORE.r*1.004, 180-LOW, OPEN, 30), ...arc(BORE.r+.28, OPEN, 180-LOW, 30)], paint: P.cut }], inner);
 
 /* One instanced mesh per octant, so that parts out of sight are skipped. list: [path position, stretch] */
 function everywhere(kit, list) {
@@ -182,9 +183,9 @@ figure().forEach((o, i) => { for (const [z, x, a] of twin) { const s = S(), m = 
 
 export const SPOT = magnets.dipole[70][0]+7.83; // where the tunnel view stops: the joint between a dipole and a quadrupole
 const cell = quads.findIndex(q => q[0] > SPOT) % 2, REACH = 230;
-const near = new THREE.Group(); tunnel.add(near);
+const near = new THREE.Group(), hung = new THREE.Group(); tunnel.add(near); near.add(hung);
 const steps = Array.from({ length: Math.round(C/STEP) }, (_, i) => (i+.5)*STEP).filter(s => !inHall(s-STEP/2) && !inHall(s+STEP/2));
-const small = [[dipoleKit, dipoles], [quadKit, quads.map(q => q[0])], [jumperKit, [...quads.filter((_, i) => i%2 === cell).map(q => q[0]), ...coldAt].sort((a, b) => a-b)], [jointKit, joints], [wallKit, steps.filter(walled)], [lineKit, steps.filter(s => hasLine(s-STEP/2) && hasLine(s+STEP/2))], [roofKit, steps, inner], [figureKit, [SPOT]]].map(([kit, list, parent = near]) => {
+const small = [[dipoleKit, dipoles], [quadKit, quads.map(q => q[0])], [jumperKit, [...quads.filter((_, i) => i%2 === cell).map(q => q[0]), ...coldAt].sort((a, b) => a-b)], [jointKit, joints], [wallKit, steps.filter(s => walled(s-STEP/2) && walled(s) && walled(s+STEP/2)), hung], [lineKit, steps.filter(s => hasLine(s-STEP/2) && hasLine(s+STEP/2))], [roofKit, steps, inner], [figureKit, [SPOT]]].map(([kit, list, parent = near]) => {
   const pitch = list.length > 1 ? Math.min(...list.slice(1).map((s, i) => s-list[i])) : 1e9, m = instanced(kit.geo(), Math.min(list.length, Math.ceil(2*REACH/pitch)+2)); m.frustumCulled = false; m.count = 0; parent.add(m); return { m, list, max: m.instanceMatrix.count };
 });
 
@@ -196,13 +197,14 @@ function nearest(x, z) {
 let centre = null;
 /** Move the small parts to where the viewer looks. Returns true while the camera is inside the tunnel */
 export function stepTunnel(target, distance) {
-  near.visible = inner.visible = false; if (!tunnel.visible) return false;
+  near.visible = false; if (!tunnel.visible) return false;
   const s = nearest(camera.position.x, camera.position.z), p = at(s), u = (camera.position.x-p.x)*p.ox+(camera.position.z-p.z)*p.oz, inside = hypot(u-BORE.x, camera.position.y-BORE.y) < BORE.r && !inHall(s);
-  turnTo(p.turn); if (distance > 170) return false; near.visible = true; inner.visible = inside;
-  const t = inside ? s : nearest(target.x, target.z), gap = (a, b) => ((a-b+1.5*C)%C)-C/2;
+  const t = inside ? s : nearest(target.x, target.z), q = at(t), side = face('lhc', (camera.position.x-q.x)*q.ox+(camera.position.z-q.z)*q.oz, inside || recess('lhc', s, u, camera.position.y)); inner.visible = inside || side; outer.visible = hung.visible = inside || !side;
+  turnTo(p.turn); for (const { m } of small) if (m.parent === inner) m.visible = distance <= 170; if (distance > 170) return false; near.visible = true;
+  const gap = (a, b) => ((a-b+1.5*C)%C)-C/2;
   if (centre === null || abs(gap(t, centre)) > 25) {
     centre = t; const o = at(t); near.position.set(o.x, 0, o.z);
-    for (const { m, list, max } of small) { m.position.set(o.x, 0, o.z); if (m.parent === near) m.position.set(0, 0, 0); let i = 0; for (const q of list) if (abs(gap(q, t)) < REACH && i < max) putAt(m, i++, q, o.x, o.z, beside(q)); m.count = i; m.instanceMatrix.needsUpdate = m.geometry.attributes.place.needsUpdate = true; }
+    for (const { m, list, max } of small) { m.position.set(o.x, 0, o.z); if (m.parent !== inner) m.position.set(0, 0, 0); let i = 0; for (const q of list) if (abs(gap(q, t)) < REACH && i < max) putAt(m, i++, q, o.x, o.z, beside(q)); m.count = i; m.instanceMatrix.needsUpdate = m.geometry.attributes.place.needsUpdate = true; }
   }
   return inside;
 }

@@ -1,6 +1,7 @@
 // The way of every line to the experiments before the LHC. Numbers only: no page and no 3D code
-import { height } from '../survey.js';
+import { height, PS, SPS, BOOSTER } from '../survey.js';
 import { TABLE } from './table.js';
+export { TABLE };                                      // with the ends led onto the rings, see meet()
 
 const { hypot, atan2, atan, min, max, sin, cos, PI } = Math;
 /** Metres before and after a corner over which the pipe turns, and the same for a tunnel, which turns more gently than its pipe */
@@ -40,8 +41,19 @@ export function rounded(nodes, R) {
 }
 /* The way from AD into ELENA. The survey files used here do not contain it, so it is an assumption between two surveyed places */
 const link = rounded([[-1506.5, 71.68, 4347.8], [-1509.4, 71.66, 4347.95, 1.6], [-1512.4, 71.47, 4333.2, 1.6], [-1517.3, 71.43, 4332.72]], 1.6);
-const more = { lni: link, ear1: [TABLE.ntof.way.at(-1), ahead('ntof', 185, 10*PI/180)], tnc: [TABLE.hiradmat.way.at(-1), ahead('hiradmat', 14)] };
+const more = { lni: link, ear1: [TABLE.ntof.way.at(-1), ahead('ntof', 185, 10*PI/180)], tnc: [TABLE.hiradmat.way.at(-1), ahead('hiradmat', 6.05)] };
 TABLE.fta.way.push(TABLE.di.way[0]);                 // the target for the antiprotons stands between these two lines
+/* The surveys of two machines differ by up to half a metre where a line leaves or enters a ring. Over the last metres of the line its pipe is led onto the pipe of the other one, so that no end hangs beside it */
+function meet(id, end, to, over) {
+  const list = more[id] ?? TABLE[id].way, way = end ? list.slice().reverse() : list.slice(), o = [], a = way[0], q = to(a), gap = [0, 1, 2].map(k => q[k]-a[k]); let s = 0, i = 0;
+  const shifted = (p, d) => { const t = min(1, d/over), w = 1-t*t*(3-2*t); return p.map((v, k) => v+gap[k]*w); }; o.push(shifted(a, 0));
+  for (; i < way.length-1 && s < over; i++) { const p = way[i], r = way[i+1], l = hypot(r[0]-p[0], r[1]-p[1], r[2]-p[2]), n = max(1, Math.ceil(min(l, over-s))); const far = min(l, over-s); for (let j = 1; j <= n; j++) { const d = far*j/n; o.push(shifted(p.map((v, k) => v+(r[k]-v)*d/l), s+d)); } if (far < l-1e-6) o.push(r.slice()); s += l; }
+  o.push(...way.slice(i+1).map(p => p.slice())); if (end) o.reverse(); if (more[id]) more[id] = o; else TABLE[id].way = o;
+}
+const onto = m => ([x, , z]) => { const p = m.nearest(x, z); return [p.x, p.y, p.z]; }, onLine = way => ([x, y, z]) => { const c = courseOf(way), p = c.at(c.nearest(x, z, y).s); return [p.x, p.y, p.z]; };
+/* The line to the East Area ends at the target, and there the line T9 begins. In the survey the two overlap by six metres */
+{ const w = courseOf(TABLE.east.way), [x, y, z] = TABLE.t9.way[0], L = w.nearest(x, z, y).s, p = w.at(L), t = TABLE.east; t.way = t.way.filter((_, i) => w.nodes[i] < L-.5).concat([[p.x, p.y, p.z]]); for (const k in t.parts) t.parts[k] = t.parts[k].map(([l, ...c]) => [l, ...c.filter(s => s+l/2 < L-1.2)]).filter(g => g.length > 1); }
+meet('tt20', 0, onto(SPS), 30); meet('east', 0, onto(PS), 20); meet('t9', 0, onLine(TABLE.east.way), 8); meet('btp', 0, onto(BOOSTER), 6); meet('btp', 1, onto(PS), 6); meet('lt', 1, onto(BOOSTER), 6); meet('di', 1, onLine(TABLE.ad.way), 8); meet('lni', 0, onLine(TABLE.ad.way), 2);
 export const WAYS = Object.fromEntries([...Object.entries(TABLE).map(([id, t]) => [id, t.way]), ...Object.entries(more)].map(([id, way]) => [id, courseOf(way)]));
 /** Two lines that share one tunnel, one after the other */
 export const joined = (...ids) => courseOf(ids.flatMap((id, i) => i ? WAYS[id].way.slice(1) : WAYS[id].way));

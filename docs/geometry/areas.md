@@ -38,7 +38,12 @@ A line that leaves another one begins where the two beam pipes part. Before that
 | Lines inside the ISOLDE hall | Two targets, magnets that separate the masses, one common line and six places for experiments | Example, the order follows the real hall |
 | Outline of the East Area | Follows the wall of the PS instead of crossing it | The outline on the map is a rectangle |
 | Room between the Booster and the PS | Follows the lines in it, 2.2 to 2.4 m from the pipes | Assumption |
-| Two corners of the ISOLDE hall, far end of the target hall | 3 m further out, and wider | So that all lines run inside |
+| Two corners of the ISOLDE hall, far end of the target hall | 4 m further out, and wider | So that all lines run inside |
+| Entrance of EHN2 | 3.65 m longer than on the map | So that no magnet of M2 stands in the wall |
+| Ends of the lines | Led onto the pipe that they leave or join, over the last few metres and by up to 0.75 m | The files of two machines do not meet exactly |
+| Hall of the lead ions | One room with one floor, also for the lines that pass through it | Assumption |
+| Tunnel to the antiproton target | A box 4.4 m wide | So that the shielding of the target fits in |
+| Test line of HiRadMat | Ends at its dump, after 6 m of the 14 m in the file | The rest would run through the dump |
 | Chambers where a line leaves a tunnel | As wide as both tunnels need | Assumption |
 | Height of the ground | Known at the shafts of the LHC, taken from the floor for five halls, and interpolated in between ([js/terrain.js](../../js/terrain.js)) | Estimate |
 | Two walls of the AD hall | 4.5 m further out than on the map | The surveyed ring would touch them otherwise |
@@ -46,6 +51,10 @@ A line that leaves another one begins where the two beam pipes part. Before that
 | Direction of the long pipe of n_TOF | 10° from the protons, to the left | The angle is published, the side is an assumption |
 | Shapes and colours of the magnets | Bending magnets, quadrupoles, sextupoles, steering magnets, septa and kickers, cavities, solenoids, absorbers and monitors each have one shape | Example |
 | Antimatter experiments, detector tests, spectrometer, plasma cell, mass separators, shielding, racks, cranes | Simplified | Example |
+
+About 40 of more than 1,000 magnets are left out ([js/areas/placed.js](../../js/areas/placed.js)). They would stand in a magnet of another line, in a ring or in a wall, mostly where two lines still share one pipe. In the real machine one magnet serves both lines there.
+
+Every tunnel is cut open on the side of the viewer, and is closed for a viewer inside. This is a drawing choice.
 
 The rooms decide where a wall stands. Where a line enters a hall or joins another tunnel, the wall between them is left out ([js/areas/rooms.js](../../js/areas/rooms.js)). TI 2 and the line to HiRadMat run about 3 m apart in these files, so the model shows them in one wide tunnel.
 

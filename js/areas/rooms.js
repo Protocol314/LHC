@@ -33,12 +33,14 @@ const bend = (c, p, q, n) => { const a = atan2(p[1]-c.z, p[0]-c.x); let d = atan
 const beside = (id, s, out) => { const p = WAYS[id].at(s); return [p.x+p.ox*out, p.z+p.oz*out]; };
 /* Where a line at a distance from a way crosses a circle */
 const meets = (id, out, c, a, b) => { const f = s => { const [x, z] = beside(id, s, out); return hypot(x-c.x, z-c.z) > c.r; }, side = f(a); for (let i = 0; i < 40; i++) { const m = (a+b)/2; if (f(m) === side) a = m; else b = m; } return a; };
+/* Place on one line, at a distance from it, where the distance to a second line passes a limit */
+const beyond = (id, out, other, limit, a, b) => { const f = s => { const [x, z] = beside(id, s, out), w = WAYS[other], p = w.at(w.nearest(x, z).s); return (x-p.x)*p.ox+(z-p.z)*p.oz > limit; }, side = f(a); for (let i = 0; i < 40; i++) { const m = (a+b)/2; if (f(m) === side) a = m; else b = m; } return a; };
 const along = (id, out, from, to, n) => Array.from({ length: n+1 }, (_, i) => beside(id, from+(to-from)*i/n, out));
 const oblong = (x, z, L, W, dir) => { const a = dir*D2R, u = [sin(a), -cos(a)], v = [cos(a), sin(a)]; return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([p, q]) => [x+u[0]*p*L/2+v[0]*q*W/2, z+u[1]*p*L/2+v[1]*q*W/2]); };
 /* The room between the Booster and the PS, where the line from Linac4 comes in, the line to the PS goes out and the one to ISOLDE begins */
 function yard() {
-  const s0 = 57, a = meets('lt', 2.35, BW, 150, 177), b = meets('btp', 2.2, BW, 4, 14), p = beside('lt', a, 2.35), q = beside('btp', b, 2.2), w = beside('btp', s0, 2.2), k = PSW.r/hypot(w[0]-PSW.x, w[1]-PSW.z), e = [PSW.x+(w[0]-PSW.x)*k, PSW.z+(w[1]-PSW.z)*k], north = psWall(4513, 4513, 1)[0], g = 11;
-  return [...bend(PSW, north, e, 16), ...along('btp', 2.2, s0, 40.4, 3), beside('gps', g-3, -1.9), beside('gps', g, -1.9), beside('gps', g, 2.4), beside('gps', g-7, 2.4), ...along('btp', 2.2, 31, b, 4).slice(0, -1), ...bend(BW, q, p, 4), ...along('lt', 2.35, a, 104.6, 6).slice(1), [beside('lt', 104.6, 2.35)[0], 4513]];
+  const s0 = 57, turn = beyond('btp', 2.2, 'gps', -1.9, s0, 36), a = meets('lt', 2.35, BW, 150, 177), b = meets('btp', 2.2, BW, 4, 14), p = beside('lt', a, 2.35), q = beside('btp', b, 2.2), w = beside('btp', s0, 2.2), k = PSW.r/hypot(w[0]-PSW.x, w[1]-PSW.z), e = [PSW.x+(w[0]-PSW.x)*k, PSW.z+(w[1]-PSW.z)*k], north = psWall(4513, 4513, 1)[0], g = 11;
+  return [...bend(PSW, north, e, 16), ...along('btp', 2.2, s0, turn, 3), beside('gps', g, -1.9), beside('gps', g, 2.4), beside('gps', g-7, 2.4), ...along('btp', 2.2, 31, b, 4).slice(0, -1), ...bend(BW, q, p, 4), ...along('lt', 2.35, a, 104.6, 6).slice(1), [beside('lt', 104.6, 2.35)[0], 4513]];
 }
 /* The East Area follows the wall of the PS instead of crossing it, and takes in the line from the place where it has left the ring */
 function east() {
@@ -49,16 +51,16 @@ function east() {
 }
 /** Halls: outline, survey height of the floor, or one for every corner, and how high the walls are drawn. The real walls are higher */
 export const ROOMS = {
-  leir: { line: [...psWall(4556, 4606, 8), [-1391, 4612], [-1402, 4636], [-1437, 4642], [-1457, 4614], [-1457, 4556]], H: 2432.71, top: 3 },
-  fork: { line: [...psWall(4513, 4556, 6), [-1457, 4556], [-1457, 4513]], H: [...Array(7).fill(2432.44), 2432.44, 2431.66], top: 3 },
+  /* the hall of the lead ions and the room in front of it, where the lines from Linac4 and to the SPS cross. One floor and no wall between them, because Linac3 stands across the border */
+  leir: { line: [...psWall(4513, 4606, 14), [-1391, 4612], [-1402, 4636], [-1437, 4642], [-1457, 4614], [-1457, 4512.4]], H: 2432.44, top: 3 },
   yard: { line: yard(), H: 2432.44, top: 3.6 },
   /* the surveyed ring comes closer to two walls than the map allows, so these two are drawn 4.5 m further out */
   ad: { line: [[-1489.8, 4265.3], [-1454.8, 4326.9], [-1518.2, 4363.0], [-1553.5, 4300.4]], H: 2434.85, top: 3.4 },
   east: { line: east(), H: 2432.43, top: 3.4 },
-  /* two corners 3 m further out than on the map, so that both target lines part inside */
-  isolde: { line: [[-1371, 4341], [-1343.5, 4274], [-1316.5, 4285], [-1331, 4321], [-1323, 4340], [-1329, 4351], [-1351, 4361], [-1375, 4353]], H: 2435.7, top: 3.2 },
-  /* wider at its far end than on the map, so that the lowest line leaves through the end wall like the others, and 8 m longer where the beam comes in */
-  targets: { line: [[-1053, 1701.7], [-979.4, 1617.2], [-958.9, 1635], [-1037.9, 1714.8]], H: 2440.2, top: 3.4 }, ehn1: { line: oblong(-670.5, 1270.6, 330, 55, 41.5), H: 2449.8, top: 4 }, ehn2: { line: oblong(-214.6, 880.2, 115, 28, 45), H: 2456, top: 4 },
+  /* two corners 3 m further out than on the map, and two more 4 m, so that both target lines part inside and the first magnet of the second one stands clear of the wall */
+  isolde: { line: [[-1371, 4341], [-1343.5, 4274], [-1316.5, 4285], [-1331, 4321], [-1323, 4340], [-1329, 4351], [-1351.8, 4364.6], [-1376.1, 4356.5]], H: 2435.7, top: 3.2 },
+  /* wider at its far end than on the map, so that the lowest line leaves through the end wall like the others, and 8 m longer where the beam comes in. EHN2 is 3.65 m longer at its entrance, so that its wall stands between two magnets */
+  targets: { line: [[-1053, 1701.7], [-979.4, 1617.2], [-958.9, 1635], [-1037.9, 1714.8]], H: 2440.2, top: 3.4 }, ehn1: { line: oblong(-670.5, 1270.6, 330, 55, 41.5), H: 2449.8, top: 4 }, ehn2: { line: oblong(-215.9, 881.5, 118.65, 28, 45), H: 2456, top: 4 },
   awake: { line: oblong(808.3, 3404.6, 115, 6.5, 122.8), H: 2378, top: 3 },
 };
 const level = (r, i) => Array.isArray(r.H) ? r.H[i] : r.H;
@@ -75,9 +77,9 @@ export function wallOf(id, i) { const r = ROOMS[id], a = r.points[i], b = r.poin
    from, to: leaves: the older tunnel that the line comes out of, and to which side. door: the older tunnel through whose side wall it goes. hall: the hall it opens into. Nothing: a wall across */
 const round = (r, x = 0, y = .2, floor = -1.25) => ({ bore: { x, y, r }, floor });
 const TUNNELS = {
-  lt: { course: WAYS.lt, carries: ['lt'], box: [-2.2, 2.25, 1.95], floor: -1.25, from: { door: 'linac4', side: -1 }, to: { hall: 'fork' } },
+  lt: { course: WAYS.lt, carries: ['lt'], box: [-2.2, 2.25, 1.95], floor: -1.25, from: { door: 'linac4', side: -1 }, to: { hall: 'leir' } },
   gps: { course: WAYS.gps, carries: ['gps'], ...round(1.75, .2), from: { hall: 'yard' }, to: { hall: 'isolde' } },
-  di: { course: joined('fta', 'di'), carries: ['fta', 'di'], ...round(1.8, .1), from: { leaves: 'tt10', side: -1 }, to: { hall: 'ad' } },
+  di: { course: joined('fta', 'di'), carries: ['fta', 'di'], box: [-2.15, 2.25, 2.1], floor: -1.25, from: { leaves: 'tt10', side: -1 }, to: { hall: 'ad' } },
   ntof: { course: joined('ntof', 'ear1'), carries: ['ntof', 'ear1'], ...round(1.75, .1), from: { leaves: 'tt10', side: 1 } },
   tt20: { course: WAYS.tt20, carries: ['tt20'], ...round(1.8, .1), from: { leaves: 'sps', side: 1 }, to: { hall: 'targets' } },
   h2: { course: WAYS.h2, carries: ['h2', 'h4'], ...round(2.65, -1.18, .5, -1.3), from: { hall: 'targets' }, to: { hall: 'ehn1' } }, h6: { course: WAYS.h6, carries: ['h6'], ...round(1.65, .05), from: { hall: 'targets' }, to: { hall: 'ehn1' } }, m2: { course: WAYS.m2, carries: ['m2'], ...round(1.75, .1), from: { hall: 'targets' }, to: { hall: 'ehn2' } },
@@ -100,9 +102,9 @@ export const PORTALS = [];
 /** Wider pieces of the older tunnels where a line leaves them: { host, side, from, to, wide, top, hole: outline in the end wall or null } */
 export const CHAMBERS = [];
 const DOORS = [];                                     // openings in the side walls of older tunnels: [tunnel, side, from, to]
-function intoHall(t, id, e) {
+function intoHall(t, id, e, from = 0) {
   const { course, bore } = t, x = bore?.x ?? 0, L = course.L, hull = s => { const p = course.hull(s); return [p.x+p.ox*x, p.y, p.z+p.oz*x]; }, r = ROOMS[id], inside = s => { const [a, b, c] = hull(s); return inHall(r, a, b, c); };
-  const s = e ? first(inside, first(q => !inside(q), 0, L), L) : first(q => !inside(q), 0, L), [px, , pz] = hull(s); let wall = 0, best = 1e9; r.points.forEach((_, i) => { const w = wallOf(id, i), u = (px-w.a[0])*w.hx+(pz-w.a[2])*w.hz, d = abs((px-w.a[0])*w.nx+(pz-w.a[2])*w.nz); if (u > -.01 && u < w.l+.01 && d < best) { best = d; wall = i; } });
+  const s = e ? first(inside, first(q => !inside(q), 0, L), L) : first(q => !inside(q), from, L), [px, , pz] = hull(s); let wall = 0, best = 1e9; r.points.forEach((_, i) => { const w = wallOf(id, i), u = (px-w.a[0])*w.hx+(pz-w.a[2])*w.hz, d = abs((px-w.a[0])*w.nx+(pz-w.a[2])*w.nz); if (u > -.01 && u < w.l+.01 && d < best) { best = d; wall = i; } });
   const w = wallOf(id, wall), p = course.hull(s), on = p.hx*w.nx+p.hz*w.nz, q = cut(p, w.nx, w.nz), c = (p.x-w.a[0])*w.hx+(p.z-w.a[2])*w.hz, side = q.ox*w.hx+q.oz*w.hz, up = p.y-(w.a[1]+(w.b[1]-w.a[1])*c/w.l), line = archOf(t, .012).map(([a, b]) => [c+a*side, up+b]);
   PORTALS.push({ hall: id, wall, s: c, up, line, from: min(...line.map(q => q[0])), to: max(...line.map(q => q[0])), top: max(...line.map(q => q[1])) }); const s1 = s+.28/abs(on)*(e ? -1 : 1), a = course.hull(s1), z = (a.x-w.a[0])*w.nx+(a.z-w.a[2])*w.nz; return { s: s1+(.28-z)/on, plane: [w.nx, w.nz] };
 }
@@ -119,6 +121,9 @@ function throughWall(t, host, e) {
 for (const [id, t] of Object.entries(TUNNELS)) { t.id = id; const f = t.from, a = f.leaves ? outOf(t, f.leaves, f.side) : f.door ? throughWall(t, f.door, f.side) : intoHall(t, f.hall, 0), b = t.to ? intoHall(t, t.to.hall, 1) : { s: t.course.L }; t.start = a.s; t.end = b.s; t.cuts = [a.plane, b.plane]; }
 /* HiRadMat keeps 2.7 m beside TI 2 all the way to its test stands, so both share one wide tunnel */
 { const m = OLD.ti2, w = WAYS.hiradmat, out = s => { const p = w.at(s), q = m.nearest(p.x, p.z, p.y); return { v: (p.x-q.x)*q.ox+(p.z-q.z)*q.oz, s: q.s }; }; CHAMBERS.push({ id: 'hiradmat', host: 'ti2', side: 1, from: out(first(s => out(s).v > .5, 0, w.L)).s, to: out(w.L).s+14, wide: 4.75, top: ceiling(m)+.05, hole: null }); }
+/* TT10 runs through the hall of the lead ions first. Its own tunnel begins at the wall of that hall */
+export const TT10 = { course: { L: LINES.tt10.L, hull: s => LINES.tt10.at(s) }, ...BORES.tt10 };
+{ const a = intoHall(TT10, 'leir', 0, 40); TT10.start = a.s; TT10.cuts = [a.plane]; }
 export { TUNNELS };
 /** Frame of the first (0) or last (1) cross-section of a tunnel */
 export function endOf(t, e) { const p = t.course.hull(e ? t.end : t.start); return t.cuts[e] ? cut(p, ...t.cuts[e]) : p; }
@@ -138,7 +143,7 @@ function runs(L, step, test) {
   for (let i = 1; i <= n; i++) { const s = min(L, i*L/n), on = test(s); if (on !== last) { const e = edge((i-1)*L/n, s); if (on) from = e; else { out.push([from, e]); from = null; } last = on; } } if (from !== null) out.push([from, L]); return out;
 }
 /* Halls whose whole edge is open towards an older tunnel, and halls that open only where a line crosses the wall. Between those lines the wall stays */
-const WHOLE = { ps: ['leir', 'fork'], tt10: ['fork'], linac4: ['fork'] }, CROSSED = { ps: [['yard', 'lt'], ['yard', 'btp'], ['east', 'east']], booster: [['yard', 'lt'], ['yard', 'btp']] };
+const WHOLE = { ps: ['leir'], linac4: ['leir'] }, CROSSED = { ps: [['yard', 'lt'], ['yard', 'btp'], ['east', 'east']], booster: [['yard', 'lt'], ['yard', 'btp']] };
 const doors = {};
 /** Where the wall of an older tunnel is missing: [[from, to], ...] */
 export function doorsOf(host, side) {
@@ -149,8 +154,8 @@ export function doorsOf(host, side) {
 }
 /** Where the walls of blocks beside a line are missing, because another line crosses them. side: -1 right, 1 left */
 export function gaps(id, side) {
-  const key = `${id}/${side}`; if (doors[key]) return doors[key]; const b = BLOCKS[id], u = side > 0 ? b[1]+BLOCK/2 : b[0]-BLOCK/2, w = WAYS[id], others = [...Object.keys(BLOCKS).filter(o => o !== id), ...id === 'ad' ? ['di', 'lne0', 'lni'] : ['east']], free = o => BLOCKS[o] ? BLOCKS[o][1]+.1 : 1.3;
-  return doors[key] = runs(w.L, .4, s => { const p = w.at(s), x = p.x+p.ox*u, z = p.z+p.oz*u; return others.some(o => { const q = WAYS[o]; if (x < q.box[0]-3 || x > q.box[1]+3 || z < q.box[2]-3 || z > q.box[3]+3) return false; const n = q.nearest(x, z); return n.d < free(o) && (n.s > .01 && n.s < q.L-.01 || !BLOCKS[o]); }); });
+  const key = `${id}/${side}`; if (doors[key]) return doors[key]; const b = BLOCKS[id], u = side > 0 ? b[1]+BLOCK/2 : b[0]-BLOCK/2, w = WAYS[id], others = [...Object.keys(BLOCKS).filter(o => o !== id), ...id === 'ad' ? ['di', 'lne0', 'lni'] : ['east']], free = o => BLOCKS[o] ? BLOCKS[o][1]+.1 : 1.3, last = WAYS.t10.at(WAYS.t10.L);
+  return doors[key] = runs(w.L, .4, s => { const p = w.at(s), x = p.x+p.ox*u, z = p.z+p.oz*u, on = (x-last.x)*last.hx+(z-last.z)*last.hz; if (id === 't9' && on > -.1 && on < 15.5 && abs((x-last.x)*last.ox+(z-last.z)*last.oz) < 2.4) return true; /* the detectors at the end of T10 stand here */ return others.some(o => { const q = WAYS[o]; if (x < q.box[0]-3 || x > q.box[1]+3 || z < q.box[2]-3 || z > q.box[3]+3) return false; const n = q.nearest(x, z); return n.d < free(o) && (n.s > .01 && n.s < q.L-.01 || !BLOCKS[o]); }); });
 }
 /** Pieces of the wall of a hall between corner i and the next one that stand: [[from, to], ...] in metres. Arches stand in pieces of their own */
 export function piecesOf(id, i) {

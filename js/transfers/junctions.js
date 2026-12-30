@@ -4,7 +4,7 @@ import { C, at as ringAt } from '../ring.js';
 import { PS, SPS } from '../survey.js';
 import { PATHS } from '../physics/paths.js';
 import { LINES, beside, BORES } from './geometry.js';
-import { doorsOf } from '../areas/rooms.js';
+import { doorsOf, CHAMBERS } from '../areas/rooms.js';
 export { BORES };
 
 /** Lines with their own tunnel. A line that is switched off falls back to a plain line on the map and closed walls. For checks, ?plain=ti8 in the address does the same */
@@ -14,6 +14,7 @@ export const DETAIL = Object.freeze(Object.fromEntries(Object.keys(LINES).map(id
 export const course = id => DETAIL[id] ? LINES[id].points : PATHS[id];
 
 export const SHELL = .28;
+const { abs } = Math;
 /* box or bore: inside of the ring tunnel, as in chain.js and surface.js. wall: from the ring pipe to the outer wall. floor: of the ring tunnel. shell: thickness of its wall. free: distance outward from which a magnet of the line has room beside the ring.
    pipe: distance from which the pipe of the line shows, still inside the pipe of the ring. grid: length of one piece of the services on the wall. frame: cross-section of the tunnel at s. The walls of the PS follow a circle */
 const HOSTS = {
@@ -44,6 +45,12 @@ export const chambers = host => JUNCTIONS.filter(j => j.hostId === host && DETAI
 export const opened = (host, s) => chambers(host).some(({ chamber: c }) => s > c.from+1e-6 && s < c.to-1e-6) || gone(host, s, 1);
 /** Is the wall missing at s because another tunnel or a hall opens into this one? side: 1 for the wall that o points to, -1 for the other */
 export const gone = (host, s, side) => doorsOf(host, side).some(([a, b]) => s > a+1e-6 && s < b-1e-6);
+/** Which half of a tunnel the viewer looks through. Every ring and line tunnel is cut open towards the viewer: true if that is the side o points to. Written by the parts of the page that show the tunnels */
+export const facing = {};
+/** Is a place in the wider part of a ring tunnel, beside the ring itself? u: metres outward, v: metres up from the pipe */
+export const recess = (host, s, u, v) => v > -1.5 && v < 4 && (chambers(host).some(({ chamber: c }) => s > c.from && s < c.to && u > 0 && u < c.wide) || CHAMBERS.some(c => c.host === host && s > c.from && s < c.to && u*c.side > 0 && u*c.side < c.wide));
+/** Decides the side for one tunnel. across: metres of the camera to the o side. Near the middle it keeps the last answer, so that the walls do not flicker */
+export function face(host, across, within) { if (within) facing[host] = false; else if (abs(across) > .8) facing[host] = across > 0; return facing[host] ??= false; }
 /** Adds the ends of the chambers and openings to a list of path positions between a and b */
 export const withEnds = (host, list) => { const [a, b] = [list[0], list.at(-1)]; return [...new Set([...list, ...[...chambers(host).map(({ chamber: c }) => [c.from, c.to]), ...doorsOf(host, 1), ...doorsOf(host, -1)].flatMap(([p, q]) => [p, (p+q)/2, q]).filter(s => s > a && s < b)])].sort((p, q) => p-q).filter((s, i, l) => !i || s-l[i-1] > 1e-7); };
 /** Height of the floor of a line tunnel: it meets the floors of the rings at both ends */

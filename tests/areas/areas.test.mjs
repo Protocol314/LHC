@@ -32,7 +32,7 @@ test('where a wall is missing, there is a room behind it, and a hall has a door 
   assert.ok(doorsOf('ps', 1).length >= 3 && doorsOf('booster', 1).length >= 1 && doorsOf('sps', 1).length >= 1);
 });
 test('the floor of the hall of the lead ions reaches the wall of the PS', () => {
-  for (const id of ['leir', 'fork']) for (const [x, y, z] of ROOMS[id].points.slice(0, id === 'leir' ? 9 : 7)) { const w = PS.wall(PS.nearest(x, z).s), u = (x-w.x)*w.ox+(z-w.z)*w.oz; assert.ok(u > 2.5-.05 && u < 2.5+.36, `${id}: ${u}`); }
+  for (const id of ['leir']) for (const [x, y, z] of ROOMS[id].points.slice(0, 15)) { const w = PS.wall(PS.nearest(x, z).s), u = (x-w.x)*w.ox+(z-w.z)*w.oz; assert.ok(u > 2.5-.05 && u < 2.5+.36, `${id}: ${u}`); }
   const p = WAYS.ad.at(50); assert.equal(hallAt(p.x, p.y, p.z), 'ad');
 });
 test('every mark and every view leads to a place with a text, a way back and known sources', () => {

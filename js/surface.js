@@ -71,7 +71,7 @@ function make(sweep, { floor, bore, lamp, every, mark }) {
             float l = 1. - smoothstep( .035, .035 + max( fwidth( Q.x ), .003 ), abs( Q.x - uMark ) ); l *= step( abs( Q.y - uFloor ), .01 ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .74, .74, .7 ) * ( .78 + .3 * vnoise( Q * vec3( 40., 1., 11. ) ) ), l * .92 );
             roughnessFactor = .5 + .35 * n;
           } else if ( vSurf.w > .5 ) {                           // lining: shutter joints, water streaks and patches
-            float u = uBore.z > 0. ? atan( Q.y - uBore.y, Q.x - uBore.x ) * uBore.z : Q.x + Q.y, n = vnoise( vec3( u, 1., Q.z ) * .6 ) * .5 + vnoise( vec3( u, 4., Q.z ) * 2.6 ) * .3 + vnoise( vec3( u, 9., Q.z ) * 19. ) * .2;
+            float u = uBore.z > 0. ? ( atan( uBore.x - Q.x, Q.y - uBore.y ) + 1.5707963 ) * uBore.z : Q.x + Q.y, n = vnoise( vec3( u, 1., Q.z ) * .6 ) * .5 + vnoise( vec3( u, 4., Q.z ) * 2.6 ) * .3 + vnoise( vec3( u, 9., Q.z ) * 19. ) * .2;
             diffuseColor.rgb *= .8 + .36 * n; diffuseColor.rgb *= .92 + .14 * vnoise( vec3( Q.z * 4.5, u * .35, 3. ) );
             float P = ${g3(C/5332)}, f = abs( fract( Q.z / P ) - .5 ) * P; diffuseColor.rgb *= 1. - .34 * edge( f, .005 ) - .06 * ( 1. - smoothstep( 0., .12, f ) );
             diffuseColor.rgb *= 1. - .2 * edge( min( abs( u - 1.15 ), abs( u - 4.6 ) ), .003 );

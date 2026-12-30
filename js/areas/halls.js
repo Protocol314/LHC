@@ -59,7 +59,7 @@ const FILL = {
     const r = WAYS.ad; for (const s of [110, 150]) at(r.at(s), { out: 5 })(S().box(-.5, .5, -1.3, .8, -1.6, 1.6), C.box); people.push([WAYS.elena.at(4), -2.2, 0, 1], [r.at(40), -4.2, 0, 2], [r.at(120), 5.5, 3, -1]);
   },
   east(at, people) {
-    for (const [id, n] of [['t9', 0], ['t10', 1]]) { const p = end(id), f = floorAt('east', p.x, p.z)-p.y, add = at(p, { level: true }); planes(add, f, [[1.6, 1, 1], [2.6, 1, 1], [4.2, 1.4, 1.4], [6.2, 1.8, 1.8]]); add(S().box(-.7, .7, f, -.6, 7.2, 9.4), C.frame); modules(add, f, -.65, .65, -.6, .6, 7.2, 9.4, n ? C.green : C.ochre, .26); dump(add, f, 11, 1.4, 3.2); racks(add, -3.4, f, 1, 6); people.push([p, 2.6, 4+n*2, 2]); }
+    for (const [id, n] of [['t9', 0], ['t10', 1]]) { const p = end(id), f = floorAt('east', p.x, p.z)-p.y, add = at(p, { level: true }); planes(add, f, [[1.6, 1, 1], [2.6, 1, 1], [4.2, 1.4, 1.4], [6.2, 1.8, 1.8]]); add(S().box(-.7, .7, f, -.6, 7.2, 9.4), C.frame); modules(add, f, -.65, .65, -.6, .6, 7.2, 9.4, n ? C.green : C.ochre, .26); dump(add, f, 11, 1.4, 3.2); racks(add, n ? 3.6 : -3.4, f, 1, 6); people.push([p, 2.6, 4+n*2, 2]); }
     const t = end('east'), f = floorAt('east', t.x, t.z)-t.y, add = at(t, { level: true }); add(S().box(-.3, .3, -.3, .3, -1.1, -.3), C.lead); racks(add, 5.2, f, 6, 14);
     /* the irradiation room, a thick shield around the beam */
     const w = WAYS.t9.at(8), g = floorAt('east', w.x, w.z)-w.y, b = at(w, { out: 9, on: 14, level: true }); blocks(b, -3, 3, g, g+2.6, -5, -4.2); blocks(b, -3, 3, g, g+2.6, 4.2, 5); blocks(b, 3, 3.8, g, g+2.6, -5, 5); b(S().box(-.8, .8, g, g+.9, -1.5, 1.5), C.frame); b(S().box(-.35, .35, g+.9, g+1.3, -.6, .6), C.lead);
@@ -117,7 +117,7 @@ const FILL = {
     duct(add, F, [0, 0, 34.4], [0, 0, 60]); duct(add, F, [1.7, 0, 5], [1.7, 0, 16], .04); duct(add, F, [1.7, 0, 16], [0, 0, 23], .04); piece(at(p, { out: 1.7, on: 16, level: true }), 'H', .5, .2, F, .04); for (const z of [7, 9, 11, 13]) piece(at(p, { out: 1.7, on: z, level: true }), 'Q', .3, .16, F, .04);
     for (const z of [38, 40.5]) piece(at(p, { on: z, level: true }), 'Q', 1, .28, F, .05); gate(add, F, 45, .7, .25, 1.4); add(S().box(-1.6, -.1, -.4, .4, 47.6, 47.7), C.pale); add(S().box(.5, 1.2, F, F+1.6, 50, 53), C.box); racks(add, -2.4, F, 25, 34); dump(add, F, 100, 1.3, 4); people.push([p, 1.5, 28, 2]);
   },
-  leir() {}, fork() {}, yard(at, people) { people.push([WAYS.btp.at(24), -3.4, 0, 1]); },
+  leir() {}, yard(at, people) { people.push([WAYS.btp.at(24), -3.4, 0, 1]); },
 };
 /* Things that stand at the ends of the lines without a hall */
 const LOOSE = {
@@ -127,7 +127,7 @@ const LOOSE = {
     for (const s of [40, 100, 137, 178]) at(w.at(s), { level: true })(S().ring(.3, .85, -1, 1, 28).box(-.9, .9, -1.25, -.8, -.9, .9), s%2 ? C.iron : C.lead); const q = w.at(182), b = at(q, { level: true }); b(S().box(-.45, .45, -1.25, -.4, -1.2, 1.2), C.frame); b(S().disc(.4, -.5, .5, 24), C.ochre); people.push([w.at(176), 1, 0, 1]);
   },
   hiradmat(at, people) { const w = WAYS.hiradmat, f = floorOf('hiradmat', w.at(w.L-8)); [14, 6].forEach((d, i) => { const add = at(w.at(w.L-d), { level: true }); add(S().box(-.55, .55, f, -.45, -1.05, 1.05), C.frame); add(S().box(-.5, .5, -.45, -.38, -1, 1), C.steel); add(S().box(-.3, .3, -.38, .35, -.9, .9), [C.steel, C.ochre][i]); }); dump(at(end('hiradmat'), { level: true }), f, 6, 1.1, 5); people.push([w.at(w.L-10), 1.1, 0, 2]); },
-  fta(at) { const p = WAYS.fta.at(WAYS.fta.L-1.1), f = floorOf('fta', p), add = at(p, { level: true }); add(S().disc(.28, -.6, .2, 24), C.lead); add(S().revolve([[.12, .4], [.5, .4], [.7, 1], [.1, 1]], 28), C.copper); add(S().box(-.8, .8, f, -.5, -.9, 1.1), C.frame); blocks(at(p, { level: true }), -2, -1.3, f, 1.1, -2.6, 2.4); blocks(at(p, { level: true }), 1.4, 2.1, f, 1.1, -2.6, 2.4); },
+  fta(at) { const p = WAYS.fta.at(WAYS.fta.L-1.1), f = floorOf('fta', p), add = at(p, { level: true }); add(S().disc(.28, -.6, .2, 24), C.lead); add(S().revolve([[.12, .4], [.5, .4], [.7, 1], [.1, 1]], 28), C.copper); add(S().box(-.8, .8, f, -.5, -.9, 1.1), C.frame); blocks(at(p, { level: true }), -1.95, -1.3, f, 1.1, -2.6, 2.4); blocks(at(p, { level: true }), 1.35, 1.95, f, 1.1, -2.6, 2.4); },
 };
 
 /* Frames along a part of a way, for magnets that follow its turn */
@@ -155,5 +155,6 @@ function build(id) {
 const all = [...Object.keys(ROOMS), ...Object.keys(LOOSE)].map(id => ({ id, box: ROOMS[id]?.box ?? (id === 'ntof' ? [...WAYS.ntof.box.slice(0, 0), ...[0, 1, 2, 3].map(i => (i%2 ? max : Math.min)(WAYS.ntof.box[i], WAYS.ear1.box[i]))] : WAYS[id].box), y: ROOMS[id] ? ROOMS[id].points[0][1] : end(id).y, g: null }));
 /** Show the halls near the place the viewer looks at. Each one is built the first time */
 export function stepHalls(target, mpp, skip) {
+  turn.start();
   for (const h of all) { const off = (v, a, b) => max(a-v, v-b, 0), on = mpp < NEAR && !skip && hypot(off(target.x, h.box[0], h.box[1]), off(target.z, h.box[2], h.box[3]), target.y-h.y) < 60+700*mpp; if (on) h.g ??= turn.make(() => build(h.id)); if (h.g) h.g.visible = on; }
 }

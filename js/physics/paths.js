@@ -3,7 +3,7 @@
 import { C } from '../ring.js';
 import { SPS, PS, BOOSTER, LINAC4, trace } from '../survey.js';
 import { BATCH, mod } from './slots.js';
-import { TABLE } from '../areas/table.js';
+import { TABLE } from '../areas/courses.js';
 
 const { hypot } = Math;
 

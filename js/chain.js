@@ -9,7 +9,7 @@ import { paint, room, turnTo, Kit, putAt, instanced } from './surface.js';
 import { P, along, band, bolts, folds, moved, tray } from './tunnel.js';
 import { Q, chamfer, flange, ends } from './straights.js';
 import { SPS, PS, BOOSTER, LINAC4 } from './survey.js';
-import { opened, gone, withEnds } from './transfers/junctions.js';
+import { opened, gone, withEnds, face, recess } from './transfers/junctions.js';
 import { cavityGroups, around, nearby, crowd, psSide } from './injectors/catalog.js';
 
 export const K = {
@@ -28,12 +28,12 @@ const SHAPE = {
 };
 export const all = {};                            // the four machines with their groups
 function machine(id, walk) {
-  const shape = SHAPE[id], group = new THREE.Group(), inner = new THREE.Group(), fine = new THREE.Group(); group.add(inner, fine); scene.add(group); group.visible = inner.visible = false;
-  return all[id] = { id, walk, shape, mats: room(shape), group, inner, fine, windows: [], placed: [], hidden: null };
+  const shape = SHAPE[id], group = new THREE.Group(), inner = new THREE.Group(), fine = new THREE.Group(), outer = new THREE.Group(), hung = new THREE.Group(), kerbs = [0, 1].map(() => new THREE.Group()); group.add(inner, outer, fine, ...kerbs); fine.add(hung); scene.add(group); group.visible = inner.visible = false; // outer, inner: the two halves of the walls with what is fixed to them. hung: small parts on the outer wall. kerbs: the low edge that is left of a wall
+  return all[id] = { id, walk, shape, mats: room(shape), group, inner, outer, hung, kerbs, fine, windows: [], placed: [], hidden: null };
 }
 const sps = machine('sps', SPS), ps = machine('ps', PS), booster = machine('booster', BOOSTER), linac4 = machine('linac4', LINAC4);
 
-/* Walls and floor. The side towards the viewer and half of the ceiling are cut away, and shown only to a viewer inside */
+/* Walls and floor in two halves. The half towards the viewer is left out, and a viewer inside sees both */
 function build(m, from, to, step, shade) {
   const { floor, bore, box } = m.shape, T = .35, n = Math.ceil((to-from)/step), when = s => !opened(m.id, s), left = s => !gone(m.id, s, -1);
   const list = withEnds(m.id, Array.from({ length: n+1 }, (_, i) => from+(to-from)*i/n)).map(s => ({ ...(box && m.walk.closed ? m.walk.wall(s) : m.walk.at(s === to && m.walk.closed ? s-1e-6 : s)), s, r: shade?.(s) ?? .4, line: false }));
@@ -41,13 +41,14 @@ function build(m, from, to, step, shade) {
   if (box) {
     const [a, b, top] = box, cut = Math.min(a+1.9, .2), e = .004;
     skin = { line: [[cut, top], [b, top], [b, floor]], open: true }; back = { line: [[a, floor], [a, top], [cut, top]], open: true };
-    solid = [{ line: [[cut, top+e], [b+e, top+e], [b+e, floor], [b+T, floor], [b+T, top+T], [cut, top+T]], paint: K.side }, { line: [[a-T, floor], [a-.004, floor], [a-.004, floor+.3], [a-T, floor+.3]], paint: K.side }]; ground = [[a-T, floor], [b+T, floor], [b+T, floor-.4], [a-T, floor-.4]];
+    solid = [{ line: [[cut, top+e], [b+e, top+e], [b+e, floor], [b+T, floor], [b+T, top+T], [cut, top+T]], paint: K.side, when }, { line: [[cut, top+e], [a-e, top+e], [a-e, floor], [a-T, floor], [a-T, top+T], [cut, top+T]].reverse(), paint: K.side, when: left }];
+    [[a-T, a-e, left], [b+e, b+T, when]].forEach(([p, q, on], i) => along([{ line: [[p, floor], [q, floor], [q, floor+.3], [p, floor+.3]], paint: K.side, when: on }], list, m.kerbs[i], m.mats.swept)); ground = [[a-T, floor], [b+T, floor], [b+T, floor-.4], [a-T, floor-.4]];
   } else {
     const arc = (r, p, q, n) => Array.from({ length: n+1 }, (_, i) => { const a = (p+(q-p)*i/n)*D2R; return [bore.x+r*cos(a), bore.y+r*sin(a)]; }), LOW = Math.asin((floor-bore.y)/bore.r)/D2R, OPEN = 84, round = [bore.x, bore.y, -1];
     skin = { line: arc(bore.r, OPEN, LOW, 30), open: true, round }; back = { line: arc(bore.r, 180-LOW, OPEN, 30), open: true, round };
-    solid = [{ line: [...arc(bore.r*1.003, OPEN, -180-LOW, 44), ...arc(bore.r+.28, -180-LOW, OPEN, 30)], paint: K.side }]; ground = [[bore.x-bore.r*cos(LOW*D2R), floor], [bore.x+bore.r*cos(LOW*D2R), floor], ...arc(bore.r, LOW, -180-LOW, 14).slice(1, -1)];
+    solid = [{ line: [...arc(bore.r*1.003, OPEN, LOW, 30), ...arc(bore.r+.28, LOW, OPEN, 24)], paint: K.side, when }, { line: [...arc(bore.r*1.003, 180-LOW, OPEN, 30), ...arc(bore.r+.28, OPEN, 180-LOW, 24)], paint: K.side, when: left }]; along([{ line: [...arc(bore.r*1.003, LOW, -180-LOW, 14), ...arc(bore.r+.28, -180-LOW, LOW, 14)], paint: K.side }], list, m.group, m.mats.swept); ground = [[bore.x-bore.r*cos(LOW*D2R), floor], [bore.x+bore.r*cos(LOW*D2R), floor], ...arc(bore.r, LOW, -180-LOW, 14).slice(1, -1)];
   }
-  along([{ ...skin, paint: K.wall, when }, ...solid.map((p, i) => ({ ...p, when: i ? left : when })), { line: ground, paint: K.ground }], list, m.group, m.mats.swept); along([{ ...back, paint: K.wall, when: left }], list, m.inner, m.mats.swept); return list;
+  along([{ line: ground, paint: K.ground }], list, m.group, m.mats.swept); along([{ ...skin, paint: K.wall, when }, solid[0]], list, m.outer, m.mats.swept); along([{ ...back, paint: K.wall, when: left }, solid[1]], list, m.inner, m.mats.swept); return list;
 }
 /* The beam pipe itself bends in the magnets only */
 const beamFrames = (m, step) => Array.from({ length: Math.ceil(m.walk.L/step)+1 }, (_, i, l) => ({ ...m.walk.at(Math.min(i*step, m.walk.L-1e-6)), r: .4, line: false }));
@@ -57,6 +58,10 @@ export function channel(w, x, y, a, cables) {
   const c = cos(a*D2R), s = sin(a*D2R), at = ([u, v]) => [x+u*c-v*s, y+u*s+v*c], o = [{ line: [[-w/2, -.004], [w/2, -.004], [w/2, .07], [w/2-.004, .07], [w/2-.004, 0], [-w/2+.004, 0], [-w/2+.004, .07], [-w/2, .07]].map(at), paint: P.zinc }];
   for (let i = 0; i < cables; i++) { const r = .011+.007*((i*7)%5)/4, [u, v] = at([-w/2+.035+(w-.07)*i/(cables-1), r]); o.push(pipe(r, i%5 === 3 ? P.orange : i%4 === 1 ? P.grey : P.black, u, v, 6)); } return o;
 }
+/** Trays and pipes along the wall of a round tunnel, as profiles that are led along the way, so that they follow every bend. trays: [place on the wall in degrees, width, cables], tubes: heights above the middle */
+export const wallLines = ({ x, y, r }, trays, tubes) => [...trays.flatMap(([deg, w, n]) => channel(w, x+(r-.07)*cos(deg*D2R), y+(r-.07)*sin(deg*D2R), deg+90, n)), ...tubes.map(v => pipe(.05, P.pale, x+Math.sqrt(r*r-v*v)-.1, y+v))];
+/** The same profiles on the other side of the line x = x0 */
+export const across = (list, x0) => list.map(p => ({ ...p, line: p.line.map(([x, y]) => [2*x0-x, y]).reverse(), round: p.round && [2*x0-p.round[0], p.round[1], p.round[2]] }));
 /* Ceiling lamp of 1.5 m at (x, y), hung at height top */
 export function lamp(k, x, y, z, top) {
   k.add(S().extrude([[x-.095, y+.03], [x-.06, y+.1], [x+.06, y+.1], [x+.095, y+.03]], z-.78, z+.78).box(x-.095, x-.085, y+.005, y+.03, z-.78, z+.78).box(x+.085, x+.095, y+.005, y+.03, z-.78, z+.78), P.pale).add(S().box(x-.083, x+.083, y+.01, y+.029, z-.768, z+.768), P.lamp);
@@ -139,13 +144,13 @@ export function joint(r, pump, floor) {
   for (const z of [-E/2, E/2]) { lamp(roof, ...m.shape.lamp.slice(0, 2), z, 1.88); roof.add(S().rod([-2.61, -.12, z], [-2.66, -.12, z], .045, 10), P.zinc); }
   for (const [deg, w, n] of [[128, .3, 9], [141, .3, 9]]) { tray(roof, w, .06, on(deg), n, [-E, E]); for (const z of quarter) roof.add(S().add(S().box(-w/2-.03, w/2+.03, -.035, -.004, z-.018, z+.018), on(deg)), P.zinc); }
   roof.add(S().rod([-.62, 1.74, -E], [-.62, 1.74, E], .1, 22), P.zinc).add(S().rod([-2.6, -.1, -E], [-2.6, -.1, E], .03, 12), P.red);
-  const spots = Array.from({ length: Math.round(SPS.L/2/E) }, (_, i) => (2*i+1)*E); near(m, wall, spots.filter(s => !opened('sps', s))); near(m, roof, spots, { group: m.inner }); people(m, 104*H, [[-.2, -1.75, 2.8], [7.4, -1.6, .3]]);
+  const spots = Array.from({ length: Math.round(SPS.L/2/E) }, (_, i) => (2*i+1)*E); near(m, wall, spots.filter(s => ![-E, 0, E].some(d => opened('sps', s+d))), { group: m.hung }); near(m, roof, spots, { group: m.inner }); people(m, 104*H, [[-.2, -1.75, 2.8], [7.4, -1.6, .3]]);
 }
 
 /* ---------- PS ---------- */
 {
   const m = ps, F = m.shape.floor, [a, b, top] = m.shape.box, frames = build(m, 0, PS.L, 3.15, () => .55);
-  along([pipe(.075, P.bright)], beamFrames(m, 1.5), m.group, m.mats.swept); along([...channel(.6, b-.36, 2.35, 0, 15), ...channel(.6, b-.36, 1.95, 0, 15), ...channel(.45, b-.3, 1.55, 0, 11), pipe(.11, P.pale, b-.22, 1.08), pipe(.11, P.pale, b-.22, .76), pipe(.05, P.steel, b-.14, .5)].map(p => ({ ...p, when: s => !opened('ps', s) })).concat(pipe(.16, P.zinc, .7, top-.26)), frames, m.group, m.mats.swept);
+  along([pipe(.075, P.bright)], beamFrames(m, 1.5), m.group, m.mats.swept); along([...channel(.6, b-.36, 2.35, 0, 15), ...channel(.6, b-.36, 1.95, 0, 15), ...channel(.45, b-.3, 1.55, 0, 11), pipe(.11, P.pale, b-.22, 1.08), pipe(.11, P.pale, b-.22, .76), pipe(.05, P.steel, b-.14, .5), pipe(.16, P.zinc, .7, top-.26)].map(p => ({ ...p, when: s => !opened('ps', s) })), frames, m.outer, m.mats.swept);
   along([...channel(.5, a+.32, 2.35, 0, 12), pipe(.05, P.red, a+.12, 1.9)], frames, m.inner, m.mats.swept);
   const unit = new Kit(), section = open => { const [i, o] = open ? [.035, .1] : [.1, .035]; return [[-.87, -.625], [.25, -.625], [.25, -.31], [.235, -o], [-.2, -i], [-.27, -.13], [-.27, -.31], [-.565, -.31], [-.565, .31], [-.27, .31], [-.27, .13], [-.2, i], [.235, o], [.25, .31], [.25, .625], [-.87, .625]]; };
   // ten iron blocks of 417 mm, five with the gap open to the outside and five to the inside, between two coils
@@ -173,7 +178,7 @@ export function joint(r, pump, floor) {
 /* ---------- Booster ---------- */
 {
   const m = booster, F = m.shape.floor, [a, b, top] = m.shape.box, frames = build(m, 0, BOOSTER.L, 1.2, () => .4), rings = [-.72, -.36, 0, .36];
-  along(rings.map(y => pipe(.062, P.bright, 0, y)), beamFrames(m, .4), m.group, m.mats.swept); along([...channel(.5, b-.32, 2.05, 0, 13), ...channel(.5, b-.32, 1.7, 0, 13), pipe(.1, P.pale, b-.2, 1.25), pipe(.1, P.pale, b-.2, .98), pipe(.045, P.steel, b-.12, .76)], frames, m.group, m.mats.swept); along([...channel(.4, a+.28, 2.05, 0, 10), pipe(.045, P.red, a+.12, 1.6)], frames, m.inner, m.mats.swept);
+  along(rings.map(y => pipe(.062, P.bright, 0, y)), beamFrames(m, .4), m.group, m.mats.swept); along([...channel(.5, b-.32, 2.05, 0, 13), ...channel(.5, b-.32, 1.7, 0, 13), pipe(.1, P.pale, b-.2, 1.25), pipe(.1, P.pale, b-.2, .98), pipe(.045, P.steel, b-.12, .76)].map(p => ({ ...p, when: s => !opened('booster', s) })), frames, m.outer, m.mats.swept); along([...channel(.4, a+.28, 2.05, 0, 10), pipe(.045, P.red, a+.12, 1.6)], frames, m.inner, m.mats.swept);
   // bending magnet for four beams: one iron block with four gaps, closed by steel plates on the side of the passage
   const k = new Kit(), L = 1.5, x0 = -.265, slots = rings.flatMap(y => [[x0, y-.036], [.245, y-.036], [.245, y+.036], [x0, y+.036]]); k.add(S().extrude([[.507, .59], [.507, -.95], [x0, -.95], ...slots, [x0, .59]], -L/2, L/2), K.mint);
   k.add(S().box(.507, .53, -.4, -.2, -L/2, L/2).box(.507, .53, .1, .3, -L/2, L/2).box(-.1, .4, .59, .62, -.5, .5), K.mint);
@@ -202,11 +207,11 @@ export function joint(r, pump, floor) {
 /* ---------- Linac4 ---------- */
 {
   const m = linac4, F = m.shape.floor, [a, b, top] = m.shape.box, frames = build(m, -9, LINAC4.L+15, 4.05, () => .3);
-  along([...channel(.6, .27, 1.66, 0, 14), ...channel(.55, .98, 1.66, 0, 13), ...channel(.4, .88, .45, 0, 9), ...channel(.4, .88, .66, 0, 9), pipe(.15, P.pale, .85, .06), pipe(.15, P.pale, 1.19, .06), pipe(.05, P.red, 2.15, -1.1), pipe(.03, P.steel, 2.17, -.8), pipe(.03, P.steel, 2.17, -.64), pipe(.02, P.steel, 2.18, -.32)], frames, m.group, m.mats.swept);
+  along([...channel(.6, .27, 1.66, 0, 14), ...channel(.55, .98, 1.66, 0, 13), ...channel(.4, .88, .45, 0, 9), ...channel(.4, .88, .66, 0, 9), pipe(.15, P.pale, .85, .06), pipe(.15, P.pale, 1.19, .06), pipe(.05, P.red, 2.15, -1.1), pipe(.03, P.steel, 2.17, -.8), pipe(.03, P.steel, 2.17, -.64), pipe(.02, P.steel, 2.18, -.32)], frames, m.outer, m.mats.swept);
   along([pipe(.035, P.bright)], frames.filter(q => q.s > 2.5 && q.s < LINAC4.L+12), m.group, m.mats.swept); along([...channel(.3, a+.3, 1.62, 0, 8), pipe(.03, P.black, a+.05, 1.4)], frames, m.inner, m.mats.swept);
   const one = (k, s, o) => set(m, k, [[s, { r: .3, ...o }]]), stand = (k, z, top, x = .24) => { for (const u of [-x, x]) post(k, u, z, F, top, K.beam, .055); return k.add(S().box(-x-.08, x+.08, top-.1, top, z-.06, z+.06), K.beam); };
   // racks between the machine and the pipes on the far side
-  const rack = new Kit().add(S().box(.57, .62, F, top, -.025, .025).box(.57, 1.3, .4, .44, -.02, .02).box(.57, 1.35, -.14, -.1, -.02, .02), P.zinc); set(m, rack, Array.from({ length: 38 }, (_, i) => [1+i*2]), { group: m.fine });
+  const rack = new Kit().add(S().box(.57, .62, F, top, -.025, .025).box(.57, 1.3, .4, .44, -.02, .02).box(.57, 1.35, -.14, -.1, -.02, .02), P.zinc); set(m, rack, Array.from({ length: 38 }, (_, i) => [1+i*2]), { group: m.hung });
   { // ion source in its cage, two solenoids, then the quadrupole that bunches the beam: 3 m of copper
     const k = new Kit().add(S().ring(.05, .36, -.75, .1, 32), P.steel).add(S().ring(.36, .4, -.1, .1, 32).disc(.3, -.8, -.75, 32), P.bright).add(S().rod([0, 0, -1.1], [0, 0, -.8], .13, 24), Q.ceramic).add(S().box(-.3, .3, -.12, .5, -1.7, -1.12), P.box).add(S().box(-.66, .5, F, -.62, -1.9, .3), K.beam);
     for (const x of [-.62, .46]) for (const z of [-1.9, .25]) k.add(S().box(x-.02, x+.02, -.62, .8, z-.02, z+.02), P.zinc); k.add(S().box(-.64, .48, .78, .82, -1.92, -1.88).box(-.64, .48, .78, .82, .23, .27).box(-.64, -.6, .78, .82, -1.9, .25).box(.44, .48, .78, .82, -1.9, .25), P.zinc);
@@ -250,8 +255,8 @@ export function joint(r, pump, floor) {
 
 /** Lamps every so many metres, and wall brackets under the cable trays and pipes. arms: [height, reach] */
 function lights(m, n, arms = []) { const on = i => [m.walk.closed ? m.walk.wall(i*m.shape.every) : i*m.shape.every], at = Array.from({ length: n }, (_, i) => on(i+.5));
-  if (arms.length) { const k = new Kit(), b = m.shape.box[1], ys = arms.map(q => q[0]); k.add(S().box(b-.05, b, Math.min(...ys)-.1, max(...ys)+.12, -.025, .025), P.zinc); for (const [y, w] of arms) k.add(S().extrude([[b-.05, y-.006], [b-w, y-.006], [b-w, y-.03], [b-.05, y-.09]], -.02, .02), P.zinc); set(m, k, [...at, ...at.map((_, i) => on(i))].filter(([p]) => !opened(m.id, p.s ?? p)), { group: m.fine, parts: 4 }); }
-  const [x, y] = m.shape.lamp, k = new Kit(), top = m.shape.box[2]; lamp(k, x, y, 0, top); set(m, k, at, { group: x < Math.min(m.shape.box[0]+1.9, .2) ? m.inner : m.group }); }
+  if (arms.length) { const k = new Kit(), b = m.shape.box[1], ys = arms.map(q => q[0]); k.add(S().box(b-.05, b, Math.min(...ys)-.1, max(...ys)+.12, -.025, .025), P.zinc); for (const [y, w] of arms) k.add(S().extrude([[b-.05, y-.006], [b-w, y-.006], [b-w, y-.03], [b-.05, y-.09]], -.02, .02), P.zinc); set(m, k, [...at, ...at.map((_, i) => on(i))].filter(([p]) => !opened(m.id, p.s ?? p)), { group: m.hung, parts: 4 }); }
+  const [x, y] = m.shape.lamp, k = new Kit(), top = m.shape.box[2]; lamp(k, x, y, 0, top); set(m, k, at, { group: x < Math.min(m.shape.box[0]+1.9, .2) ? m.inner : m.outer }); }
 
 /* ---------- one device taken out ---------- */
 /** Leave out whatever stands exactly at s, so that a model that is cut open can take its place. null puts everything back */
@@ -275,7 +280,7 @@ export function stepChain(target, distance, mpp) {
   const key = [...camera.position.toArray(), ...target.toArray(), distance < 170, ...Object.values(all).map(m => m.hidden?.s ?? '')].join(); if (key === seen.key) return seen.inside; seen.key = key; let inside = false;   // nothing has moved
   for (const m of Object.values(all)) {
     const { floor, bore, box } = m.shape, p = m.walk.nearest(camera.position.x, camera.position.z), u = (camera.position.x-p.x)*p.ox+(camera.position.z-p.z)*p.oz, v = camera.position.y-p.y, t = m.walk.nearest(target.x, target.z), beside = hypot(target.x-t.x, target.z-t.z) < 30;
-    const within = abs((camera.position.x-p.x)*p.hx+(camera.position.z-p.z)*p.hz) < 1 && v > floor && (box ? u > box[0] && u < box[1] && v < box[2] : hypot(u-bore.x, v-bore.y) < bore.r); m.inner.visible = within; m.fine.visible = distance < 170; if (within) inside = true;
+    const within = abs((camera.position.x-p.x)*p.hx+(camera.position.z-p.z)*p.hz) < 1 && v > floor && (box ? u > box[0] && u < box[1] && v < box[2] : hypot(u-bore.x, v-bore.y) < bore.r); const side = face(m.id, (camera.position.x-t.x)*t.ox+(camera.position.z-t.z)*t.oz, within || recess(m.id, p.s, u, v)); m.inner.visible = within || side; m.outer.visible = m.hung.visible = within || !side; m.kerbs[0].visible = !m.inner.visible; m.kerbs[1].visible = !m.outer.visible; m.fine.visible = distance < 170; if (within) inside = true;
     if (within || beside) turnTo((within ? p : t).turn, m.mats);
     if (m.windows.length && m.fine.visible) { const c = (within ? p : t).s; if (m.centre === undefined || abs(around(c, m.centre, m.walk.L)) > 25) { m.centre = c; for (const { mesh, list, r } of m.windows) { let i = 0; for (const s of nearby(list, c, m.walk.L, REACH)) if (s !== m.hidden?.s) putAt(mesh, i++, m.walk.at(s), 0, 0, { line: false, r }); mesh.count = i; mesh.instanceMatrix.needsUpdate = mesh.geometry.attributes.place.needsUpdate = true; } } }
   }

@@ -369,13 +369,13 @@ export function loop(now) {
   const t = controls.target; let mpp = metresPerPixel(); const high = t.y > HIGH, near = mpp < .25 && !high ? DETECTORS.find(id => { const p = groups[id].position; return hypot(p.x-t.x, p.z-t.z) < 40; }) : undefined;
   const far = ramp(mpp, .7, 1.4);
   const reach = camera.position.distanceTo(t); tunnel.visible = mpp < .9; setLens(near ? FOV : lesson.tab === 'device' ? 40 : FOV+22*(1-ramp(reach, 11, 32)));
-  stepStraights(t, reach); const hosted = [stepTunnel(t, high ? max(reach, 171) : reach), stepChain(t, reach, mpp)].some(Boolean), way = stepTransfers(t, reach, mpp, hosted), low = !!near || !high && reach < 45, lined = stepLines(t, reach, mpp, low), inside = hosted || way.inside || lined, close = mpp < .9 && !near && reach < 170; setReach(close, inside, close && high, way.id); const { clock, colliding } = stepBeams(dt, { close: reach < 40, inside, get at() { return pathAt(t.x, t.z); } });
+  stepStraights(t, reach); const hosted = [stepTunnel(t, high ? max(reach, 171) : reach), stepChain(t, reach, mpp)].some(Boolean), way = stepTransfers(t, reach, mpp, hosted), low = !!near || !high && reach < 45; stepHalls(t, mpp, low); const lined = stepLines(t, reach, mpp, low), inside = hosted || way.inside || lined, close = mpp < .9 && !near && reach < 170; setReach(close, inside, close && high, way.id); const { clock, colliding } = stepBeams(dt, { close: reach < 40, inside, get at() { return pathAt(t.x, t.z); } });
   /* Each line gives way to the model only where the viewer is close to it. Farther along it stays, so the ring and the machines never vanish from a picture */
   const shown = !near && !inside, slim = ramp(mpp, .3, .9), give = min(.35, max(.1, 1.2*mpp)); ringLine.visible = shown; ringLine.u.fade.value.set(give, give*1.86); ringLine.u.slim.value = .3+.7*slim;
   injectors.visible = shown; for (const l of injectors.children) { l.u.fade.value.set(high ? give : .1, high ? give*1.86 : .3); l.u.slim.value = .4+.6*slim; }
   for (const id of DETECTORS) groups[id].visible = mpp < 1.4;
   const open = surfaceOn(); stepWorks(t, mpp, low || sceneOf(selected)?.experiment === 'lhcf', open); showGround(open && !low && !inside); stepSection(t, selected, near && Object.keys(SITE_OF).find(k => SITE_OF[k] === near)); // a viewer in the tunnel would look at the back of the cavern walls, and the buildings above would cover LHCf
-  stepIons(t, mpp, way.inside); stepHalls(t, mpp, low); halls.visible = !near && mpp > NEAR && mpp < 9;
+  stepIons(t, mpp, way.inside); halls.visible = !near && mpp > NEAR && mpp < 9;
   for (const m of marks) {
     const on = hover === m.id, fade = m.grey ? markOn(m, mpp) ? ramp(mpp, m.lo, m.lo*1.12) : 0 : far; m.g.visible = fade > 0; m.face.material.opacity = fade*(m.grey ? on ? .5 : .14 : on ? .55 : .3); m.edge.material.opacity = fade; if (!m.grey) continue;
     m.g.scale.set(max(m.half[0], 7*mpp), 1, max(m.half[1], 7*mpp)); for (const o of [m.face, m.edge]) o.material.color.set(on ? 0xe0924a : 0xb4c0c9);
