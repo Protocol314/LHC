@@ -52,7 +52,7 @@ A line that leaves another one begins where the two beam pipes part. Before that
 | Shapes and colours of the magnets | Bending magnets, quadrupoles, sextupoles, steering magnets, septa and kickers, cavities, solenoids, absorbers and monitors each have one shape | Example |
 | Antimatter experiments, detector tests, spectrometer, plasma cell, mass separators, shielding, racks, cranes | Simplified | Example |
 
-About 40 of more than 1,000 magnets are left out ([js/areas/placed.js](../../js/areas/placed.js)). They would stand in a magnet of another line, in a ring or in a wall, mostly where two lines still share one pipe. In the real machine one magnet serves both lines there.
+38 of 1,324 magnets are left out ([js/areas/placed.js](../../js/areas/placed.js)). They would stand in a magnet of another line, in a ring or in a wall, mostly where two lines still share one pipe. In the real machine one magnet serves both lines there.
 
 Every tunnel is cut open on the side of the viewer, and is closed for a viewer inside. This is a drawing choice.
 

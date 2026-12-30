@@ -12,6 +12,8 @@ An interactive, full-scale 3D model of the ALICE detector at CERN's Large Hadron
 
 This is an independent project. It is not affiliated with or endorsed by CERN or the ALICE Collaboration. It is part of a [1:1 model of the whole LHC](../README.md).
 
+The page is in English and Korean. **EN** and **KO** at the top switch the language.
+
 ## Run it
 
 Open the [live version](https://protocol314.github.io/LHC/ALICE/), or [serve the repository locally](../README.md#run-it) and open <http://localhost:8000/ALICE/>.

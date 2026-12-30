@@ -76,7 +76,7 @@ In reality the caverns UJ22 and UJ88 connect TI 2 and TI 8 to the LHC. Their sha
 
 Left out means that a magnet of the ring or the helium line of the LHC stands in the same place in this model. The five septum and four kicker magnets at each entrance of the LHC are drawn once, by [js/straights.js](../../js/straights.js). Vacuum pumps, valves between sections of TT10, cables between magnets and safety equipment are not drawn.
 
-The lines from Linac3 and LEIR cross TT2 beside the PS. The model shows this place as one cave, see [areas.md](areas.md).
+The lines from Linac3 and LEIR cross TT2 beside the PS. The model shows this place as one hall, and the tunnel of TT10 begins at the wall of that hall. See [areas.md](areas.md).
 
 The first two magnets that bend TT2 upwards had the wrong sign in an earlier version, so the line ran about 1 m too low. With the right sign it lies at the height that CERN's survey gives for the lines to n_TOF and to the antiproton target, which leave from it. The path behind the readings of the simulation was not changed and stays up to 1.3 m below the drawn line.
 

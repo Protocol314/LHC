@@ -12,6 +12,8 @@ An interactive, full-scale 3D model of the ATLAS detector at CERN's Large Hadron
 
 This is an independent project. It is not affiliated with or endorsed by CERN or the ATLAS Collaboration. It is part of a [1:1 model of the whole LHC](../README.md).
 
+The page is in English and Korean. **EN** and **KO** at the top switch the language.
+
 ## Run it
 
 Open the [live version](https://protocol314.github.io/LHC/ATLAS/), or run it locally.
@@ -51,7 +53,7 @@ Choose **Hide UI** in the bottom panel, or press **H**, to hide all panels and s
 
 ### Signals by particle
 
-Pick **Electron**, **Photon** or **Muon** at the top of the right panel. The view moves to a section where the path can be followed, and **Next** goes from signal to signal. **End** brings back the camera, section cut, visibility and opacity from before. Each path was drawn once with a simplified magnetic field and checked against the parts of the model. It is a teaching example, not a recorded particle. The other three detector pages have the same lessons.
+Pick **Electron**, **Photon** or **Muon** at the top of the right panel. The view moves to a section where the path can be followed, and **Next** goes from signal to signal. **End** brings back the camera, section cut, visibility and opacity from before. The paths are teaching examples, not recorded particles.
 
 ### Walk mode
 
@@ -68,9 +70,9 @@ Choose **Walk** in the bottom panel to see the cavern from eye height (1.65 m) o
 | Click | Select the part under the centre dot, or go to that spot on the floor or a walkway |
 | Esc | Free the cursor to use the panels. Press it again to leave walk mode |
 
-The pointer is captured while you look around, as in a first-person game. After freeing the cursor, click the view to continue. In browsers that do not allow capturing, moving the cursor over the view turns it, and it keeps turning near the edges.
+The pointer is captured while you look around, as in a first-person game. If a browser does not allow that, moving the cursor over the view turns it. On touch screens, drag to look and use the arrow buttons to walk.
 
-Walls, supports, railings and the muon wheels block your way. Supports and wheels that a section cut removes do not, so with a **Side** cut you can walk right up to the cut face. The walkways themselves are never cut in this mode. On touch screens, drag to look and use the arrow buttons to walk.
+Walls, supports, railings and the muon wheels block your way, unless a section cut has removed them. The walkways are never cut in this mode.
 
 The walkway heights and the floor level are model values, not official ones.
 
@@ -86,44 +88,18 @@ The walkway heights and the floor level are model values, not official ones.
 
 ```text
 ATLAS/
-  index.html            Title, link preview and import map
-  assets/og-image.jpg   Link preview image
-  js/
-    main.js             Entry point
-    config.js           Views, cuts, labels, walkways and obstacles
-    dims.js             Dimensions used by several files
-    patterns.js         GLSL patterns for the internal structure of ATLAS parts
-    detector/           One file per detector group
-shared/                 Used by every detector page
-  css/style.css         Styles
-  js/
-    app.js              Start-up
-    site.js             Holds the settings of the detector being shown
-    page.js             Panels and controls markup
-    boot.js             Start-up error messages
-    util.js             Constants and helpers
-    solid.js            Closed-solid geometry builder and placement
-    patterns.js         GLSL helpers and common patterns
-    material.js         PBR material and filled section caps
-    scene.js            Renderer, camera, controls, lights
-    i18n.js             Languages, texts from shared/locales/
-    lessons/            Signals by particle: data rules, drawing, panel
-    evidence.js         Where the numbers come from
-    words.js            Short explanations of eight terms
-    keys.js             Which key presses belong to the page
-    systems.js          Subsystem registry
-    state.js            Section cut, visibility, opacity
-    camera.js           Animated camera moves
-    picking.js          Pointer input
-    walk.js             Eye-level walk mode
-    ui.js               Panels and view buttons
-    labels.js           Labels and dimension lines
-    people.js           Human figures for scale
-    postfx.js           Ambient occlusion and tone mapping
-    render.js           Shader preparation, resolution control and render loop
+  js/config.js      Views, cuts, labels, walkways and obstacles
+  js/dims.js        Dimensions used by several files
+  js/patterns.js    Internal structure of the parts, as GLSL patterns
+  js/detector/      One file per detector group
+shared/             Code, styles and texts of all pages
+  js/solid.js       Closed solids that can be cut
+  js/walk.js        Walk mode
+  js/lessons/       Signals by particle
+  locales/          English and Korean texts
 ```
 
-To change a dimension, edit the matching file in `js/detector/`. The tile, LAr, EMEC and HEC patterns in `js/patterns.js` contain real dimensions too and must be changed with them. Label positions, views and walking obstacles are in `js/config.js`.
+The other detector pages are built the same way. To change a dimension, edit the matching file in `js/detector/`. The tile, LAr, EMEC and HEC patterns in `js/patterns.js` contain real dimensions too and must be changed with them. Label positions, views and walking obstacles are in `js/config.js`.
 
 ## Accuracy
 
