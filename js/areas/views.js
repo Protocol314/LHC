@@ -3,13 +3,13 @@ import { at as ringAt, POINT, ring } from '../ring.js';
 import { SPS, PS, BOOSTER, LINAC4 } from '../survey.js';
 import { PATHS } from '../physics/paths.js';
 import { LEIR, LINAC3 } from '../ions.js';
-import { WAYS, ROOMS, SECTION, NEAR } from './rooms.js';
+import { WAYS, ROOMS, BLOCKS, NEAR } from './rooms.js';
 
 const { max, min, hypot, atan2 } = Math, end = (id, back = 0) => WAYS[id].at(WAYS[id].L-back), flat = (x, y, z) => ({ x, y, z, hx: 0, hz: 1, ox: 1, oz: 0 });
 /** key: [frame, target [out, up, on], camera from there [out, up, on], names [text, out, up, on, frame]]. The frames of the names are places on the lines */
 export const AREAS = {
   ad: [flat(-1506, 71, 4316), [0, 0, 0], [-34, 70, 50], [['adRing', 0, .5, 0, WAYS.ad.at(60)], ['electronCooler', 0, .6, 0, WAYS.ad.at(91.6)], ['elena', 0, .4, 0, WAYS.elena.at(9)], ['antimatterExperiment', 0, .8, 1.1, end('lne3')], ['antimatterExperiment', 0, .8, 1.1, end('lne5')], ['antiprotonsArrive', 0, .4, 0, end('di', 9)]]],
-  eastArea: [flat(-1188, 74.5, 4522), [0, 0, 0], [-37, 47, 37], [['lineT9', 0, .5, 0, WAYS.t9.at(30)], ['lineT10', 0, .5, 0, WAYS.t10.at(16)], ['detectorTest', 0, .9, 5, end('t9')], ['detectorTest', 0, .9, 5, end('t10')], ['beamStop', 0, 1.1, 12, end('t9')], ['irradiationRoom', 9, 0, 14, WAYS.t9.at(8)], ['shieldingBlocks', SECTION.t9.box[1]+.4, SECTION.t9.box[3], 0, WAYS.t9.at(42)]]],
+  eastArea: [flat(-1188, 74.5, 4522), [0, 0, 0], [-37, 47, 37], [['lineT9', 0, .5, 0, WAYS.t9.at(30)], ['lineT10', 0, .5, 0, WAYS.t10.at(16)], ['detectorTest', 0, .9, 5, end('t9')], ['detectorTest', 0, .9, 5, end('t10')], ['beamStop', 0, 1.1, 12, end('t9')], ['irradiationRoom', 9, 0, 14, WAYS.t9.at(8)], ['shieldingBlocks', BLOCKS.t9[1]+.4, BLOCKS.t9[3], 0, WAYS.t9.at(42)]]],
   isolde: [flat(-1347, 73.5, 4328), [0, 0, 0], [-26, 48, 45], [['targetGps', 0, .5, 0, end('gps')], ['targetHrs', 0, .5, 0, end('hrs')], ['massSeparator', .6, 1, 7, end('gps')], ['ionLines', 0, 1.6, 0, flat(-1337, 72.7, 4312)], ['experimentPlaces', 0, 2, 0, flat(-1331, 72.7, 4292)]]],
   ntof: [flat(-1614, 71, 4210), [0, 0, 0], [-25, 29, 20], [['spallationTarget', 0, .5, 0, end('ntof')], ['protonsFromPs', 0, .4, 0, end('ntof', 12)], ['neutronPipe', 0, .4, 0, WAYS.ear1.at(14)], ['hallAbove', 0, 20.6, 0, end('ntof')]]],
   targets: [flat(-1027, 58.8, 1687), [0, 0, 0], [-40, 52, 44], [['productionTarget', 0, .6, 0, WAYS.h2.at(2)], ['productionTarget', 0, .6, 0, WAYS.m2.at(2)], ['lineH2', 0, .6, 0, WAYS.h2.at(34)], ['lineM2', 0, .6, 0, WAYS.m2.at(40)]]],

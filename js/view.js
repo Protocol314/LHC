@@ -80,7 +80,7 @@ export function settle(now) { if (!rest.still(now)) return; quality.pause(); if 
 export const resolution = () => ({ level: quality.level, scale });
 function paint(close) {
   const d = camera.position.distanceTo(controls.target); fill.position.copy(camera.position).sub(controls.target).normalize();
-  camera.near = max(.05, min(150, d*.01)); camera.far = close ? 6000 : 90000; camera.updateProjectionMatrix();
+  camera.near = max(.05, min(150, d*.01)); camera.far = close ? 30000 : 90000; camera.updateProjectionMatrix();
   scene.background = close ? SKY_CLOSE : SKY;
   if (!close) { renderer.render(scene, camera); return; }
   renderer.setRenderTarget(rtS); renderer.render(scene, camera);

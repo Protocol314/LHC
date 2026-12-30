@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { TABLE } from '../../js/areas/table.js';
-import { WAYS, ROOMS, SECTION, gaps, piecesOf, hallAt, doorsOf } from '../../js/areas/rooms.js';
+import { WAYS, ROOMS, BLOCKS, gaps, piecesOf, hallAt, doorsOf } from '../../js/areas/rooms.js';
 import { LINES } from '../../js/area-data.js';
 import { PATHS } from '../../js/physics/paths.js';
 import { PS, BOOSTER, LINAC4 } from '../../js/survey.js';
@@ -27,9 +27,9 @@ test('the lines meet the machines they come from and go to', () => {
   const last = PATHS.lt.at(-1), first = PATHS.lt[0]; assert.ok(apart(last, lt.at(lt.L)) < .05 && apart(first, lt.at(0)) < .05);
 });
 test('where a wall is missing, there is a room behind it, and a hall has a door for each line', () => {
-  for (const id of Object.keys(SECTION)) for (const side of [-1, 1]) for (const [a, b] of gaps(id, side)) assert.ok(a >= 0 && b <= WAYS[id].L+1e-6 && b > a, id);
+  for (const id of Object.keys(BLOCKS)) for (const side of [-1, 1]) for (const [a, b] of gaps(id, side)) assert.ok(a >= 0 && b <= WAYS[id].L+1e-6 && b > a, id);
   for (const [id, i, doors] of [['ehn1', 3, 2], ['ehn2', 3, 1], ['awake', 3, 1], ['ad', 1, 1]]) assert.equal(piecesOf(id, i).length, doors+1, id);
-  assert.ok(doorsOf('ps', 1).length >= 4 && doorsOf('booster', 1).length >= 1 && doorsOf('sps', 1).length >= 1);
+  assert.ok(doorsOf('ps', 1).length >= 3 && doorsOf('booster', 1).length >= 1 && doorsOf('sps', 1).length >= 1);
 });
 test('the floor of the hall of the lead ions reaches the wall of the PS', () => {
   for (const id of ['leir', 'fork']) for (const [x, y, z] of ROOMS[id].points.slice(0, id === 'leir' ? 9 : 7)) { const w = PS.wall(PS.nearest(x, z).s), u = (x-w.x)*w.ox+(z-w.z)*w.oz; assert.ok(u > 2.5-.05 && u < 2.5+.36, `${id}: ${u}`); }

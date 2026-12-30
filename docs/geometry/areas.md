@@ -34,6 +34,13 @@ A line that leaves another one begins where the two beam pipes part. Before that
 | Width and height of the tunnels | 3 to 5 m wide, 3 to 4 m high | Estimate |
 | Height of the floors of the halls | From the height of the beam, 1 to 2.5 m below it | Estimate |
 | Walls of the halls | Cut off 3 to 4 m above the floor, to show the inside | Drawing |
+| Line from the AD to ELENA | A smooth curve between the two rings | No survey of it was found. The place is an assumption |
+| Lines inside the ISOLDE hall | Two targets, magnets that separate the masses, one common line and six places for experiments | Example, the order follows the real hall |
+| Outline of the East Area | Follows the wall of the PS instead of crossing it | The outline on the map is a rectangle |
+| Room between the Booster and the PS | Follows the lines in it, 2.2 to 2.4 m from the pipes | Assumption |
+| Two corners of the ISOLDE hall, far end of the target hall | 3 m further out, and wider | So that all lines run inside |
+| Chambers where a line leaves a tunnel | As wide as both tunnels need | Assumption |
+| Height of the ground | Known at the shafts of the LHC, taken from the floor for five halls, and interpolated in between ([js/terrain.js](../../js/terrain.js)) | Estimate |
 | Two walls of the AD hall | 4.5 m further out than on the map | The surveyed ring would touch them otherwise |
 | Last four magnets of the line to HiRadMat | Drawn on a straight line | Their angles are not in the file |
 | Direction of the long pipe of n_TOF | 10° from the protons, to the left | The angle is published, the side is an assumption |

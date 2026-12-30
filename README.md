@@ -63,6 +63,8 @@ If a browser cannot show the 3D models, the pages give the reason and link to a 
 - **Above and below ground.** **Shafts and halls** in the description of a point shows what surrounds it: the shafts with their lifts, the caverns, the galleries beside the tunnel and the buildings on the surface, 43 to 135 m above the beams.
 - **Lead ions and other experiments.** The description of the injectors, opened with **Injectors** at the top, leads to Linac3 and LEIR, where the lead ions start, and to the other experiments that share the machines: the North Area, AWAKE, HiRadMat, the East Area, n_TOF, ISOLDE and the antiproton rings. On the map each of them has a grey rectangle. Select it, or zoom in with the wheel, to see its tunnel, magnets and hall from close by.
 - **Two smaller experiments.** The description of ATLAS leads to LHCf, which has a detector 140 m away on each side of the collision point. The map of the other experiments leads to AWAKE. Each has a short lesson with a drawing and questions. The marks show where the places are on the map. They do not show the size of the detectors, and their heights are assumed.
+- **Surface.** Shows or hides the ground and the buildings on it. The ground is see-through and has a contour line every 10 m. In the views of the shafts and halls it is on from the start.
+- **Depth section.** Opens a strip below the model with the height of the ground and of the machines: the LHC unrolled once around, or the machines and halls before it side by side. Every name shows its depth and takes you there. The depths of the points come from their shafts, the others are estimates.
 - **All scales.** Zoom from the whole ring down to a single bolt.
 - **Simple view.** Folds away the links and the beam status table, so that more of the screen is left for the ring.
 
@@ -112,6 +114,9 @@ index.html, js/, css/   Ring page
   js/machine.js         People and the lines that stand in for the tunnel from afar
   js/sites.js           Sizes and places of shafts, caverns and buildings
   js/works.js           Shafts, caverns, galleries and buildings
+  js/terrain.js         Height of the ground and depth of every machine
+  js/ground.js          The ground as a see-through sheet
+  js/section.js         Depth section
   js/ions.js            Linac3, LEIR and the line between them
   js/areas.js           Lines and halls of the other experiments on the map
   js/areas/             Their tunnels, magnets and halls from close by, and the views of them

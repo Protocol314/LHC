@@ -18,6 +18,10 @@ export default {
     exploring: 'Drag to turn the view, scroll to zoom, and select a name or a rectangle.',
   },
   simple: { on: 'Simple view', title: 'Leave out the links and the beam status table' },
+  section: {
+    title: 'Depth section', toggle: 'Depth section', toggleTitle: 'Show how deep every machine lies', toggleGround: 'Surface', groundTitle: 'Show or hide the ground and the buildings on it', close: 'Close the depth section', ring: 'LHC, once around', machines: 'Machines before the LHC', axis: 'Height above sea level (m). Depth: from ground to beam.', surface: 'ground level', about: '≈ {n} m deep', range: '≈ {a} to {b} m', deep: '{n} m deep', point: 'P{n} {name}',
+    name: { linac4: 'Linac4', booster: 'Booster', isolde: 'ISOLDE', ps: 'PS', eastArea: 'East Area', ad: 'AD', ntof: 'n_TOF', tt10: 'TT10', sps: 'SPS', targets: 'TT20', ehn1: 'EHN1', ehn2: 'EHN2', hiradmat: 'HiRadMat', ti2: 'TI 2', ti8: 'TI 8', plasma: 'AWAKE' },
+  },
   strip: { brief: '{name}: {value}. Bunches: {n}', example: 'Teaching simulation, Run 3 example', place: 'You look at: {name}', resume: 'Follow the beam again' },
   view: { ring: 'Ring', above: 'From above', injectors: 'Injectors', tunnel: 'Tunnel', atlas: 'ATLAS', alice: 'ALICE', cms: 'CMS', lhcb: 'LHCb', injectorsTitle: 'See all injectors at once' },
   go: {
@@ -53,6 +57,7 @@ export default {
     at: { linac4: 'Linac4', foil: 'Into the Booster', booster: 'Out of the Booster', sps: 'End of the SPS', line: 'In TI 2', lhc: 'In the LHC', low: 'Before the ramp', high: 'After the ramp', atlas: 'ATLAS', lhcb: 'LHCb', dump: 'Point 6', ps: 'PS: {n}', batches: 'SPS: {n}' },
   },
   evidence: {
+    sectionGround: 'The ground is known where the LHC has shafts: it was worked out from the depths of the shafts. The floors of the halls at the surface count as ground, too. Between these places the ground is interpolated, so the depths of the machines before the LHC are estimates.',
     adRing: 'Length of the closed way through all magnets in the survey, 182.4 m.', elenaRing: 'Length of the closed way through all magnets in the survey, 30.4 m.', elenaEnergy: 'ELENA slows antiprotons from 5.3 MeV to 0.1 MeV.', isoldeLine: 'Added up from the survey: the way from the Booster to the target GPS, rounded.', ntofFirst: 'Distance from the target to the first experimental hall.', ntofSecond: 'Height of the second experimental hall above the target. Another paper gives 19 m.', ntofSide: 'The long pipe leaves at 10° from the protons. The side to which it turns was not found, so the model assumes one.', hallOutline: 'Measured on the site map of CERN and rounded.', m2Line: 'Length of the line in the survey from its target to the hall, 1,155 m, rounded.', hiradmatEnergy: 'Energy of the protons given by CERN.', hiradmatLine: 'Added up from the surveyed points of the beam line and rounded.', hallsInside: 'Magnets and beam pipes stand where the survey puts them. Walls, shielding, tables and experiments are simplified, and their places are examples.', plasmaPlace: 'The end of the proton line comes from the survey. Where the plasma cell and the line for the electrons stand behind it is an example.',
     lhcfDistance: 'CERN gives 140 m on either side of the ATLAS collision point. Read it as a round figure. The absorber that this model draws at 142.6 m does not tell the true gap between the two.',
     lhcfPlace: 'The point of the ring model 140 m from the ATLAS collision point, measured along the straight section. It is not a survey of the detector.', lhcfHeight: 'No height was found. The mark sits on the beam line of the model. Its size on the screen is chosen so that you can see it.',

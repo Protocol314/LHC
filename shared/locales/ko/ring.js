@@ -18,6 +18,10 @@ export default {
     exploring: '끌면 시점이 돌고 스크롤하면 확대됩니다. 이름이나 직사각형을 눌러 보세요.',
   },
   simple: { on: '간소화 보기', title: '링크와 빔 상태표를 접습니다' },
+  section: {
+    title: '깊이 단면', toggle: '깊이 단면', toggleTitle: '시설마다 얼마나 깊은지 보기', toggleGround: '지표면', groundTitle: '지표면과 그 위의 건물을 보이거나 숨기기', close: '깊이 단면 닫기', ring: 'LHC 한 바퀴', machines: 'LHC 앞의 가속기와 시설', axis: '해발 높이(m). 깊이는 지표면에서 빔까지입니다.', surface: '지표면 높이', about: '깊이 약 {n} m', range: '약 {a}~{b} m', deep: '깊이 {n} m', point: 'P{n} {name}',
+    name: { linac4: 'Linac4', booster: '부스터', isolde: 'ISOLDE', ps: 'PS', eastArea: 'East Area', ad: 'AD', ntof: 'n_TOF', tt10: 'TT10', sps: 'SPS', targets: 'TT20', ehn1: 'EHN1', ehn2: 'EHN2', hiradmat: 'HiRadMat', ti2: 'TI 2', ti8: 'TI 8', plasma: 'AWAKE' },
+  },
   strip: { brief: '{name}: {value}. 번치 수: {n}', example: '교육용 시뮬레이션, Run 3 예시', place: '보고 있는 곳: {name}', resume: '다시 빔 따라가기' },
   view: { ring: '링', above: '위에서', injectors: '입사 가속기', tunnel: '터널', atlas: 'ATLAS', alice: 'ALICE', cms: 'CMS', lhcb: 'LHCb', injectorsTitle: '입사 가속기 전체 보기' },
   go: {
@@ -53,6 +57,7 @@ export default {
     at: { linac4: 'Linac4', foil: '부스터 입구', booster: '부스터 출구', sps: 'SPS 끝', line: 'TI 2 안', lhc: 'LHC 안', low: '올리기 전', high: '올린 뒤', atlas: 'ATLAS', lhcb: 'LHCb', dump: 'Point 6', ps: 'PS: {n}개', batches: 'SPS: {n}개' },
   },
   evidence: {
+    sectionGround: '지표면 높이는 LHC의 수직갱이 있는 곳에서만 알 수 있고, 수직갱 깊이로 계산했습니다. 지상에 있는 실험 건물의 바닥도 지표면으로 봤습니다. 그 사이는 보간한 값이라서 LHC 앞 시설들의 깊이는 추정치입니다.',
     adRing: '측량 자료에서 모든 자석을 지나 한 바퀴 도는 길이입니다. 182.4 m입니다.', elenaRing: '측량 자료에서 모든 자석을 지나 한 바퀴 도는 길이입니다. 30.4 m입니다.', elenaEnergy: 'ELENA는 반양성자의 에너지를 5.3 MeV에서 0.1 MeV로 낮춥니다.', isoldeLine: '측량 자료에서 부스터부터 GPS 표적까지의 길이를 더해 반올림했습니다.', ntofFirst: '표적에서 첫 번째 실험실까지의 거리입니다.', ntofSecond: '표적에서 위쪽 두 번째 실험실까지의 거리입니다. 19 m로 적은 논문도 있습니다.', ntofSide: '긴 관은 양성자 방향에서 10° 벗어나 나갑니다. 어느 쪽인지는 찾지 못해 모델에서 한쪽으로 가정했습니다.', hallOutline: 'CERN 부지 지도에서 재어 반올림했습니다.', m2Line: '측량 자료에서 표적부터 실험동까지의 길이 1,155 m를 반올림했습니다.', hiradmatEnergy: 'CERN이 밝힌 양성자의 에너지입니다.', hiradmatLine: '측량된 빔라인의 점들을 이어 더한 뒤 반올림했습니다.', hallsInside: '전자석과 빔 파이프는 측량 자료의 위치에 있습니다. 벽, 차폐 블록, 받침대, 실험 장치는 간소화했으며 위치는 예시입니다.', plasmaPlace: '양성자 선의 끝은 측량 자료에서 가져왔습니다. 그 뒤에 있는 플라스마 셀과 전자 선의 위치는 예시입니다.',
     lhcfDistance: 'CERN은 ATLAS 충돌점에서 양쪽으로 140 m라고 설명합니다. 대표적인 거리로 보아야 합니다. 이 모델이 142.6 m에 그린 흡수체와의 차이는 실제 간격이 아닙니다.',
     lhcfPlace: '링 모델에서 직선 구간을 따라 ATLAS 충돌점과 140 m 떨어진 점입니다. 검출기를 측량한 위치가 아닙니다.', lhcfHeight: '높이 자료를 찾지 못했습니다. 표식은 모델의 빔 위에 두었고, 화면에서 잘 보이는 크기로 그렸습니다.',

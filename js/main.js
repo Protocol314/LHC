@@ -27,6 +27,8 @@ import { sampleFill, PROFILE, E1, EVENTS } from './physics/fill.js';
 import { groups, PARTS, stepTracks } from './previews.js';
 import { injectors, PATHS, markLine } from './injectors.js';
 import { stepWorks } from './works.js';
+import { showGround } from './ground.js';
+import { setupSection, openSection, sectionOpen, stepSection } from './section.js';
 import { LEIR, LINAC3, lineAt, stepIons } from './ions.js';
 import { halls, HALL, ENDS } from './areas.js';
 import { chain, stepChain, HIGH } from './chain.js';
@@ -115,7 +117,7 @@ const address = hash => { if (!opening) history.replaceState(null, '', location.
 export function select(key, move = true) {
   const known = key === 'above' ? 'ring' : key; named = key;
   if (move) { showStop(key, 'start'); closeLesson(); follow = false; const [p, t] = pose(key); flyTo(p, t); }
-  if (known !== selected || !$('info').querySelector('.shown')) { selected = known; showInfo(); }
+  if (known !== selected || !$('info').querySelector('.shown')) { selected = known; showInfo(); } ground_.setAttribute('aria-pressed', surfaceOn());
   document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.key === key)); address(key === 'ring' ? '' : '#'+key); wake();
 }
 /** Go to the start, the middle or the end of a transfer line */
@@ -193,7 +195,7 @@ canvas.addEventListener('pointerup', e => { if (!press) aim = true; if (press &&
 canvas.addEventListener('pointercancel', () => { press = null; });
 
 /* ---------- labels ---------- */
-const labels = [], svg = 'http://www.w3.org/2000/svg';
+const ABOVE = ['assemblyHall', 'surfaceBuilding'], labels = [], svg = 'http://www.w3.org/2000/svg';
 /* text: the end of a key label.<text>, a whole key, or [key, values] */
 function label(text, cls, position, { out, show, key, lead, home }) {
   const [k, params] = [text].flat(), n = say(el(key ? 'button' : 'div', { className: 'lab '+cls }), k.includes('.') ? k : `label.${k}`, params); if (key) { n.type = 'button'; n.onclick = () => select(key); } $('labels').append(n);
@@ -206,7 +208,7 @@ for (const [text, id, f, dx, dz, key, show] of [
   ['ti2Beam1', 'ti2', .5, -.5, 1, 'ti2', m => m > .9 && m < 14], ['ti8Beam2', 'ti8', .45, .5, -1, 'ti8', m => m > .9 && m < 14], ['tt10', 'tt10', .6, -1, 0, 'tt10', m => m > .3 && m < 5]]) {
   const p = PATHS[id][Math.floor(f*(PATHS[id].length-1))]; label(text, 'small', V(p.x, p.y, p.z), { out: V(p.x+400*dx, p.y, p.z+400*dz), key, show: (m, near) => !near && show(m) });
 }
-for (const [key, [s, , , parts]] of Object.entries(SITE)) for (const [text, out, up, on, other = s] of parts) label(text, 'fixed', from(other, out, up, on), { lead: true, show: m => selected === key && m > .1 && m < 3.5 });
+for (const [key, [s, , , parts]] of Object.entries(SITE)) for (const [text, out, up, on, other = s] of parts) label(text, 'fixed', from(other, out, up, on), { lead: true, show: m => selected === key && m > .1 && m < 3.5 && (surfaceOn() || !ABOVE.includes(text)) });
 for (const [key, [s, , , parts]] of Object.entries(AREAS)) for (const [text, out, up, on, other = s] of parts) label(text, 'fixed', from(other, out, up, on), { lead: true, show: m => selected === key && m > .01 && m < .5 });
 /* Experiments and the ion machines on the map: text, place, direction to push the label, selected view, range of scales */
 for (const [text, p, dx, dz, key, show] of [
@@ -334,11 +336,17 @@ const showCircle = () => { circleLine.visible = $('oCircle').checked || guided; 
 $('oCircle').onchange = e => { showCircle(); if (e.target.checked && metresPerPixel() > 3) select('above'); };
 const setBare = on => { if (on) { closeLesson(); endGuide(); } state.bare = on; document.body.classList.toggle('bare', on); $(on ? 'show' : 'hide').focus({ preventScroll: true }); wake(); };
 $('hide').onclick = () => setBare(true); $('show').onclick = () => setBare(false);
-$('reset').onclick = () => { $('oLab').checked = true; $('oCircle').checked = false; endGuide(); showCircle(); run('fill'); setPlay(!calm.matches); select('ring'); closePanels(); };
+/* The ground and the buildings on it: shown in the views of the shafts and halls, hidden elsewhere, until the visitor decides */
+let surface = null; const surfaceOn = () => surface ?? !!SITE[selected], ground_ = $('ground'), markGround = () => ground_.setAttribute('aria-pressed', surfaceOn());
+ground_.onclick = () => { surface = !surfaceOn(); markGround(); wake(); };
+setupSection({ go: key => select(key), key: () => selected, high: () => controls.target.y > HIGH && metresPerPixel() < 9,
+  /* A view of everything is fitted again to the smaller or larger room, unless the visitor has moved it */
+  fits: () => !opening && !follow && (HOME[named] || SHOWS[named]) && camera.position.distanceTo(pose(named)[0]) < .01*camera.position.distanceTo(controls.target), refit: () => { const [p, t] = pose(named); flyTo(p, t); } });
+$('reset').onclick = () => { surface = null; openSection(false); $('oLab').checked = true; $('oCircle').checked = false; endGuide(); showCircle(); run('fill'); setPlay(!calm.matches); select('ring'); closePanels(); };
 /* Esc closes what was opened last: a panel on a narrow screen, then the card */
 addEventListener('keydown', e => {
   if (typing(e)) return; if (e.code === 'KeyH' && !e.repeat) setBare(!state.bare); else if (e.code === 'Space' && !pressing(e)) { e.preventDefault(); if (!e.repeat) setPlay(!state.playing); }
-  else if (e.code === 'Escape') { const open = sheet.open; if (open) { closePanels(); open.focus(); } else if (touring()) endGuide(); else if (lesson.tab) leaveLesson(); }
+  else if (e.code === 'Escape') { const open = sheet.open; if (open) { closePanels(); open.focus(); } else if (touring()) endGuide(); else if (lesson.tab) leaveLesson(); else if (sectionOpen()) { openSection(false); $('depth').focus({ preventScroll: true }); } }
 });
 const tabs = [...document.querySelectorAll('#toggles [data-p]')];
 /* The start block opens without moving the view, and the other text comes back when it closes */
@@ -360,12 +368,14 @@ export function loop(now) {
   stepFlight(dt); controls.update(); if (aim && !flying()) settleHeight(); if (state.dirty <= 0 && !state.playing) return settle(now); state.dirty--;
   const t = controls.target; let mpp = metresPerPixel(); const high = t.y > HIGH, near = mpp < .25 && !high ? DETECTORS.find(id => { const p = groups[id].position; return hypot(p.x-t.x, p.z-t.z) < 40; }) : undefined;
   const far = ramp(mpp, .7, 1.4);
-  const reach = camera.position.distanceTo(t); tunnel.visible = mpp < .9 && !(high && reach < 170); setLens(near ? FOV : lesson.tab === 'device' ? 40 : FOV+22*(1-ramp(reach, 11, 32)));
-  stepStraights(t, reach); const hosted = [stepTunnel(t, reach), stepChain(t, reach, mpp)].some(Boolean), way = stepTransfers(t, reach, mpp, hosted), low = !!near || !high && reach < 45, lined = stepLines(t, mpp, low), inside = hosted || way.inside || lined, close = mpp < .9 && !near && reach < 170; setReach(close, inside, close && high, way.id); const { clock, colliding } = stepBeams(dt, { close: reach < 40, inside, get at() { return pathAt(t.x, t.z); } }); ringLine.u.alpha.value = ramp(mpp, .12, .4); ringLine.visible = ringLine.u.alpha.value > 0;
+  const reach = camera.position.distanceTo(t); tunnel.visible = mpp < .9; setLens(near ? FOV : lesson.tab === 'device' ? 40 : FOV+22*(1-ramp(reach, 11, 32)));
+  stepStraights(t, reach); const hosted = [stepTunnel(t, high ? max(reach, 171) : reach), stepChain(t, reach, mpp)].some(Boolean), way = stepTransfers(t, reach, mpp, hosted), low = !!near || !high && reach < 45, lined = stepLines(t, reach, mpp, low), inside = hosted || way.inside || lined, close = mpp < .9 && !near && reach < 170; setReach(close, inside, close && high, way.id); const { clock, colliding } = stepBeams(dt, { close: reach < 40, inside, get at() { return pathAt(t.x, t.z); } });
+  /* Each line gives way to the model only where the viewer is close to it. Farther along it stays, so the ring and the machines never vanish from a picture */
+  const shown = !near && !inside, slim = ramp(mpp, .3, .9), give = min(.35, max(.1, 1.2*mpp)); ringLine.visible = shown; ringLine.u.fade.value.set(give, give*1.86); ringLine.u.slim.value = .3+.7*slim;
+  injectors.visible = shown; for (const l of injectors.children) { l.u.fade.value.set(high ? give : .1, high ? give*1.86 : .3); l.u.slim.value = .4+.6*slim; }
   for (const id of DETECTORS) groups[id].visible = mpp < 1.4;
-  stepWorks(t, mpp, low || sceneOf(selected)?.experiment === 'lhcf'); // a viewer in the tunnel would look at the back of the cavern walls, and the buildings above would cover LHCf
+  const open = surfaceOn(); stepWorks(t, mpp, low || sceneOf(selected)?.experiment === 'lhcf', open); showGround(open && !low && !inside); stepSection(t, selected, near && Object.keys(SITE_OF).find(k => SITE_OF[k] === near)); // a viewer in the tunnel would look at the back of the cavern walls, and the buildings above would cover LHCf
   stepIons(t, mpp, way.inside); stepHalls(t, mpp, low); halls.visible = !near && mpp > NEAR && mpp < 9;
-  injectors.visible = !near && mpp > .12; for (const l of injectors.children) l.u.alpha.value = high ? ramp(mpp, .35, NEAR) : ramp(mpp, .12, .4); // the machines themselves take the place of their lines
   for (const m of marks) {
     const on = hover === m.id, fade = m.grey ? markOn(m, mpp) ? ramp(mpp, m.lo, m.lo*1.12) : 0 : far; m.g.visible = fade > 0; m.face.material.opacity = fade*(m.grey ? on ? .5 : .14 : on ? .55 : .3); m.edge.material.opacity = fade; if (!m.grey) continue;
     m.g.scale.set(max(m.half[0], 7*mpp), 1, max(m.half[1], 7*mpp)); for (const o of [m.face, m.edge]) o.material.color.set(on ? 0xe0924a : 0xb4c0c9);
@@ -381,16 +391,16 @@ const narrow = matchMedia('(max-width:1240px)'), arrange = () => (narrow.matches
 const wanted = () => { const h = location.hash.slice(1), k = Object.hasOwn(MOVED, h) ? MOVED[h] : h; return VIEWS.includes(k) || PLACES.some(v => v[0] === k) ? k : 'ring'; };
 /* ---------- shared scenes ---------- */
 const RULES = { kind: 'ring', first: 'ring', moved: MOVED, views: [...new Set([...VIEWS, ...PLACES.map(p => p[0]), ...Object.keys(DETAIL).flatMap(id => STOPS.map(stop => `${id}.${stop}`))])] };
-const sceneNow = () => encodeScene({ lang: getLocale(), view: named, mode: cycle.mode, stage: cycle.stage, t: cycle.t, shot: cycle.shot, follow, labels: $('oLab').checked, circle: $('oCircle').checked }, RULES);
+const sceneNow = () => encodeScene({ lang: getLocale(), view: named, mode: cycle.mode, stage: cycle.stage, t: cycle.t, shot: cycle.shot, follow, labels: $('oLab').checked, circle: $('oCircle').checked, ...surface !== null && { surface }, ...sectionOpen() && { section: true } }, RULES);
 /* Put the view there at once, without a flight */
 const stand = ([p, target]) => { stopFlight(); camera.position.copy(p); controls.target.copy(target); controls.update(); };
 /** Set up a scene from an address: the simulation, the view, the marks, and only then the first picture. It always starts stopped. A refused address gives the start view */
 function openScene(hash) {
   const { scene: s, error, ignored = [] } = decodeScene(hash, RULES), c = s ?? { view: 'ring', mode: 'fill', stage: 0, t: 0, shot: 0, follow: false, labels: true, circle: false }; opening = true;
-  endGuide(); closeLesson(); closePanels(); $('oLab').checked = c.labels; $('oCircle').checked = c.circle; showCircle(); showMode(c.mode); seekTo({ mode: c.mode, stageIndex: c.stage, t: c.t, shot: c.shot });
+  endGuide(); closeLesson(); closePanels(); $('oLab').checked = c.labels; $('oCircle').checked = c.circle; surface = c.surface ?? null; showCircle(); showMode(c.mode); seekTo({ mode: c.mode, stageIndex: c.stage, t: c.t, shot: c.shot });
   if (c.follow) { goAlong(c.stage, c.shot); follow = placed = true; stand(ringPose(HOME.ring, watched(c.stage, c.shot))); }
   else { const [key, stop] = c.view.split('.'); select(key, false); follow = false; if (stop) { named = c.view; showStop(key, stop); } else showStop(key, 'start'); stand(pose(c.view)); }
-  shownStage = ''; opening = false; if (error) { console.warn(`Scene refused: ${error}`); notice('share.refused'); } else notice(ignored.length ? 'share.ignored' : null); if (s?.lang && s.lang !== getLocale()) setLocale(s.lang, { keep: false }); wake();
+  openSection(!!c.section); if (c.section && !c.follow) stand(pose(c.view)); shownStage = ''; opening = false; if (error) { console.warn(`Scene refused: ${error}`); notice('share.refused'); } else notice(ignored.length ? 'share.ignored' : null); if (s?.lang && s.lang !== getLocale()) setLocale(s.lang, { keep: false }); wake();
 }
 $('oLab').closest('section').append(...shareBox(sceneNow));
 addEventListener('hashchange', () => { if (isScene(location.hash)) return openScene(location.hash); notice(null); select(wanted()); });

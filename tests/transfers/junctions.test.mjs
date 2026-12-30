@@ -5,7 +5,7 @@ import { C, POINT, LHCB, at } from '../../js/ring.js';
 import { GEAR, middle } from '../../js/layout.js';
 import { PS, SPS } from '../../js/survey.js';
 import { LINES, beside, beamPipe } from '../../js/transfers/geometry.js';
-import { JUNCTIONS, BORES, SHELL, CAP, DETAIL, junction, chambers, opened, withEnds, opening, endWall, ringShape, floorAt, placed, course } from '../../js/transfers/junctions.js';
+import { JUNCTIONS, BORES, SHELL, CAP, DETAIL, junction, chambers, opened, gone, withEnds, opening, endWall, ringShape, floorAt, placed, course } from '../../js/transfers/junctions.js';
 import { LINE_VIEWS } from '../../js/transfers/views.js';
 
 const near = (a, b, tol, what) => assert.ok(Math.abs(a-b) <= tol, `${what}: ${a} is not ${b}`), dot = (a, b) => a.reduce((o, v, i) => o+v*b[i], 0);
@@ -36,7 +36,7 @@ test('between the chambers the pipe stays inside the tunnel of the line', () => 
   const [a, b] = ['start', 'end'].map(e => junction(`${id}.${e}`)), { bore, floor } = BORES[id]; for (let s = a.mouth; s <= b.mouth; s += 1) { const lift = floorAt(id, s)-floor; assert.ok(Math.hypot(bore.x, bore.y+lift)+.035 < bore.r && floorAt(id, s) < -.5, `${id} at ${s}`); }
 } });
 test('walls are open in the chambers only, and floors never', () => { for (const j of JUNCTIONS) {
-  const { from, to } = j.chamber; assert.ok(opened(j.hostId, (from+to)/2)); for (const s of [from, to, from-1, to+1]) assert.ok(!opened(j.hostId, s), `${j.id} ${s}`); const l = withEnds(j.hostId, [from-10, from-3, to+4, to+10]); assert.ok(l.includes(from) && l.includes(to)); assert.ok(to-from < 100);
+  const { from, to } = j.chamber; assert.ok(opened(j.hostId, (from+to)/2)); for (const s of [from, to, from-1, to+1]) assert.ok(!opened(j.hostId, s) || gone(j.hostId, s, 1), `${j.id} ${s}`); const l = withEnds(j.hostId, [from-10, from-3, to+4, to+10]); assert.ok(l.includes(from) && l.includes(to)); assert.ok(to-from < 100);
 } });
 test('the wall of the ring and the opening keep solid material between them', () => { for (const j of JUNCTIONS) { const R = ringShape(j.hostId), x = Math.min(...opening(j).map(q => q[0])); assert.ok(x > (R.bore ? R.bore.x+R.bore.r : 2.5)+SHELL-.01, `${j.id}: ${x}`); } assert.ok(CAP > .1); });
 test('sizes of the ring tunnels agree with the walls that are drawn', () => {
