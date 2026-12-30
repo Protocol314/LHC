@@ -163,3 +163,9 @@ body.bare #view #north{bottom:64px}
 .columns{position:relative;display:grid;grid-template-columns:repeat(16,minmax(88px,1fr));gap:2px} .columns button{padding:0 0 2px;min-width:0;text-align:center} .columns svg{margin-bottom:4px} .columns .on svg{outline:1px solid var(--accent)}
 @media (max-width:1000px){#section .head p{display:none} .chart svg,.heights{height:72px} #section .x{margin-left:auto}}
 @media (max-width:600px){#layers{right:12px;bottom:calc(64px + var(--bottom,0px))} #layers .btn{min-height:40px}}
+/* Legend of the comparison with perfect circles */
+#rings{position:absolute;left:8px;bottom:calc(8px + var(--bottom,0px));padding:5px 10px;border-collapse:separate;border-spacing:0;background:var(--panel);border:1px solid var(--line);line-height:20px;font-variant-numeric:tabular-nums;pointer-events:none}
+#rings[hidden],body.bare #rings,.card.sheet:not([hidden])~#rings{display:none}
+#rings th{font-weight:400;text-align:left} #rings tbody th{font-weight:700} #rings thead th{color:var(--muted);white-space:nowrap} #rings thead th+th,#rings td{text-align:right;padding-left:12px}
+#rings i{display:inline-block;width:16px;margin-right:5px;vertical-align:middle;border-top:2px solid var(--accent)} #rings i.round{border-top:2px dashed var(--text)}
+#view{container-type:inline-size} #view #rings:not([hidden])~#scale{bottom:calc(118px + var(--bottom,0px))} @container (max-width:600px){#rings:not([hidden])~#layers{bottom:calc(116px + var(--bottom,0px))} .card.sheet:not([hidden])~#rings~#layers{bottom:calc(64px + var(--bottom,0px))}} body.bare #view #rings:not([hidden])~#scale,#view .card.sheet:not([hidden])~#rings~#scale{bottom:calc(12px + var(--bottom,0px))} /* the scale stands on the legend */

@@ -11,9 +11,10 @@ import { wordList, textLink } from '../shared/js/words.js';
 import { texts } from '../shared/locales/index.js';
 import en from '../shared/locales/en/ring.js';
 import { renderer, scene, camera, controls, canvas, state, wake, FOV, setLens, metresPerPixel, view, fit, resize, flyTo, flying, stopFlight, stepFlight, draw, settle, resolution, cover, calm } from './view.js';
-import { POINT, DUMP, LHCB, RADIUS, ring, at, dumpAt } from './ring.js';
+import { POINT, DUMP, LHCB, ring, at, dumpAt } from './ring.js';
 import { middle } from './layout.js';
-import { ringLine, circleLine } from './machine.js';
+import { ringLine } from './machine.js';
+import { showRings, stepRings } from './rings.js';
 import { tunnel, stepTunnel, prepareTunnel, SPOT } from './tunnel.js';
 import { stepStraights } from './straights.js';
 import { stepTransfers } from './transfers/meshes.js';
@@ -229,7 +230,7 @@ function notes(list, tag = 'part') {
 }
 const a = V(0, 0, 0), b = V(0, 0, 0);
 function placeLabels(mpp, near, inside) {
-  const W = view.w, H = view.h, R = W-view.right, B = H-view.bottom, used = Array.from({ length: Math.round(strip.height/26) }, (_, i) => [8+strip.width/2, 22+26*i, strip.width]), t = controls.target, wanted = $('oLab').checked && !state.bare;
+  const W = view.w, H = view.h, R = W-view.right, B = H-view.bottom, used = Array.from({ length: Math.round(strip.height/26) }, (_, i) => [8+strip.width/2, 22+26*i, strip.width]).concat(stepRings(mpp, [W, H, view.bottom, getLocale(), state.bare].join())), t = controls.target, wanted = $('oLab').checked && !state.bare;
   for (const L of labels) {
     a.copy(L.position).project(camera); const x = (a.x+1)/2*W, y = (1-a.y)/2*H; let on = wanted && a.z < 1 && x > -40 && x < R+(view.right ? 0 : 40) && y > -20 && y < B+(view.bottom ? 0 : 20) && L.show(mpp, near, L.home && hypot(t.x-L.home.x, t.z-L.home.z), inside) && !(L.lead && y < 50), X = x, Y = y;
     if (on) {
@@ -331,8 +332,7 @@ $('scale').lastElementChild.id = 'scaleText';
 
 /* ---------- display options ---------- */
 $('oLab').onchange = () => wake();
-say($('circle'), 'panel.circleNote', { r: num(RADIUS.circle), min: num(RADIUS.min), max: num(RADIUS.max) });
-const showCircle = () => { circleLine.visible = $('oCircle').checked || guided; $('circle').hidden = !$('oCircle').checked; wake(); }; let guided = false; // guided: a step of the tour compares the ring with the circle
+const showCircle = () => { showRings($('oCircle').checked, guided); wake(); }; let guided = false; // guided: a step of the tour compares the ring with the circle
 $('oCircle').onchange = e => { showCircle(); if (e.target.checked && metresPerPixel() > 3) select('above'); };
 const setBare = on => { if (on) { closeLesson(); endGuide(); } state.bare = on; document.body.classList.toggle('bare', on); $(on ? 'show' : 'hide').focus({ preventScroll: true }); wake(); };
 $('hide').onclick = () => setBare(true); $('show').onclick = () => setBare(false);
@@ -417,7 +417,7 @@ setupGuide({
     const [p, target] = ringPose(HOME.ring, m.map.flatMap(id => PATHS[id]).map(q => V(q.x, q.y, q.z))); select(m.key, false); flyTo(p, target);
   },
 });
-run('fill'); size(); setPlay(state.playing); circleLine.visible = false;
+run('fill'); size(); setPlay(state.playing);
 if (isScene(location.hash)) openScene(location.hash); else { stand(pose(wanted())); select(wanted(), false); }
 window.LHC = { resolution, sceneNow, openScene, startGuide, endGuide, isFollowing: () => follow, visit, THREE, scene, camera, controls, renderer, state, cycle, goTo, run, seek, getSnapshot, added, select, openDevice, openBunches, closeLesson, lesson, loop, metresPerPixel };
 requestAnimationFrame(t => { before = t; loop(t); $('load').remove(); setTimeout(prepareTunnel, 300, ...chain); });

@@ -9,10 +9,11 @@ export default {
     beam1: 'Beam 1, clockwise', beam2: 'Beam 2, anticlockwise', box: 'Experiment and its 528 m straight section. The width is not to scale.', facility: 'Another facility. Select it to go there.', level: 'Drawn level. The real slope is 1.4%.',
     github: 'Source code on GitHub', cern: 'The real LHC at CERN', independent: 'Independent project, not affiliated with CERN.', north: 'Direction of north',
     machine: 'Machine', simulation: 'Simulation', circle: 'Compare with a perfect circle', reset: 'Reset view and simulation', comments: 'Comments', status: 'Beam status', physics: 'Proton physics: ', beam: 'Beam:',
-    circleNote: 'The dashed circle has the same circumference and a radius of {r} m. The ring stays between {min} m and {max} m from its centre. It dips inside the circle at the straight sections.',
+    circleNote: 'Each dashed circle has the same circumference as its ring, and the diameter is calculated from it. The LHC stays between {min} m and {max} m from its centre. It dips inside the circle at the straight sections.',
     fillTitle: 'One fill of the LHC, from injection to the dump', chainTitle: 'One shot of protons on its way through the injectors', goTo: 'Go to this place',
     fillTab: 'LHC fill', chainTab: 'Injector chain', play: 'Play', pause: 'Pause', point: 'P{n} {name}',
   },
+  rings: { ring: 'Ring', diameter: 'Diameter', circumference: 'Circumference', metres: '{n} m' },
   start: {
     title: 'Where to start', follow: 'Follow the protons', explore: 'Explore facilities', detectors: 'Explore detectors', tour: 'Guided tour in 6 steps',
     exploring: 'Drag to turn the view, scroll to zoom, and select a name or a rectangle.',

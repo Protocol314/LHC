@@ -9,10 +9,11 @@ export default {
     beam1: '빔 1, 시계 방향', beam2: '빔 2, 반시계 방향', box: '실험과 528 m 직선 구간. 폭은 실제 비율이 아닙니다.', facility: '다른 시설. 누르면 그곳으로 갑니다.', level: '수평으로 그렸습니다. 실제로는 1.4% 기울어 있습니다.',
     github: 'GitHub 소스 코드', cern: 'CERN의 실제 LHC', independent: 'CERN과 관련 없는 개인 프로젝트입니다.', north: '북쪽 방향',
     machine: '가속기', simulation: '시뮬레이션', circle: '완전한 원과 비교', reset: '시점과 시뮬레이션 초기화', comments: '설명', status: '빔 상태', physics: '양성자 물리: ', beam: '빔:',
-    circleNote: '점선은 둘레가 같은 원이며 반지름은 {r} m입니다. 링은 중심에서 {min} m와 {max} m 사이에 있고, 직선 구간에서 원 안쪽으로 들어옵니다.',
+    circleNote: '점선은 각 링과 원주가 같은 원이며, 지름은 그 원주로 계산했습니다. LHC는 중심에서 {min} m와 {max} m 사이에 있고, 직선 구간에서 원 안쪽으로 들어옵니다.',
     fillTitle: '입사부터 빔 덤프까지 LHC 운전 한 주기', chainTitle: '입사 과정: 한 번에 쏜 양성자가 가속기를 차례로 지나는 모습', goTo: '이곳으로 이동',
     fillTab: 'LHC 운전', chainTab: '입사 과정', play: '재생', pause: '정지', point: 'P{n} {name}',
   },
+  rings: { ring: '링', diameter: '지름', circumference: '원주', metres: '{n} m' },
   start: {
     title: '어디서 시작할까요', follow: '양성자 따라가기', explore: '시설 자유 탐색', detectors: '검출기 단면 보기', tour: '6단계 안내 수업',
     exploring: '끌면 시점이 돌고 스크롤하면 확대됩니다. 이름이나 직사각형을 눌러 보세요.',

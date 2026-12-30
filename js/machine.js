@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { PI, sin, cos } from '../shared/js/util.js';
 import { S } from '../shared/js/solid.js';
 import { scene } from './view.js';
-import { RADIUS, ring, at, lane, apart } from './ring.js';
+import { ring, at, lane, apart } from './ring.js';
 import { strip, line } from './lines.js';
 
 export const mat = (color, metalness = .3, roughness = .6) => new THREE.MeshStandardMaterial({ color, metalness, roughness });
@@ -24,6 +24,4 @@ export function person(x, y, z, turn = 0) {
 /* Seen from afar */
 const pts = f => ring.map(p => { const q = at(p.s-1e-9); return { s: p.s, x: p.x, z: p.z, hx: p.s ? q.hx : cos(p.a), hz: p.s ? q.hz : -sin(p.a), lane: f ? f(p.s) : 0, half: f ? Math.sign(f(p.s))*apart(p.s)/2 : 0 }; });
 export const ringLine = line(strip(pts()), { color: 0x59616a, width: 22, alpha: 1, order: 0 }); scene.add(ringLine);
-const round = Array.from({ length: 721 }, (_, i) => { const a = 2*PI*i/720; return { s: RADIUS.circle*a, x: RADIUS.circle*sin(a), z: -RADIUS.circle*cos(a), hx: cos(a), hz: sin(a) }; });
-export const circleLine = line(strip(round), { color: 0xe8eaeb, width: 1.5, dash: 160, order: 3, over: true }); circleLine.visible = false; scene.add(circleLine);
 export const beamPath = pts(lane);

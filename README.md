@@ -14,6 +14,12 @@ This is an independent project. It is not affiliated with or endorsed by CERN or
 
 The site is in English and Korean. It opens in English, and **EN** and **KO** at the top switch the language.
 
+## Film
+
+[![Play the one-minute film: the cut-open ATLAS detector in its cavern](docs/video/lhc-intro.jpg)](https://protocol314.github.io/LHC/docs/video/lhc-intro.mp4)
+
+One minute through the model: injectors, ring, a drone flight to each detector, collisions and beam dump. Select the picture to play it with sound. The model itself is silent. The music and effects were made for the film.
+
 ## Pages
 
 | | |
@@ -100,6 +106,7 @@ text/                       Text version, written by tools/build-text.mjs
 tools/                      Offline package, text version, CMS events
 tests/                      Run with node --test
 docs/geometry/              Where the dimensions come from
+docs/video/                 The one-minute film
 docs/qa/                    Dated records of what was checked
 ```
 

@@ -35,7 +35,7 @@ const path = [];
 }
 export const ring = path;
 const radii = path.map(p => hypot(p.x, p.z));
-export const RADIUS = { min: min(...radii), max: max(...radii), circle: C/2/PI };
+export const RADIUS = { min: min(...radii), max: max(...radii) };
 
 /** Point at path position s: x, z, heading of beam 1 (hx, hz) and outward direction (ox, oz) */
 export function at(s) {
