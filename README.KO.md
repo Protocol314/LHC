@@ -6,7 +6,7 @@
 
 [English](README.md) | 한국어
 
-[![검출기 네 개의 단면 모델을 제자리에 놓은 대형 강입자 충돌기 링](assets/og-image.jpg)](https://protocol314.github.io/LHC/)
+[![네 검출기의 사진 위에 SPS와 PS까지 함께 그린 대형 강입자 충돌기 지도](assets/og-image.jpg)](https://protocol314.github.io/LHC/)
 
 CERN 대형 강입자 충돌기(LHC)와 주요 검출기 네 개를 실제 크기로 재현한 인터랙티브 3D 모델입니다. Three.js로 만들었고, 모든 페이지에서 장면의 1단위가 1 m입니다. 모든 형상은 공개된 치수를 바탕으로 코드가 직접 생성하므로 따로 내려받을 모델 파일이나 텍스처가 없습니다.
 
